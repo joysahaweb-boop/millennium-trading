@@ -1,0 +1,135 @@
+const express = require('express');
+const auth = require('../middleware/auth');
+const SiteSettings = require('../models/SiteSettings');
+const { upload, processImage } = require('../middleware/upload');
+const { decryptSecret, encryptSecret } = require('../utils/secretEncryption');
+
+const router = express.Router();
+
+router.get('/', async (req, res) => {
+  try {
+    const settings = await SiteSettings.findOneAndUpdate(
+      { key: 'global' },
+      { $setOnInsert: { key: 'global' } },
+      { new: true, upsert: true, setDefaultsOnInsert: true },
+    ).lean();
+    const { smtpPasswordEncrypted, ...publicSettings } = settings;
+    res.json(publicSettings);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to load site settings.' });
+  }
+});
+
+router.get('/smtp', auth, async (req, res) => {
+  try {
+    const settings = await SiteSettings.findOne({ key: 'global' }).select('+smtpPasswordEncrypted').lean();
+    res.json({
+      configured: Boolean(settings?.smtpHost && settings?.smtpUsername && settings?.smtpPasswordEncrypted),
+      smtpHost: settings?.smtpHost || '',
+      smtpPort: settings?.smtpPort || 587,
+      smtpEncryption: settings?.smtpEncryption || 'tls',
+      smtpUsername: settings?.smtpUsername || '',
+      smtpPasswordSet: Boolean(settings?.smtpPasswordEncrypted),
+      smtpFromEmail: settings?.smtpFromEmail || '',
+      smtpFromName: settings?.smtpFromName || 'Millennium Trading',
+      smtpRecipientEmail: settings?.smtpRecipientEmail || 'info@millennium-trading.com',
+    });
+  } catch (error) {
+    console.error('Load SMTP settings error:', error);
+    res.status(500).json({ error: 'Unable to load SMTP settings.' });
+  }
+});
+
+router.put('/smtp', auth, async (req, res) => {
+  try {
+    const smtpHost = String(req.body.smtpHost || '').trim();
+    const smtpPort = Number(req.body.smtpPort);
+    const smtpEncryption = String(req.body.smtpEncryption || 'tls');
+    const smtpUsername = String(req.body.smtpUsername || '').trim();
+    const smtpFromEmail = String(req.body.smtpFromEmail || '').trim();
+    const smtpFromName = String(req.body.smtpFromName || 'Millennium Trading').trim();
+    const smtpRecipientEmail = String(req.body.smtpRecipientEmail || 'info@millennium-trading.com').trim();
+
+    if (!smtpHost || !smtpUsername || !smtpPort || smtpPort < 1 || smtpPort > 65535) {
+      return res.status(400).json({ error: 'SMTP host, username and a valid port are required.' });
+    }
+    if (!['none', 'ssl', 'tls'].includes(smtpEncryption)) {
+      return res.status(400).json({ error: 'Choose a valid SMTP encryption setting.' });
+    }
+    for (const address of [smtpFromEmail, smtpRecipientEmail]) {
+      if (address && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+        return res.status(400).json({ error: 'Enter valid From and recipient email addresses.' });
+      }
+    }
+
+    const existing = await SiteSettings.findOne({ key: 'global' }).select('+smtpPasswordEncrypted');
+    const newPassword = String(req.body.smtpPassword || '');
+    if (!newPassword && !existing?.smtpPasswordEncrypted) {
+      return res.status(400).json({ error: 'Enter the SMTP password or app password.' });
+    }
+    const smtpPasswordEncrypted = newPassword ? encryptSecret(newPassword) : existing.smtpPasswordEncrypted;
+
+    await SiteSettings.findOneAndUpdate(
+      { key: 'global' },
+      { $set: { smtpHost, smtpPort, smtpEncryption, smtpUsername, smtpPasswordEncrypted, smtpFromEmail, smtpFromName, smtpRecipientEmail }, $setOnInsert: { key: 'global' } },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+    );
+    res.json({ message: 'SMTP settings saved securely.', configured: true, smtpPasswordSet: true });
+  } catch (error) {
+    console.error('Save SMTP settings error:', error);
+    res.status(500).json({ error: 'Unable to save SMTP settings.' });
+  }
+});
+
+router.post('/smtp/test', auth, async (req, res) => {
+  try {
+    const settings = await SiteSettings.findOne({ key: 'global' }).select('+smtpPasswordEncrypted').lean();
+    if (!settings?.smtpHost || !settings?.smtpUsername || !settings?.smtpPasswordEncrypted) {
+      return res.status(400).json({ error: 'Save complete SMTP settings before sending a test email.' });
+    }
+    const nodemailer = require('nodemailer');
+    const transporter = nodemailer.createTransport({
+      host: settings.smtpHost,
+      port: settings.smtpPort,
+      secure: settings.smtpEncryption === 'ssl',
+      requireTLS: settings.smtpEncryption === 'tls',
+      auth: { user: settings.smtpUsername, pass: decryptSecret(settings.smtpPasswordEncrypted) },
+    });
+    await transporter.sendMail({
+      from: { address: settings.smtpFromEmail || settings.smtpUsername, name: settings.smtpFromName || 'Millennium Trading' },
+      to: req.admin.email,
+      subject: 'SMTP test — Millennium Trading',
+      text: 'Your SMTP connection is working correctly.',
+    });
+    res.json({ message: `Test email sent to ${req.admin.email}.` });
+  } catch (error) {
+    console.error('SMTP test error:', error);
+    res.status(400).json({ error: `SMTP test failed: ${error.message}` });
+  }
+});
+
+router.put('/', auth, async (req, res) => {
+  try {
+    const allowed = ['phone', 'email', 'stockListUrl', 'logoUrl', 'faviconUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl', 'copyrightText'];
+    const values = {};
+    for (const field of allowed) {
+      if (typeof req.body[field] === 'string') values[field] = req.body[field].trim();
+    }
+    const settings = await SiteSettings.findOneAndUpdate(
+      { key: 'global' },
+      { $set: values, $setOnInsert: { key: 'global' } },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+    );
+    res.json(settings);
+  } catch (error) {
+    console.error('Update site settings error:', error);
+    res.status(500).json({ error: 'Failed to save site settings.' });
+  }
+});
+
+router.post('/upload', auth, upload.single('image'), processImage, (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'Please choose an image.' });
+  res.status(201).json({ url: req.file.path });
+});
+
+module.exports = router;

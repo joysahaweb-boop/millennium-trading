@@ -1,0 +1,39 @@
+const mongoose = require('mongoose');
+
+const postSchema = new mongoose.Schema({
+  title: { type: String, required: true, trim: true },
+  slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  content: { type: String, required: true },
+  excerpt: { type: String, default: '' },
+  featuredImage: { type: String, default: '' },
+  imageAlt: { type: String, default: '' },
+  categories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Category' }],
+  status: { type: String, enum: ['Draft', 'Published'], default: 'Draft' },
+  
+  // SEO fields
+  focusKeyword: { type: String, default: '' },
+  metaTitle: { type: String, default: '' },
+  metaDescription: { type: String, default: '' },
+  seoScore: { type: String, enum: ['Good', 'Needs Improvement', 'Poor'], default: 'Poor' },
+  seoSuggestions: [{ type: String }],
+
+  // Analytics fields
+  views: { type: Number, default: 0 },
+  totalTimeSpentSeconds: { type: Number, default: 0 },
+  averageTimeSpentSeconds: { type: Number, default: 0 },
+
+  publishedAt: { type: Date, default: null },
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
+});
+
+// Update the updatedAt timestamp on save
+postSchema.pre('save', function(next) {
+  this.updatedAt = Date.now();
+  if (this.status === 'Published' && !this.publishedAt) {
+    this.publishedAt = Date.now();
+  }
+  next();
+});
+
+module.exports = mongoose.model('Post', postSchema);

@@ -1,0 +1,36 @@
+import SiteHeader from '../components/SiteHeader';
+import SiteFooter from '../components/SiteFooter';
+import Hero from '../components/home/Hero';
+import HomeArticles from '../components/HomeArticles';
+
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+
+async function getSiteSettings() {
+  try {
+    const response = await fetch(`${API}/settings`, { cache: 'no-store' });
+    return response.ok ? response.json() : {};
+  } catch {
+    return {};
+  }
+}
+
+async function getPublishedPosts() {
+  try {
+    const response = await fetch(`${API}/public`, { cache: 'no-store' });
+    return response.ok ? response.json() : [];
+  } catch {
+    return [];
+  }
+}
+
+export default async function HomePage() {
+  const [settings, posts] = await Promise.all([getSiteSettings(), getPublishedPosts()]);
+  return <div id="top" className="site-shell flex flex-col">
+    <SiteHeader initialSettings={settings}/>
+    <main className="flex-1 w-full">
+      <Hero posts={posts}/>
+      <HomeArticles initialPosts={posts}/>
+    </main>
+    <SiteFooter settings={settings}/>
+  </div>;
+}
