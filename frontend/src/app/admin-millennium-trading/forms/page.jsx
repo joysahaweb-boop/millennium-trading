@@ -4,17 +4,23 @@ import { useCallback, useEffect, useState } from 'react';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
+const TABS = [
+  { key: 'contact', label: 'Contact Form' },
+  { key: 'sell', label: 'Sell Form' },
+];
+
 export default function AdminFormsPage() {
+  const [tab, setTab] = useState('contact');
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (type) => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch(`${API}/contact`, {
+      const response = await fetch(`${API}/contact?type=${type}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('millennium_admin_token')}` },
       });
       const data = await response.json();
@@ -29,8 +35,8 @@ export default function AdminFormsPage() {
 
   useEffect(() => {
     setSelected(null);
-    load();
-  }, [load]);
+    load(tab);
+  }, [tab, load]);
 
   const updateStatus = async (id, status) => {
     try {
@@ -67,7 +73,22 @@ export default function AdminFormsPage() {
   return (
     <>
       <h1 className="mb-2 text-3xl font-bold">All Forms</h1>
-      <p className="mb-6 text-slate-600">Contact form submissions received from your website.</p>
+      <p className="mb-6 text-slate-600">Website form submissions (Contact &amp; Equipment Sell requests).</p>
+
+      <div className="mb-6 flex gap-2">
+        {TABS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => setTab(item.key)}
+            className={`rounded-lg px-5 py-2.5 text-base font-semibold transition ${
+              tab === item.key ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
 
       {error && <p role="alert" className="mb-4 rounded bg-red-100 p-4 text-red-900">{error}</p>}
 

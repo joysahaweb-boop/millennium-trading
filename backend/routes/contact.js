@@ -19,7 +19,7 @@ async function sendNotification(inquiry) {
     requireTLS: settings.smtpEncryption === 'tls',
     auth: { user: settings.smtpUsername, pass: decryptSecret(settings.smtpPasswordEncrypted) },
   });
-  const label = 'Contact Form';
+  const label = inquiry.formType === 'sell' ? 'Sell Form' : 'Contact Form';
   await transporter.sendMail({
     from: { address: settings.smtpFromEmail || settings.smtpUsername, name: settings.smtpFromName || 'Millennium Trading' },
     to: settings.smtpRecipientEmail || 'info@millennium-trading.com',
@@ -31,6 +31,7 @@ async function sendNotification(inquiry) {
       `Email: ${inquiry.email}`,
       `Phone: ${inquiry.phone || '-'}`,
       inquiry.company ? `Company: ${inquiry.company}` : '',
+      inquiry.equipment ? `Equipment: ${inquiry.equipment}` : '',
       '',
       inquiry.message || '',
     ].filter((line) => line !== undefined).join('\n'),
@@ -38,22 +39,23 @@ async function sendNotification(inquiry) {
   return true;
 }
 
-function validate(body) {
+function validate(body, formType = 'contact') {
   const name = String(body.name || '').trim().slice(0, 200);
   const email = String(body.email || '').trim().toLowerCase().slice(0, 254);
   const phone = String(body.phone || '').trim().slice(0, 60);
   const company = String(body.company || '').trim().slice(0, 200);
+  const equipment = String(body.equipment || '').trim().slice(0, 300);
   const message = String(body.message || '').trim().slice(0, 5000);
   const errors = [];
   if (!name) errors.push('name');
   if (!EMAIL_PATTERN.test(email)) errors.push('email');
   if (!message) errors.push('message');
-  return { values: { formType: 'contact', name, email, phone, company, message }, errors };
+  return { values: { formType, name, email, phone, company, equipment, message }, errors };
 }
 
-router.post('/', async (req, res) => {
+async function handleInquiry(req, res, formType) {
   try {
-    const { values, errors } = validate(req.body);
+    const { values, errors } = validate(req.body, formType);
     if (errors.length) {
       return res.status(400).json({ error: 'Please complete all required fields.', fields: errors });
     }
@@ -69,11 +71,15 @@ router.post('/', async (req, res) => {
     console.error('Create inquiry error:', error);
     res.status(500).json({ error: 'Could not send your message. Please try again.' });
   }
-});
+}
+
+router.post('/', (req, res) => handleInquiry(req, res, 'contact'));
+router.post('/sell', (req, res) => handleInquiry(req, res, 'sell'));
 
 router.get('/', auth, async (req, res) => {
   try {
     const filter = {};
+    if (req.query.type === 'sell' || req.query.type === 'contact') filter.formType = req.query.type;
     if (req.query.status) filter.status = req.query.status;
     const inquiries = await ContactInquiry.find(filter).sort({ createdAt: -1 }).limit(500);
     res.json(inquiries);

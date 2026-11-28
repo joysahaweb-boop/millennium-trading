@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { FileText, FolderKanban, Users, LogOut, ExternalLink, Settings, Inbox, Mail } from 'lucide-react';
+import { FileText, FolderKanban, Users, LogOut, ExternalLink, Settings, Inbox, Mail, PanelsTopLeft } from 'lucide-react';
 
 export default function AdminSidebar({ children }) {
   const router = useRouter();
@@ -31,6 +31,7 @@ export default function AdminSidebar({ children }) {
     { name: 'Categories', href: '/admin-millennium-trading/categories', icon: FolderKanban },
     { name: 'Admin Users', href: '/admin-millennium-trading/users', icon: Users },
     { name: 'Site Settings', href: '/admin-millennium-trading/settings', icon: Settings },
+    { name: 'About Page Settings', href: '/admin-millennium-trading/about-settings', icon: PanelsTopLeft },
     { name: 'SMTP Settings', href: '/admin-millennium-trading/smtp', icon: Mail },
     { name: 'All Forms', href: '/admin-millennium-trading/forms', icon: Inbox },
   ];

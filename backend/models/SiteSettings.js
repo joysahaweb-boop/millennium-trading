@@ -19,6 +19,9 @@ const siteSettingsSchema = new mongoose.Schema({
   smtpFromEmail: { type: String, default: '' },
   smtpFromName: { type: String, default: 'Millennium Trading' },
   smtpRecipientEmail: { type: String, default: 'info@millennium-trading.com' },
+  aboutYoutubeUrl: { type: String, default: '' },
+  aboutPaymentLogoUrl: { type: String, default: '' },
+  aboutLogoSlides: [{ url: { type: String, default: '' }, alt: { type: String, default: '' } }],
 }, { timestamps: true });
 
 module.exports = mongoose.model('SiteSettings', siteSettingsSchema);

@@ -110,10 +110,16 @@ router.post('/smtp/test', auth, async (req, res) => {
 
 router.put('/', auth, async (req, res) => {
   try {
-    const allowed = ['phone', 'email', 'stockListUrl', 'logoUrl', 'faviconUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl', 'copyrightText'];
+    const allowed = ['phone', 'email', 'stockListUrl', 'logoUrl', 'faviconUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl', 'copyrightText', 'aboutYoutubeUrl', 'aboutPaymentLogoUrl', 'aboutLogoSlides'];
     const values = {};
     for (const field of allowed) {
       if (typeof req.body[field] === 'string') values[field] = req.body[field].trim();
+      if (field === 'aboutLogoSlides' && Array.isArray(req.body[field])) {
+        values[field] = req.body[field]
+          .filter((slide) => slide && typeof slide.url === 'string' && slide.url.trim())
+          .slice(0, 20)
+          .map((slide) => ({ url: slide.url.trim(), alt: String(slide.alt || '').trim().slice(0, 160) }));
+      }
     }
     const settings = await SiteSettings.findOneAndUpdate(
       { key: 'global' },
