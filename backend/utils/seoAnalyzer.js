@@ -1,7 +1,18 @@
+function generateSEOFields(postData) {
+  const title = String(postData.title || '').replace(/\s+/g, ' ').trim();
+  const contentText = String(postData.content || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/\s+/g, ' ').trim();
+  const excerptText = String(postData.excerpt || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const metaTitle = String(postData.metaTitle || '').trim().slice(0, 60) || title.slice(0, 60);
+  const sourceDescription = excerptText || contentText || title;
+  const metaDescription = String(postData.metaDescription || '').trim().slice(0, 160) || sourceDescription.slice(0, 160);
+  const keywordSource = title.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const focusKeyword = String(postData.focusKeyword || '').trim() || keywordSource.split(' ').filter(Boolean).slice(0, 4).join(' ');
+  return { focusKeyword, metaTitle, metaDescription };
+}
+
 function analyzeSEO(postData) {
   const suggestions = [];
   let scorePoints = 0;
-  let totalChecks = 6;
 
   const title = (postData.title || '').trim();
   const focusKeyword = (postData.focusKeyword || '').trim().toLowerCase();
@@ -71,7 +82,7 @@ function analyzeSEO(postData) {
   let seoScore = 'Poor';
   if (checksPassed >= 4) {
     seoScore = 'Good';
-  } else if (checksPassed >= 2) {
+  } else if (checksPassed >= 3) {
     seoScore = 'Needs Improvement';
   } else {
     seoScore = 'Poor';
@@ -92,4 +103,4 @@ function formatTimeSpent(seconds) {
   return `${mins}m ${secs}s`;
 }
 
-module.exports = { analyzeSEO, formatTimeSpent };
+module.exports = { analyzeSEO, generateSEOFields, formatTimeSpent };

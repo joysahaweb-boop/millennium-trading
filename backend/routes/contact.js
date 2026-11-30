@@ -31,6 +31,7 @@ async function sendNotification(inquiry) {
       `Email: ${inquiry.email}`,
       `Phone: ${inquiry.phone || '-'}`,
       inquiry.company ? `Company: ${inquiry.company}` : '',
+      inquiry.country ? `Country: ${inquiry.country}` : '',
       inquiry.equipment ? `Equipment: ${inquiry.equipment}` : '',
       '',
       inquiry.message || '',
@@ -44,13 +45,14 @@ function validate(body, formType = 'contact') {
   const email = String(body.email || '').trim().toLowerCase().slice(0, 254);
   const phone = String(body.phone || '').trim().slice(0, 60);
   const company = String(body.company || '').trim().slice(0, 200);
+  const country = String(body.country || '').trim().slice(0, 100);
   const equipment = String(body.equipment || '').trim().slice(0, 300);
   const message = String(body.message || '').trim().slice(0, 5000);
   const errors = [];
   if (!name) errors.push('name');
   if (!EMAIL_PATTERN.test(email)) errors.push('email');
   if (!message) errors.push('message');
-  return { values: { formType, name, email, phone, company, equipment, message }, errors };
+  return { values: { formType, name, email, phone, company, country, equipment, message }, errors };
 }
 
 async function handleInquiry(req, res, formType) {

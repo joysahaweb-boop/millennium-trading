@@ -1,19 +1,27 @@
-import PublicPageShell, { getSiteSettings } from '../../components/PublicPageShell';
-import LogoSlider from '../../components/LogoSlider';
+import PublicPageShell, {
+  getSiteSettings,
+} from "../../components/PublicPageShell";
+import LogoSlider from "../../components/LogoSlider";
+import { CircleCheck } from "lucide-react";
 
 export const metadata = {
-  title: 'About Us | Millennium Trading',
-  description: 'Learn about Millennium Trading Co LLC — your global partner in printing machinery, industrial equipment, and worldwide logistics.',
+  title: "About Us | Millennium Trading",
+  description:
+    "Learn about Millennium Trading Co LLC — your global partner in printing machinery, industrial equipment, and worldwide logistics.",
 };
 
 function getYouTubeId(url) {
-  if (!url) return '';
-  const patterns = [/[?&]v=([^&]+)/, /youtu\.be\/([^?&]+)/, /\/embed\/([^?&]+)/];
+  if (!url) return "";
+  const patterns = [
+    /[?&]v=([^&]+)/,
+    /youtu\.be\/([^?&]+)/,
+    /\/embed\/([^?&]+)/,
+  ];
   for (const pattern of patterns) {
     const match = String(url).match(pattern);
     if (match) return match[1];
   }
-  return '';
+  return "";
 }
 
 export default async function AboutPage() {
@@ -22,73 +30,99 @@ export default async function AboutPage() {
 
   return (
     <PublicPageShell settings={settings}>
-      <div className="site-container py-14 md:py-20">
-        <div className="mb-12 max-w-3xl">
-          <h1 className="mb-4 text-4xl font-bold uppercase tracking-tight text-white md:text-5xl">
-            About Millennium Trading
-          </h1>
-          <p className="text-lg leading-relaxed text-white/80">
-            Millennium Trading Co LLC is a trusted supplier and exporter of high-quality printing machinery,
-            bindery equipment, and industrial assets. With decades of international trade experience,
-            we connect equipment owners and buyers across the globe with transparent transactions and dependable logistics.
+      <main className="mx-auto max-w-[1180px] bg-black p-5">
+        {videoId && (
+          <section
+            className="about-video-section"
+            aria-label="Millennium Trading introduction video"
+          >
+            <div className="relative aspect-video w-full bg-[radial-gradient(ellipse_at_72%_40%,#2b0634_0%,#160a19_32%,#101010_68%)]">
+              <iframe
+                title="About Millennium Trading Video"
+                src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+                className="absolute inset-0 h-full w-full border-0"
+              />
+            </div>
+          </section>
+        )}
+
+        <section className="mx-auto max-w-[1420px] px-[18px] pb-3 pt-[42px] text-center md:px-0 md:pb-3 md:pt-[72px]">
+          <h1 className="mb-5 text-[30px] font-bold leading-tight text-white md:mb-7 md:text-[42px] md:leading-[1.2] md:font-['PT_Sans',sans-serif]">Our Mission</h1>
+          <p className="mb-2 text-base leading-[1.4] text-[#f3f3f3] md:text-[21px] md:leading-[1.25] md:font-['PT_Sans',sans-serif]">
+            At <strong>Millennium Trading Company LLC</strong>, our mission is
+            simple:{" "}
+            <strong>
+              To serve our customers with integrity, accuracy, and efficiency.
+            </strong>
+            <br />
+            With over 40 years of combined experience, we are a team of highly
+            detailed, goal-oriented professionals recognized for our
+            professionalism and customer-focused approach. We take pride in
+            being a trusted resource — helping clients find the right equipment
+            while staying within budget.
           </p>
-        </div>
+          <p className="mb-2 text-base leading-[1.4] text-[#f3f3f3] md:text-[21px] md:leading-[1.25] md:font-['PT_Sans',sans-serif]">
+            We believe in forward-thinking and proactive planning to reduce
+            risks and ensure smooth transactions. Our commitment to exceptional
+            customer service and operational efficiency drives every
+            interaction.
+          </p>
+          <p className="mb-2 text-base leading-[1.4] text-[#f3f3f3] md:text-[21px] md:leading-[1.25] md:font-['PT_Sans',sans-serif]">
+            From export documentation to freight logistics, we offer hands-on
+            support throughout the entire process, making global equipment
+            delivery seamless and stress-free.
+          </p>
+          <p className="mb-2 text-base leading-[1.4] text-[#f3f3f3] md:text-[21px] md:leading-[1.25] md:font-['PT_Sans',sans-serif]">
+            <strong>Let’s connect.</strong> Whether you’re looking for a
+            specific item or want expert guidance on your next printing
+            investment, the Millennium Trading team is here to help.
+          </p>
+        </section>
 
-        {videoId ? (
-          <div className="mb-16 overflow-hidden rounded-xl border border-white/10 shadow-2xl">
-            <iframe
-              title="About Millennium Trading Video"
-              src={`https://www.youtube-nocookie.com/embed/${videoId}`}
-              className="aspect-video w-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              loading="lazy"
-            />
-          </div>
-        ) : null}
+        <section
+          className="mx-auto grid max-w-[1500px] grid-cols-1 gap-7 px-[18px] pb-[46px] pt-12 text-center md:grid-cols-3 md:gap-[38px] md:px-0 md:pb-[78px] md:pt-[90px]"
+          aria-label="Shipping assistance"
+        >
+          {[1, 2, 3].map((item) => (
+            <article key={item}>
+              <h2 className="mb-2.5 text-[19px] font-medium uppercase leading-tight text-white md:text-[21px] md:font-['Oswald',sans-serif]">Shipping Assistance</h2>
+              <p className="text-base leading-[1.3] text-[#f3f3f3] md:text-xl md:font-['PT_Sans',sans-serif]">
+                We will file your export documentation and help you to arrange
+                trucking and/or shipping.
+              </p>
+            </article>
+          ))}
+        </section>
 
-        <div className="mb-16">
-          <h2 className="mb-8 text-2xl font-bold uppercase tracking-wide text-[#ffb716]">
-            Shipping &amp; Logistics Assistance
-          </h2>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[
-              ['Worldwide Delivery', 'We coordinate shipping by ocean container, air freight, or dedicated overland transport to any destination worldwide.'],
-              ['Export Packing & Loading', 'Heavy industrial machines are cleaned, blocked, braced, and moisture-protected inside containers for safe ocean voyages.'],
-              ['Documentation & Customs', 'Our team prepares commercial invoices, bills of lading, and export compliance documents to ensure swift customs clearance.'],
-            ].map(([title, text]) => (
-              <div key={title} className="rounded-lg border border-white/10 bg-[#141414] p-6">
-                <h3 className="mb-2 text-lg font-semibold text-white">{title}</h3>
-                <p className="text-sm leading-relaxed text-white/70">{text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {settings.aboutPaymentLogoUrl && (
-        <section className="border-y border-white/10 bg-[#0d0d0d] py-8">
-          <div className="site-container flex flex-col items-center justify-center gap-4 text-center">
-            <p className="text-xs uppercase tracking-widest text-white/60">Accepted Payment Methods</p>
+        {settings.aboutPaymentLogoUrl && (
+          <section
+            className="p-0"
+            aria-label="Accepted payment methods"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={settings.aboutPaymentLogoUrl.startsWith('http') ? settings.aboutPaymentLogoUrl : `${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api').replace(/\/api\/?$/, '')}${settings.aboutPaymentLogoUrl}`}
+              src={
+                settings.aboutPaymentLogoUrl.startsWith("http")
+                  ? settings.aboutPaymentLogoUrl
+                  : `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api").replace(/\/api\/?$/, "")}${settings.aboutPaymentLogoUrl}`
+              }
               alt="Accepted payment methods"
-              className="h-14 w-auto object-contain"
+              className="mx-auto mb-12 block h-auto max-h-[60px] w-[min(calc(100%-32px),530px)] object-contain md:mb-20 md:max-h-[86px]"
             />
-          </div>
+          </section>
+        )}
+
+        <section className="pb-[25px] pt-6 text-center" aria-label="Trusted by the best">
+          <h2 className="flex items-center justify-center gap-[9px] text-[25px] font-bold leading-tight text-white md:gap-[14px] md:text-[38px] md:font-['PT_Sans',sans-serif]">
+            <CircleCheck aria-hidden="true" className="h-[29px] w-[29px] fill-white text-black [stroke-width:3] md:h-[38px] md:w-[38px]" />
+            Trusted by the best
+          </h2>
         </section>
-      )}
-
-      <LogoSlider slides={settings.aboutLogoSlides || []} />
-
-      <section className="site-container py-16 text-center">
-        <h2 className="mb-4 text-2xl font-bold uppercase tracking-wide text-white">Trusted by the Best</h2>
-        <p className="mx-auto max-w-2xl text-base leading-relaxed text-white/70">
-          Our reputation is built on reliability, accurate condition reporting, and long-standing relationships
-          with print shops, equipment dealers, and manufacturers worldwide.
-        </p>
-      </section>
+        <LogoSlider slides={settings.aboutLogoSlides || []} />
+      </main>
     </PublicPageShell>
   );
 }

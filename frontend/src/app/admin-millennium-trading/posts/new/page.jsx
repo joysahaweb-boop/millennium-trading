@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 const blank = {
   title: "",
   slug: "",
@@ -16,6 +16,9 @@ const blank = {
   metaDescription: "",
   featuredImage: "",
   imageAlt: "",
+  gallery: [],
+  youtubeUrl: "",
+  relatedProducts: [],
 };
 
 export default function EditPostPage() {
@@ -29,12 +32,21 @@ export default function EditPostPage() {
   const [newCategory, setNewCategory] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [galleryUploading, setGalleryUploading] = useState(false);
+  const [productOptions, setProductOptions] = useState([]);
+  const [productSearch, setProductSearch] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem("millennium_admin_token");
     fetch(`${API}/categories`)
       .then((r) => r.json())
       .then(setCategories)
+      .catch(() => {});
+    fetch(`${API}/posts/product-options${id ? `?exclude=${id}` : ""}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((data) => setProductOptions(Array.isArray(data) ? data : []))
       .catch(() => {});
     if (id)
       fetch(`${API}/posts/${id}`, {
@@ -47,6 +59,7 @@ export default function EditPostPage() {
             ...blank,
             ...data,
             categories: data.categories?.map((c) => c._id) || [],
+            relatedProducts: data.relatedProducts?.map((p) => p._id) || [],
           });
         })
         .catch((e) => setError(e.message));
@@ -82,7 +95,7 @@ export default function EditPostPage() {
     setDirty(true);
   };
   const save = async (status) => {
-    if (uploadingImage) {
+    if (uploadingImage || galleryUploading) {
       setError(
         "Please wait for the featured image upload to finish before saving.",
       );
@@ -120,7 +133,11 @@ export default function EditPostPage() {
     }
   };
 
-  const keyword = post.focusKeyword.toLowerCase();
+  const previewText = post.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/\s+/g, " ").trim();
+  const previewKeyword = post.focusKeyword || post.title.trim().split(/\s+/).slice(0, 4).join(" ");
+  const previewMetaTitle = post.metaTitle || post.title.slice(0, 60);
+  const previewMetaDescription = post.metaDescription || post.excerpt || previewText;
+  const keyword = previewKeyword.toLowerCase();
   const checks = [
     [Boolean(keyword), "Set a focus keyword"],
     [
@@ -128,7 +145,7 @@ export default function EditPostPage() {
       "Include the focus keyword in the title",
     ],
     [
-      Boolean(post.metaDescription && post.metaDescription.length <= 160),
+      Boolean(previewMetaDescription && previewMetaDescription.length <= 160),
       "Add a meta description under 160 characters",
     ],
     [
@@ -218,38 +235,56 @@ export default function EditPostPage() {
             />
           </div>
           <div className="wp-card">
-            <h2 className="text-xl font-bold mb-4">SEO settings</h2>
+            <h2 className="text-xl font-bold mb-3">Post Data</h2>
+            <label className="block font-semibold mb-2">Gallery</label>
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple disabled={galleryUploading} onChange={async (e) => {
+              const files = Array.from(e.target.files || []);
+              if (!files.length) return;
+              setGalleryUploading(true); setError("");
+              const form = new FormData(); files.forEach((file) => form.append("galleryImages", file));
+              try {
+                const r = await fetch(`${API}/posts/gallery-upload`, { method: "POST", headers: { Authorization: `Bearer ${localStorage.getItem("millennium_admin_token")}` }, body: form });
+                const data = await r.json(); if (!r.ok) throw new Error(data.error || "Gallery upload failed.");
+                update("gallery", [...post.gallery, ...data.urls]);
+              } catch (err) { setError(err.message); }
+              finally { setGalleryUploading(false); e.target.value = ""; }
+            }} className="w-full border rounded-lg p-3" />
+            {galleryUploading && <p className="mt-2 text-blue-700">Uploading gallery images…</p>}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
+              {post.gallery.map((url, index) => <div key={`${url}-${index}`} className="relative">
+                <img src={url.startsWith("http") ? url : `${API.replace("/api", "")}${url}`} alt={`Gallery image ${index + 1}`} className="w-full h-32 object-cover rounded" />
+                <button type="button" onClick={() => update("gallery", post.gallery.filter((_, i) => i !== index))} className="absolute top-1 right-1 bg-white text-red-700 rounded px-2 py-1">Remove</button>
+              </div>)}
+            </div>
+            <label className="block font-semibold mt-6 mb-2">YouTube Video Link</label>
+            <input type="url" value={post.youtubeUrl} onChange={(e) => update("youtubeUrl", e.target.value)} placeholder="https://www.youtube.com/watch?v=…" className="w-full border rounded-lg p-3" />
+            <label className="block font-semibold mt-6 mb-2">Related products (choose max 4 items)</label>
+            <input value={productSearch} onChange={(e) => setProductSearch(e.target.value)} placeholder="Search products…" className="w-full border rounded-lg p-3" />
+            <p className="text-sm text-slate-600 mt-2">{post.relatedProducts.length}/4 selected</p>
+            <div className="max-h-52 overflow-auto border rounded mt-2">
+              {productOptions.filter((p) => p.title.toLowerCase().includes(productSearch.toLowerCase())).map((product) => {
+                const selected = post.relatedProducts.includes(product._id);
+                return <label key={product._id} className="flex items-center gap-2 p-2 border-b cursor-pointer">
+                  <input type="checkbox" checked={selected} disabled={!selected && post.relatedProducts.length >= 4} onChange={(e) => update("relatedProducts", e.target.checked ? [...post.relatedProducts, product._id] : post.relatedProducts.filter((key) => key !== product._id))} />
+                  {product.title}
+                </label>;
+              })}
+            </div>
+          </div>
+          <div className="wp-card">
+            <h2 className="text-xl font-bold mb-4">SEO settings <span className="text-sm font-normal text-slate-500">(auto-generated)</span></h2>
             <label className="block font-semibold mb-2">Focus keyword</label>
-            <input
-              value={post.focusKeyword}
-              onChange={(e) => update("focusKeyword", e.target.value)}
-              className="w-full border rounded-lg p-3 mb-4"
-            />
+            <input readOnly value={previewKeyword} className="w-full border rounded-lg p-3 mb-4 bg-slate-50" />
             <label className="block font-semibold mb-2">Meta title</label>
-            <input
-              value={post.metaTitle}
-              onChange={(e) => update("metaTitle", e.target.value)}
-              className="w-full border rounded-lg p-3 mb-1"
-            />
-            <p className="text-sm mb-4">
-              {post.metaTitle.length}/60 characters
-            </p>
+            <input readOnly value={previewMetaTitle} className="w-full border rounded-lg p-3 mb-1 bg-slate-50" />
+            <p className="text-sm mb-4">{previewMetaTitle.length}/60 characters</p>
             <label className="block font-semibold mb-2">Meta description</label>
-            <textarea
-              value={post.metaDescription}
-              onChange={(e) => update("metaDescription", e.target.value)}
-              className="w-full border rounded-lg p-3"
-              rows="3"
-            />
-            <p className="text-sm mb-4">
-              {post.metaDescription.length}/160 characters
-            </p>
+            <textarea readOnly value={previewMetaDescription.slice(0, 160)} className="w-full border rounded-lg p-3 bg-slate-50" rows="3" />
+            <p className="text-sm mb-4">{previewMetaDescription.slice(0, 160).length}/160 characters</p>
+            <p className="text-sm text-slate-600 mb-2">SEO fields are generated automatically from the post title and content. Add a featured image and enough useful content to improve the score.</p>
             <ul className="space-y-2">
               {checks.map(([ok, text]) => (
-                <li
-                  key={text}
-                  className={ok ? "text-emerald-800" : "text-red-800"}
-                >
+                <li key={text} className={ok ? "text-emerald-800" : "text-red-800"}>
                   {ok ? "✓" : "•"} {text}
                 </li>
               ))}

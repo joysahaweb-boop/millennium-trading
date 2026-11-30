@@ -7,6 +7,9 @@ const postSchema = new mongoose.Schema({
   excerpt: { type: String, default: '' },
   featuredImage: { type: String, default: '' },
   imageAlt: { type: String, default: '' },
+  gallery: [{ type: String }],
+  youtubeUrl: { type: String, default: '' },
+  relatedProducts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Post' }],
   categories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Category' }],
   status: { type: String, enum: ['Draft', 'Published'], default: 'Draft' },
   

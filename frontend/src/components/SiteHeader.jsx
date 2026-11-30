@@ -35,7 +35,10 @@ const resolveLogo = (url) =>
   !url ? "" : isExternal(url) ? url : `${ORIGIN}${url}`;
 
 export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
-  const [settings, setSettings] = useState(() => ({ ...DEFAULT_SETTINGS, ...initialSettings }));
+  const [settings, setSettings] = useState(() => ({
+    ...DEFAULT_SETTINGS,
+    ...initialSettings,
+  }));
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
@@ -116,7 +119,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
     <header className="mt-header">
       {/* TOP BAR */}
       <div className="mt-topbar">
-        <div className="mx-auto flex w-full max-w-[1280px] items-center gap-5 p-5 max-md:flex-col max-md:px-[14px] max-md:py-6">
+        <div className="mx-auto flex w-full max-w-[1180px] items-center gap-5 p-5 max-md:flex-col max-md:px-[14px] max-md:py-6">
           <Link
             href="/"
             aria-label="Millennium Trading home"
@@ -132,7 +135,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             )}
           </Link>
 
-          <div className="flex w-[75%] flex-col items-end justify-center gap-7 max-md:w-full max-md:items-center max-md:gap-5">
+          <div className="flex w-full flex-col items-end justify-center gap-7 max-md:w-full max-md:items-center max-md:gap-5">
             <div className="flex w-full items-center justify-center gap-8 md:justify-end">
               <div className="hidden flex-col gap-3 md:flex">
                 <a
@@ -194,7 +197,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
       {/* NAV */}
       <nav ref={navRef} className="mt-nav relative z-40" aria-label="Main menu">
-        <div className="mx-auto flex w-full max-w-[1280px] items-center px-[14px] py-3 md:gap-5 md:p-5">
+        <div className="mx-auto flex w-full max-w-[1180px] items-center px-[14px] py-3 md:gap-5 md:p-5">
           {/* hamburger (phone only) */}
           <button
             type="button"
@@ -250,7 +253,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
           <div className="ml-auto flex items-center border-l border-[#1d2a4a] pl-4 md:ml-0 md:border-0 md:pl-0">
             <button
               type="button"
-              className="mt-search-button flex h-11 w-11 items-center justify-center bg-[#222] text-white"
+              className="w-12 h-12 max-w-12 max-h-12 mt-search-button flex items-center justify-center bg-[#222] text-white"
               aria-label="Open search"
               onClick={() => setSearchOpen(true)}
             >

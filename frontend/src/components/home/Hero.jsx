@@ -40,7 +40,7 @@ export default function Hero({ posts = [] }) {
 
   return (
     <section className="home-hero" aria-roledescription="carousel" aria-label="Latest posts">
-      <div className="home-hero-slide" key={current._id}>
+      <div className="home-hero-slide is-active" key={current._id}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image}
@@ -48,11 +48,19 @@ export default function Hero({ posts = [] }) {
           className={`home-hero-image ${loaded[current._id] ? 'is-loaded' : ''}`}
           fetchPriority="high"
           onLoad={() => setLoaded((state) => ({ ...state, [current._id]: true }))}
+          ref={(el) => {
+            if (el && el.complete && !loaded[current._id]) {
+              setLoaded((state) => ({ ...state, [current._id]: true }));
+            }
+          }}
         />
         {!loaded[current._id] && <div className="home-hero-shimmer" aria-hidden="true" />}
         <div className="home-hero-overlay" aria-hidden="true" />
         <div className="site-container home-hero-content">
           <div className="home-hero-copy">
+            {current.categories?.[0]?.name && (
+              <p className="home-hero-eyebrow">{current.categories[0].name}</p>
+            )}
             <h2 className="home-hero-title">{current.title}</h2>
             <Link href={`/blog/${current.slug}`} className="home-hero-cta">
               Read more

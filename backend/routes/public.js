@@ -25,6 +25,7 @@ router.get('/', async (req, res) => {
 
     const posts = await Post.find(query)
       .populate('categories', 'name slug')
+      .populate('relatedProducts', 'title slug featuredImage imageAlt')
       .sort({ publishedAt: -1, createdAt: -1 });
 
     res.json(posts);
@@ -38,7 +39,8 @@ router.get('/', async (req, res) => {
 router.get('/:slug', async (req, res) => {
   try {
     const post = await Post.findOne({ slug: req.params.slug, status: 'Published' })
-      .populate('categories', 'name slug');
+      .populate('categories', 'name slug')
+      .populate('relatedProducts', 'title slug featuredImage imageAlt');
 
     if (!post) {
       return res.status(404).json({ error: 'Post not found or not published.' });

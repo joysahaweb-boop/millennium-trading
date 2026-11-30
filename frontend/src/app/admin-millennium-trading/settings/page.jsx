@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 const initial = { phone: '', email: '', stockListUrl: '', logoUrl: '', faviconUrl: '', whatsappUrl: '', messengerUrl: '', viberUrl: '', copyrightText: '' };
 const backendOrigin = API.replace(/\/api\/?$/, '');
 

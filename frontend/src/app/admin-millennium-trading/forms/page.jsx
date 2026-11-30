@@ -133,6 +133,7 @@ export default function AdminFormsPage() {
               <p><a className="text-blue-700 underline" href={`mailto:${selected.email}`}>{selected.email}</a></p>
               {selected.phone && <p>Phone: {selected.phone}</p>}
               {selected.company && <p>Company: {selected.company}</p>}
+              {selected.country && <p>Country: {selected.country}</p>}
               {selected.equipment && <p>Equipment: {selected.equipment}</p>}
               <p className="whitespace-pre-line rounded bg-slate-50 p-3">{selected.message || '—'}</p>
               <div className="flex flex-wrap items-center gap-3 pt-2">

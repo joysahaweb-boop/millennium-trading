@@ -6,6 +6,7 @@ const contactInquirySchema = new mongoose.Schema({
   email: { type: String, required: true, trim: true, lowercase: true },
   phone: { type: String, default: '', trim: true },
   company: { type: String, default: '', trim: true },
+  country: { type: String, default: '', trim: true },
   equipment: { type: String, default: '', trim: true },
   message: { type: String, default: '', trim: true },
   status: { type: String, enum: ['New', 'Read', 'Closed'], default: 'New', index: true },

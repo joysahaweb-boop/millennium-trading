@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 export default function CategoriesPage() {
   const [items, setItems] = useState([]); const [form, setForm] = useState({ name: '', slug: '', description: '' }); const [edit, setEdit] = useState(''); const [error, setError] = useState('');
   const load = () => fetch(`${API}/categories`).then((r) => r.json()).then(setItems).catch(() => setError('Could not load categories.'));

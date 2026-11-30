@@ -2,65 +2,54 @@ import PublicPageShell, { getSiteSettings } from '../../components/PublicPageShe
 import SellForm from '../../components/SellForm';
 
 export const metadata = {
-  title: 'Sell Your Equipment | Millennium Trading',
-  description: 'Sell your surplus industrial and graphic equipment directly to Millennium Trading. Fast evaluation and top market prices.',
+  title: 'Sell Printing Equipment | Bindery Equipment | Millennium Trading',
+  description: 'Looking to sell printing equipment? Millennium Trading buys single machines or complete printing plants with fast, cash-in-hand payment.',
 };
-
-const STEPS = [
-  ['1. Tell us about your equipment', 'Share the make, model, year of manufacture, current condition, and location.'],
-  ['2. We review and value it', 'Our technical specialists analyze your machine details and calculate fair market value.'],
-  ['3. Get a written offer', 'Receive a fast, transparent, no-obligation purchase offer.'],
-  ['4. Fast payment & pickup', 'Once terms are agreed, we handle prompt payment before arranging professional dismantling and pickup.'],
-];
 
 export default async function SellPage() {
   const settings = await getSiteSettings();
 
   return (
     <PublicPageShell settings={settings}>
-      <div className="site-container py-14 md:py-20">
-        <div className="mb-12 max-w-3xl">
-          <h1 className="mb-4 text-4xl font-bold uppercase tracking-tight text-white md:text-5xl">
-            Sell Your Equipment
-          </h1>
-          <p className="text-lg leading-relaxed text-white/75">
-            Turn your surplus graphic machinery and industrial equipment into immediate working capital.
-            Millennium Trading buys single machines or complete plant equipment worldwide with prompt payment.
-          </p>
-        </div>
+      <section className="bg-black pb-12 pt-8 text-white md:pb-28 md:pt-[42px]">
+        <div className="mx-auto w-full max-w-[1180px] px-3.5 md:px-5">
+          {/* Top Intro Section */}
+          <div className="mb-10 md:mb-14">
+            <h1 className="mb-[26px] text-[30px] font-bold uppercase leading-tight tracking-wide text-white md:mb-[34px] md:text-[clamp(30px,3.3vw,48px)] md:font-['Roboto',sans-serif]">
+              LOOKING TO SELL PRINTING EQUIPMENT? WE WANT TO BUY IT!
+            </h1>
+            <p className="mb-5 text-[17px] leading-[1.45] text-[#f4f4f4] md:text-xl md:font-['Roboto',sans-serif]">
+              Looking to Sell Printing Equipment? Millennium Trading offers the printing industry a{' '}
+              <strong className="font-bold text-white">less-hassle, cash-in-hand</strong> method of liquidating equipment you no longer use.
+            </p>
+            <p className="text-[17px] leading-[1.45] text-[#f4f4f4] md:text-xl md:font-['Roboto',sans-serif]">
+              Only looking to <strong className="font-bold text-white">sell a single piece?</strong> We’re interested. Ready to{' '}
+              <strong className="font-bold text-white">liquidate your entire plant?</strong> Let’s start the conversation.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.2fr]">
-          <div className="space-y-6">
-            <h2 className="text-2xl font-bold uppercase text-[#ffb716]">
-              How to Turn Your Equipment Into Money
+          {/* Process Section */}
+          <div className="mb-[58px] md:mb-16 md:mt-[120px]">
+            <h2 className="mb-6 text-[29px] font-bold uppercase leading-tight tracking-wide text-white md:mb-9 md:text-[clamp(29px,3vw,42px)] md:font-['Roboto',sans-serif]">
+              HOW TO TURN YOUR EQUIPMENT INTO MONEY
             </h2>
-            <div className="space-y-4">
-              {STEPS.map(([title, text]) => (
-                <div key={title} className="rounded-lg border border-white/10 bg-[#141414] p-5">
-                  <h3 className="mb-1 text-lg font-semibold text-white">{title}</h3>
-                  <p className="text-sm leading-relaxed text-white/70">{text}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-lg border border-[#ffb716]/30 bg-[#ffb716]/10 p-5 text-white/85">
-              <p className="text-sm font-semibold text-[#ffb716]">Direct Contact</p>
-              <p className="mt-1 text-sm">
-                Prefer to speak directly? Call us at{' '}
-                <a href={`tel:${(settings.phone || '+12486267261').replace(/[^+\d]/g, '')}`} className="underline hover:text-[#ffb716]">
-                  {settings.phone || '+1 (248) 626-7261'}
-                </a>{' '}
-                or send equipment lists to{' '}
-                <a href={`mailto:${settings.email || 'info@millennium-trading.com'}`} className="underline hover:text-[#ffb716]">
-                  {settings.email || 'info@millennium-trading.com'}
-                </a>
-              </p>
+            <div className="space-y-1 text-[17px] leading-[1.45] text-[#f4f4f4] md:text-xl md:font-['Roboto',sans-serif]">
+              <p>1. To start the process, either call us or fill out the form below.</p>
+              <p>2. We’ll ask you for detailed photos and Information of the equipment you’d like to sell.</p>
+              <p>3. We’ll contact you with an offer for the equipment.</p>
+              <p>4. Once an agreement has been met, we’ll schedule a pick-up date and time.</p>
             </div>
           </div>
 
-          <SellForm />
+          {/* Selling Form Section */}
+          <div className="mt-[58px] w-full md:mt-[82px]">
+            <h2 className="mb-[26px] text-[34px] font-bold uppercase leading-tight tracking-wide text-white md:mb-[34px] md:text-[40px] md:font-['Roboto',sans-serif]">
+              SELLING
+            </h2>
+            <SellForm />
+          </div>
         </div>
-      </div>
+      </section>
     </PublicPageShell>
   );
 }
