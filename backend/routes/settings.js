@@ -124,7 +124,7 @@ router.post('/smtp/test', auth, async (req, res) => {
 
 router.put('/', auth, async (req, res) => {
   try {
-    const allowed = ['phone', 'email', 'stockListUrl', 'logoUrl', 'faviconUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl', 'copyrightText', 'aboutYoutubeUrl', 'aboutPaymentLogoUrl', 'aboutLogoSlides', 'stockListCategories', 'stockListPosts', 'stockListTitle', 'sparePartsAllPosts', 'sparePartsCategories', 'sparePartsPosts', 'sparePartsTitle', 'sparePartsPageSize'];
+    const allowed = ['phone', 'email', 'stockListUrl', 'logoUrl', 'faviconUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl', 'copyrightText', 'aboutYoutubeUrl', 'aboutPaymentLogoUrl', 'aboutLogoSlides', 'stockListCategories', 'stockListPosts', 'stockListTitle', 'sparePartsAllPosts', 'sparePartsCategories', 'sparePartsPosts', 'sparePartsTitle', 'sparePartsPageSize', 'homeAboutImageUrl', 'homeAboutImageAlt', 'homeAboutHeading', 'homeAboutSubheading', 'homeAboutParagraph1', 'homeAboutParagraph2', 'homeAboutParagraph3', 'homeAboutParagraph4', 'homeBrowseCategoryIds', 'homeBrowseManufacturerIds'];
     const values = {};
     for (const field of allowed) {
       if (typeof req.body[field] === 'string') values[field] = req.body[field].trim();
@@ -134,7 +134,7 @@ router.put('/', auth, async (req, res) => {
           .slice(0, 20)
           .map((slide) => ({ url: slide.url.trim(), alt: String(slide.alt || '').trim().slice(0, 160) }));
       }
-      if (['stockListCategories', 'stockListPosts', 'sparePartsCategories', 'sparePartsPosts'].includes(field) && Array.isArray(req.body[field])) {
+      if (['stockListCategories', 'stockListPosts', 'sparePartsCategories', 'sparePartsPosts', 'homeBrowseCategoryIds', 'homeBrowseManufacturerIds'].includes(field) && Array.isArray(req.body[field])) {
         values[field] = [...new Set(req.body[field].map(String).filter((id) => /^[0-9a-fA-F]{24}$/.test(id)))];
       }
       if (field === 'sparePartsAllPosts' && typeof req.body[field] === 'boolean') values[field] = req.body[field];

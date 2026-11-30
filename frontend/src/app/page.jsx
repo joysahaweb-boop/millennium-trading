@@ -3,6 +3,7 @@ import SiteFooter from '../components/SiteFooter';
 import Hero from '../components/home/Hero';
 import HomeArticles from '../components/HomeArticles';
 import SearchResults from '../components/SearchResults';
+import HomeBelowLatest from '../components/home/HomeBelowLatest';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
@@ -38,6 +39,7 @@ export default async function HomePage({ searchParams }) {
     <main className="flex-1 w-full">
       <Hero posts={posts}/>
       <HomeArticles initialPosts={posts}/>
+      <HomeBelowLatest posts={posts} settings={settings} logoSlides={settings.aboutLogoSlides || []} />
     </main>
     <SiteFooter settings={settings}/>
   </div>;
