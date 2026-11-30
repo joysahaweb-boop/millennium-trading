@@ -24,7 +24,7 @@ router.get('/', async (req, res) => {
     }
 
     const posts = await Post.find(query)
-      .populate('categories', 'name slug')
+      .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
       .populate('relatedProducts', 'title slug featuredImage imageAlt')
       .sort({ publishedAt: -1, createdAt: -1 });
 
@@ -39,7 +39,7 @@ router.get('/', async (req, res) => {
 router.get('/:slug', async (req, res) => {
   try {
     const post = await Post.findOne({ slug: req.params.slug, status: 'Published' })
-      .populate('categories', 'name slug')
+      .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
       .populate('relatedProducts', 'title slug featuredImage imageAlt');
 
     if (!post) {

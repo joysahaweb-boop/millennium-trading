@@ -71,7 +71,7 @@ export default function AdminPostsPage() {
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <div className="flex flex-col sm:flex-row gap-3 p-4 border-b">
           <input aria-label="Search posts" placeholder="Search posts" value={search} onChange={(e) => { setSearch(e.target.value); fetchPosts(e.target.value, category); }} className="border rounded-lg px-4 py-3 text-base" />
-          <select aria-label="Filter by category" value={category} onChange={(e) => { setCategory(e.target.value); fetchPosts(search, e.target.value); }} className="border rounded-lg px-4 py-3 text-base"><option value="">All categories</option>{categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}</select>
+          <select aria-label="Filter by category" value={category} onChange={(e) => { setCategory(e.target.value); fetchPosts(search, e.target.value); }} className="border rounded-lg px-4 py-3 text-base"><option value="">All categories</option>{categories.map((c) => <option key={c._id} value={c._id}>{c.parent ? `— ${c.parent.name} → ` : ''}{c.name}</option>)}</select>
         </div>
         {loading ? (
           <div className="p-12 text-center text-slate-500 text-lg">Loading posts...</div>

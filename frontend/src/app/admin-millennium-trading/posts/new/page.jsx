@@ -30,6 +30,7 @@ export default function EditPostPage() {
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const [newCategory, setNewCategory] = useState("");
+  const [newCategoryParent, setNewCategoryParent] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
@@ -85,13 +86,14 @@ export default function EditPostPage() {
         "Content-Type": "application/json",
         Authorization: `Bearer ${localStorage.getItem("millennium_admin_token")}`,
       },
-      body: JSON.stringify({ name: newCategory }),
+      body: JSON.stringify({ name: newCategory.trim(), parent: newCategoryParent || null }),
     });
     const data = await r.json();
     if (!r.ok) return setError(data.error || "Could not add category.");
     setCategories((old) => [...old, data]);
     setPost((old) => ({ ...old, categories: [...old.categories, data._id] }));
     setNewCategory("");
+    setNewCategoryParent("");
     setDirty(true);
   };
   const save = async (status) => {
@@ -334,7 +336,7 @@ export default function EditPostPage() {
                     )
                   }
                 />
-                {c.name}
+                <span>{c.parent ? <><span className="text-slate-400 mr-1">—</span>{c.parent.name || categories.find((parent) => parent._id === c.parent)?.name} → </> : null}{c.name}</span>
               </label>
             ))}
             <div className="flex gap-2 mt-3">
@@ -342,12 +344,17 @@ export default function EditPostPage() {
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
                 className="min-w-0 border rounded p-2"
-                placeholder="New category"
+                placeholder="New category or choose parent above"
               />
-              <button onClick={addCategory} className="border rounded px-3">
-                + Add
-              </button>
             </div>
+            <label className="block text-sm font-semibold mt-3 mb-1" htmlFor="new-category-parent">Parent category (optional)</label>
+            <select id="new-category-parent" value={newCategoryParent} onChange={(e) => setNewCategoryParent(e.target.value)} className="w-full border rounded p-2">
+              <option value="">None — top-level category</option>
+              {categories.filter((category) => !category.parent).map((category) => <option key={category._id} value={category._id}>{category.name}</option>)}
+            </select>
+            <button type="button" onClick={addCategory} className="border rounded px-3 py-2 mt-2 w-full">
+              {newCategoryParent ? "+ Add subcategory" : "+ Add category"}
+            </button>
           </div>
           <div className="wp-card">
             <h2 className="text-xl font-bold mb-3">Featured image</h2>

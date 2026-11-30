@@ -66,7 +66,7 @@ router.get('/', auth, async (req, res) => {
     if (category) query.categories = category;
     if (status) query.status = status;
 
-    const posts = await Post.find(query).populate('categories', 'name slug').sort({ createdAt: -1 });
+    const posts = await Post.find(query).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).sort({ createdAt: -1 });
     res.json(posts);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch posts.' });
@@ -76,7 +76,7 @@ router.get('/', auth, async (req, res) => {
 // 2. Get Single Post by ID (Admin view)
 router.get('/:id', auth, async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id).populate('categories', 'name slug').populate('relatedProducts', 'title slug featuredImage imageAlt');
+    const post = await Post.findById(req.params.id).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).populate('relatedProducts', 'title slug featuredImage imageAlt');
     if (!post) return res.status(404).json({ error: 'Post not found.' });
     res.json(post);
   } catch (err) {
@@ -118,7 +118,7 @@ router.post('/', auth, upload.single('featuredImage'), processImage, async (req,
       publishedAt: status === 'Published' ? new Date() : null
     });
 
-    const populated = await Post.findById(newPost._id).populate('categories', 'name slug').populate('relatedProducts', 'title slug featuredImage imageAlt');
+    const populated = await Post.findById(newPost._id).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).populate('relatedProducts', 'title slug featuredImage imageAlt');
     res.status(201).json(populated);
   } catch (err) {
     console.error('Create post error:', err);
@@ -176,7 +176,7 @@ router.put('/:id', auth, upload.single('featuredImage'), processImage, async (re
     post.seoSuggestions = seoResult.seoSuggestions;
 
     await post.save();
-    const updated = await Post.findById(post._id).populate('categories', 'name slug').populate('relatedProducts', 'title slug featuredImage imageAlt');
+    const updated = await Post.findById(post._id).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).populate('relatedProducts', 'title slug featuredImage imageAlt');
     res.json(updated);
   } catch (err) {
     console.error('Update post error:', err);
