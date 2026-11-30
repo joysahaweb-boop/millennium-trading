@@ -12,6 +12,18 @@ export async function getSiteSettings() {
   }
 }
 
+export function getHeaderSettings(settings = {}) {
+  return Object.fromEntries([
+    'phone', 'email', 'stockListUrl', 'logoUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl',
+  ].filter((key) => settings[key] !== undefined).map((key) => [key, settings[key]]));
+}
+
+export function getFooterSettings(settings = {}) {
+  return Object.fromEntries([
+    'copyrightText', 'whatsappUrl', 'messengerUrl', 'viberUrl',
+  ].filter((key) => settings[key] !== undefined).map((key) => [key, settings[key]]));
+}
+
 export function PublicPageHero({ title, subtitle }) {
   return (
     <section className="public-page-hero">
@@ -26,9 +38,9 @@ export function PublicPageHero({ title, subtitle }) {
 export default function PublicPageShell({ settings = {}, children }) {
   return (
     <div id="top" className="site-shell flex flex-col">
-      <SiteHeader initialSettings={settings} />
+      <SiteHeader initialSettings={getHeaderSettings(settings)} />
       <main className="flex-1 w-full">{children}</main>
-      <SiteFooter settings={settings} />
+      <SiteFooter settings={getFooterSettings(settings)} />
     </div>
   );
 }

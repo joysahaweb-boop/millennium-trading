@@ -4,6 +4,7 @@ import Hero from '../components/home/Hero';
 import HomeArticles from '../components/HomeArticles';
 import SearchResults from '../components/SearchResults';
 import HomeBelowLatest from '../components/home/HomeBelowLatest';
+import { getFooterSettings, getHeaderSettings } from '../components/PublicPageShell';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
@@ -41,13 +42,18 @@ export default async function HomePage({ searchParams }) {
       : getPublishedPosts(),
   ]);
   if (searchQuery) return <SearchResults settings={settings} query={searchQuery} posts={posts} />;
+  const homeSectionSettings = Object.fromEntries([
+    'homeAboutImageUrl', 'homeAboutImageAlt', 'homeAboutHeading', 'homeAboutSubheading',
+    'homeAboutParagraph1', 'homeAboutParagraph2', 'homeAboutParagraph3', 'homeAboutParagraph4',
+    'homeBrowseCategoryIds', 'homeBrowseManufacturerIds',
+  ].filter((key) => settings[key] !== undefined).map((key) => [key, settings[key]]));
   return <div id="top" className="site-shell flex flex-col">
-    <SiteHeader initialSettings={settings}/>
+    <SiteHeader initialSettings={getHeaderSettings(settings)}/>
     <main className="flex-1 w-full">
       <Hero posts={posts}/>
       <HomeArticles initialPosts={posts}/>
-      <HomeBelowLatest posts={posts} settings={settings} logoSlides={settings.aboutLogoSlides || []} />
+      <HomeBelowLatest posts={posts} settings={homeSectionSettings} logoSlides={settings.aboutLogoSlides || []} />
     </main>
-    <SiteFooter settings={settings}/>
+    <SiteFooter settings={getFooterSettings(settings)}/>
   </div>;
 }

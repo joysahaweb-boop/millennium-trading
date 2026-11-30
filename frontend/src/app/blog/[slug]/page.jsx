@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import AnalyticsTracker from './tracker';
 import SiteHeader from '../../../components/SiteHeader';
 import SiteFooter from '../../../components/SiteFooter';
+import { getFooterSettings, getHeaderSettings } from '../../../components/PublicPageShell';
 import SinglePostContent from './SinglePostContent';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
@@ -69,11 +70,11 @@ export default async function SinglePostPage({ params }) {
   return (
     <div id="top" className="site-shell">
       <AnalyticsTracker slug={post.slug} />
-      <SiteHeader initialSettings={settings} />
+      <SiteHeader initialSettings={getHeaderSettings(settings)} />
       <main className="single-post-main">
         <SinglePostContent post={post} posts={postsArray.filter((item) => item._id !== post._id)} />
       </main>
-      <SiteFooter settings={settings} />
+      <SiteFooter settings={getFooterSettings(settings)} />
     </div>
   );
 }

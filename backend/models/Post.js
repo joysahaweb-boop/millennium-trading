@@ -32,6 +32,10 @@ const postSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now }
 });
 
+// Support the common public feed/category queries and admin status filters.
+postSchema.index({ status: 1, publishedAt: -1, createdAt: -1 });
+postSchema.index({ categories: 1, status: 1, publishedAt: -1, createdAt: -1 });
+
 // Update the updatedAt timestamp on save
 postSchema.pre('save', function(next) {
   this.updatedAt = Date.now();
