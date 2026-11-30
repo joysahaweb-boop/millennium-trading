@@ -15,7 +15,11 @@ export default async function SparePartsPage() {
   const [settings, allPosts] = await Promise.all([
     getSiteSettings(),
     fetch(`${API}/public`, { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : []))
+      .then(async (response) => {
+        if (!response.ok) return [];
+        const data = await response.json();
+        return Array.isArray(data) ? data : data.posts || [];
+      })
       .catch(() => []),
   ]);
   const pageSettings = {

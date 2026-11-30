@@ -34,7 +34,8 @@ async function getPublishedPosts() {
 }
 
 export async function generateMetadata({ params }) {
-  const post = await getPost(params.slug);
+  const { slug } = await params;
+  const post = await getPost(slug);
   if (!post) return { title: 'Article not found | Millennium Blog' };
   const image = post.featuredImage
     ? post.featuredImage.startsWith('http')
@@ -54,19 +55,23 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function SinglePostPage({ params }) {
+  const { slug } = await params;
   const [post, settings, posts] = await Promise.all([
-    getPost(params.slug),
+    getPost(slug),
     getSiteSettings(),
     getPublishedPosts(),
   ]);
   if (!post) notFound();
+
+  // Handle both array and object response from /api/public
+  const postsArray = Array.isArray(posts) ? posts : (posts.posts || []);
 
   return (
     <div id="top" className="site-shell">
       <AnalyticsTracker slug={post.slug} />
       <SiteHeader initialSettings={settings} />
       <main className="single-post-main">
-        <SinglePostContent post={post} posts={posts.filter((item) => item._id !== post._id)} />
+        <SinglePostContent post={post} posts={postsArray.filter((item) => item._id !== post._id)} />
       </main>
       <SiteFooter settings={settings} />
     </div>

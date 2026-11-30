@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, MessageCircle, UserRound } from "lucide-react";
 import styles from "./SparePartsListing.module.css";
@@ -37,12 +37,8 @@ export default function SparePartsListing({
     pageSizeLimit,
     Math.max(1, Number(settings.sparePartsPageSize) || pageSizeLimit),
   );
-  const selectedPostIds = (settings.sparePartsPosts || []).map(
-    (post) => post._id || post,
-  );
-  const selectedCategoryIds = (settings.sparePartsCategories || []).map(
-    (category) => category._id || category,
-  );
+  const selectedPostIds = useMemo(() => (settings.sparePartsPosts || []).map((post) => post._id || post), [settings.sparePartsPosts]);
+  const selectedCategoryIds = useMemo(() => (settings.sparePartsCategories || []).map((category) => category._id || category), [settings.sparePartsCategories]);
   const filteredPosts = useMemo(() => {
     if (settings.sparePartsAllPosts) return allPosts;
     if (selectedPostIds.length && !selectedCategoryIds.length)
@@ -62,21 +58,13 @@ export default function SparePartsListing({
           ),
       );
     return [];
-  }, [
-    allPosts,
-    settings.sparePartsAllPosts,
-    selectedCategoryIds.join(","),
-    selectedPostIds.join(","),
-  ]);
+  }, [allPosts, settings.sparePartsAllPosts, selectedCategoryIds, selectedPostIds]);
   const pageCount = Math.ceil(filteredPosts.length / perPage);
+  const currentPage = Math.min(page, Math.max(pageCount, 1));
   const paginatedPosts = filteredPosts.slice(
-    (page - 1) * perPage,
-    page * perPage,
+    (currentPage - 1) * perPage,
+    currentPage * perPage,
   );
-
-  useEffect(() => {
-    setPage(1);
-  }, [filteredPosts.length]);
 
   const tw = tailwindOnly;
   return (
@@ -239,7 +227,7 @@ export default function SparePartsListing({
                 : ""
             }
             type="button"
-            disabled={page === 1}
+            disabled={currentPage === 1}
             onClick={() => setPage((current) => current - 1)}
           >
             « Previous
@@ -249,11 +237,11 @@ export default function SparePartsListing({
               <button
                 key={pageNumber}
                 type="button"
-                aria-current={pageNumber === page ? "page" : undefined}
+                aria-current={pageNumber === currentPage ? "page" : undefined}
                 className={
                   tw
-                    ? `min-h-[34px] min-w-[34px] px-[9px] py-[5px] text-[15px] ${pageNumber === page ? "bg-[#0872d5] text-white" : "text-[#ffb716]"}`
-                    : pageNumber === page
+                    ? `min-h-[34px] min-w-[34px] px-[9px] py-[5px] text-[15px] ${pageNumber === currentPage ? "bg-[#0872d5] text-white" : "text-[#ffb716]"}`
+                    : pageNumber === currentPage
                       ? styles.current
                       : ""
                 }
@@ -270,7 +258,7 @@ export default function SparePartsListing({
                 : ""
             }
             type="button"
-            disabled={page === pageCount}
+            disabled={currentPage === pageCount}
             onClick={() => setPage((current) => current + 1)}
           >
             Next »

@@ -13,7 +13,8 @@ router.get('/', async (req, res) => {
       { $setOnInsert: { key: 'global' } },
       { new: true, upsert: true, setDefaultsOnInsert: true },
     ).lean();
-    const { smtpPasswordEncrypted, ...publicSettings } = settings;
+    const publicSettings = { ...settings };
+    delete publicSettings.smtpPasswordEncrypted;
     publicSettings.stockListTitle = publicSettings.stockListTitle || 'Current Stock List';
     if (typeof publicSettings.sparePartsAllPosts !== 'boolean') publicSettings.sparePartsAllPosts = true;
     publicSettings.sparePartsTitle = publicSettings.sparePartsTitle || 'Spare Parts';

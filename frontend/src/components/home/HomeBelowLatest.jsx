@@ -136,7 +136,6 @@ export default function HomeBelowLatest({
             About Us
           </h2>
           {aboutImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={aboutImage}
               alt={aboutImageAlt}

@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { FileText, FolderKanban, Users, LogOut, ExternalLink, Settings, Inbox, Mail, PanelsTopLeft, Wrench, ListChecks, Home } from 'lucide-react';
+import MediaLibraryProvider from '../../components/admin/MediaLibraryProvider';
 
 export default function AdminSidebar({ children }) {
   const router = useRouter();
@@ -60,7 +61,7 @@ export default function AdminSidebar({ children }) {
   ];
 
   return (
-    <div className="min-h-screen flex bg-slate-100 text-slate-900">
+    <MediaLibraryProvider><div className="min-h-screen flex bg-slate-100 text-slate-900">
       {/* Sidebar */}
       <aside className="w-64 bg-slate-900 text-white flex flex-col shrink-0">
         <div className="p-6 border-b border-slate-800">
@@ -118,6 +119,6 @@ export default function AdminSidebar({ children }) {
           {children}
         </div>
       </main>
-    </div>
+    </div></MediaLibraryProvider>
   );
 }

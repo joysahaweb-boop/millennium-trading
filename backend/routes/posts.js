@@ -26,7 +26,6 @@ router.post('/gallery-upload', auth, upload.array('galleryImages', 30), async (r
   if (!req.files?.length) return res.status(400).json({ error: 'Please choose one or more images.' });
   try {
     const sharp = require('sharp');
-    const fs = require('fs');
     const path = require('path');
     const uploadDir = path.join(__dirname, '../uploads');
     const urls = await Promise.all(req.files.map(async (file) => {
@@ -46,6 +45,7 @@ async function generateUniqueSlug(title, excludeId = null) {
   if (!baseSlug) baseSlug = 'post';
   let slug = baseSlug;
   let counter = 1;
+  // eslint-disable-next-line no-constant-condition
   while (true) {
     const query = { slug };
     if (excludeId) query._id = { $ne: excludeId };

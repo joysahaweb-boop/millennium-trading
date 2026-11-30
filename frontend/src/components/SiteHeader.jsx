@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mail, Menu, Phone, Search, X } from "lucide-react";
@@ -12,7 +12,7 @@ const ORIGIN = API.replace(/\/api\/?$/, "");
 const DEFAULT_SETTINGS = {
   phone: "+1 (248) 626-7261",
   email: "info@millennium-trading.com",
-  stockListUrl: "#",
+  stockListUrl: "/stock-list",  // Changed from "#" to "/stock-list"
   logoUrl: "",
   whatsappUrl: "",
   messengerUrl: "",
@@ -35,13 +35,15 @@ const resolveLogo = (url) =>
   !url ? "" : isExternal(url) ? url : `${ORIGIN}${url}`;
 
 export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
+  const pathname = usePathname();
   const [settings, setSettings] = useState(() => ({
     ...DEFAULT_SETTINGS,
     ...initialSettings,
   }));
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const pathname = usePathname();
+  const [menuState, setMenuState] = useState({ pathname, open: false });
+  const [searchState, setSearchState] = useState({ pathname, open: false });
+  const menuOpen = menuState.pathname === pathname && menuState.open;
+  const searchOpen = searchState.pathname === pathname && searchState.open;
   const navRef = useRef(null);
   const searchInputRef = useRef(null);
 
@@ -55,11 +57,8 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
     return () => controller.abort();
   }, []);
 
-  // route change hole menu/search bondho
-  useEffect(() => {
-    setMenuOpen(false);
-    setSearchOpen(false);
-  }, [pathname]);
+  const setMenuOpen = useCallback((open) => setMenuState({ pathname, open }), [pathname]);
+  const setSearchOpen = useCallback((open) => setSearchState({ pathname, open }), [pathname]);
 
   // menu: Esc ba bairey click korle bondho
   useEffect(() => {
@@ -76,7 +75,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
     };
-  }, [menuOpen]);
+  }, [menuOpen, setMenuOpen]);
 
   // search: Esc close, scroll lock, input focus
   useEffect(() => {
@@ -91,7 +90,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
       window.removeEventListener("keydown", onKey);
       clearTimeout(focusTimer);
     };
-  }, [searchOpen]);
+  }, [searchOpen, setSearchOpen]);
 
   const phone = settings.phone || DEFAULT_SETTINGS.phone;
   const email = settings.email || DEFAULT_SETTINGS.email;
@@ -126,7 +125,6 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             className="flex h-[130px] w-1/5 shrink-0 items-center justify-start max-md:h-20 max-md:w-full max-md:justify-center"
           >
             {logo && (
-              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={logo}
                 alt="Millennium Trading Co LLC"

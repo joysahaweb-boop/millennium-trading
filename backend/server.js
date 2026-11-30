@@ -3,19 +3,53 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
+const rateLimit = require('express-rate-limit');
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Fail closed if critical secrets are missing
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error('FATAL: JWT_SECRET must be set to at least 32 characters.');
+  process.exit(1);
+}
+
+// Rate limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' },
+});
+
 // Middleware
+const allowedOrigins = new Set(
+  (process.env.CLIENT_URL || 'http://localhost:3000')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean),
+);
+app.disable('x-powered-by');
 app.use(cors({
-  origin: true,
-  credentials: true
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin.replace(/\/$/, ''))) return callback(null, true);
+    return callback(new Error('Origin is not allowed by CORS.'));
+  },
+  credentials: true,
 }));
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
+
+// Health checks remain available to deploy/restart monitors even during API throttling.
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date() });
+});
+
+// Apply rate limiting to all API routes
+app.use('/api/', apiLimiter);
 
 // Static uploads directory
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -27,10 +61,25 @@ app.use('/api/posts', require('./routes/posts'));
 app.use('/api/public', require('./routes/public'));
 app.use('/api/settings', require('./routes/settings'));
 app.use('/api/contact', require('./routes/contact'));
+app.use('/api/media', require('./routes/media'));
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date() });
+// Return upload validation failures as JSON instead of Express's HTML error page.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'Images must be smaller than 15 MB.' });
+  }
+  if (err.name === 'MulterError' || /valid image file/i.test(err.message || '')) {
+    return res.status(400).json({ error: err.message });
+  }
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Request body contains invalid JSON.' });
+  }
+  if (err.message === 'Origin is not allowed by CORS.') {
+    return res.status(403).json({ error: err.message });
+  }
+  console.error('Unhandled API error:', err.message);
+  return res.status(500).json({ error: 'The request could not be completed.' });
 });
 
 // Connect to MongoDB and start server

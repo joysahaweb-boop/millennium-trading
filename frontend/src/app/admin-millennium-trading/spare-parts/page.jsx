@@ -15,13 +15,22 @@ export default function SparePartsSettingsPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`${API}/settings`).then((response) => response.json()),
-      fetch(`${API}/categories`).then((response) => response.json()),
-      fetch(`${API}/public`).then((response) => response.json()),
+      fetch(`${API}/settings`).then(async (response) => {
+        if (!response.ok) throw new Error('Could not load Spare Parts settings.');
+        return response.json();
+      }),
+      fetch(`${API}/categories`).then(async (response) => {
+        if (!response.ok) throw new Error('Could not load categories.');
+        return response.json();
+      }),
+      fetch(`${API}/public?limit=100`).then(async (response) => {
+        if (!response.ok) throw new Error('Could not load published posts.');
+        return response.json();
+      }),
     ]).then(([data, categoryData, postData]) => {
       setSettings({ ...INITIAL, ...data });
       setCategories(Array.isArray(categoryData) ? categoryData : []);
-      setPosts(Array.isArray(postData) ? postData : []);
+      setPosts(Array.isArray(postData) ? postData : Array.isArray(postData.posts) ? postData.posts : []);
     }).catch(() => setError('Could not load Spare Parts settings.'));
   }, []);
 
@@ -41,7 +50,9 @@ export default function SparePartsSettingsPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not save settings.');
-      const refreshed = await fetch(`${API}/settings`).then((result) => result.json());
+      const refreshedResponse = await fetch(`${API}/settings`);
+      if (!refreshedResponse.ok) throw new Error('Settings saved, but could not reload them.');
+      const refreshed = await refreshedResponse.json();
       setSettings({ ...INITIAL, ...refreshed });
       setMessage('Spare Parts page settings saved.');
     } catch (saveError) {

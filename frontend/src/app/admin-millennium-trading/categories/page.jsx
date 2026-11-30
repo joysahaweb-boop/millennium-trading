@@ -28,7 +28,10 @@ export default function CategoriesPage() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const timer = setTimeout(load, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const roots = useMemo(() => items.filter((item) => !item.parent), [items]);
   const orderedItems = useMemo(() => {

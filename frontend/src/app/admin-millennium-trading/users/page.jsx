@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Trash2, UserPlus } from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
@@ -13,11 +13,7 @@ export default function AdminUsersPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       const token = localStorage.getItem('millennium_admin_token');
       const res = await fetch(`${API_URL}/auth/users`, { headers: { Authorization: `Bearer ${token}` } });
@@ -25,7 +21,12 @@ export default function AdminUsersPage() {
     } catch (err) {
       console.error('Failed to fetch users:', err);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(fetchUsers, 0);
+    return () => clearTimeout(timer);
+  }, [fetchUsers]);
 
   const handleCreateUser = async (e) => {
     e.preventDefault();
@@ -74,7 +75,7 @@ export default function AdminUsersPage() {
       } else {
         alert(d.error || 'Failed to remove admin.');
       }
-    } catch (err) {
+    } catch {
       alert('Failed to remove admin.');
     }
   };

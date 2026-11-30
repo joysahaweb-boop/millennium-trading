@@ -591,7 +591,7 @@
 }
 .mt-footer p {
   margin: 0;
-  font-size: 25px;
+  font-size: 16px;
 }
 .mt-footer-socials {
   display: flex;
@@ -657,9 +657,6 @@
     min-height: 190px;
     padding: 28px 54px 24px 18px;
     gap: 30px;
-  }
-  .mt-footer p {
-    font-size: 16px;
   }
   .mt-footer-socials a {
     width: 56px;
@@ -1448,7 +1445,10 @@
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
 }
 .stock-list-category-nav a:hover {
   border-color: #ffb716;

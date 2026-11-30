@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import PublicPageShell, { getSiteSettings } from '../../../components/PublicPageShell';
 import PostLoop from '../../../components/common/PostLoop';
+import Link from 'next/link';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
@@ -25,20 +26,22 @@ async function getCategoryArchive(slugs) {
 }
 
 export async function generateMetadata({ params }) {
-  const data = await getCategoryArchive(params.slug);
+  const { slug } = await params;
+  const data = await getCategoryArchive(slug);
   return data ? { title: `${data.category.name} | Millennium Trading`, description: data.category.description || `Browse posts in ${data.category.name}.` } : { title: 'Category not found | Millennium Trading' };
 }
 
 export default async function CategoryPage({ params }) {
-  const [data, settings] = await Promise.all([getCategoryArchive(params.slug), getSiteSettings()]);
+  const { slug } = await params;
+  const [data, settings] = await Promise.all([getCategoryArchive(slug), getSiteSettings()]);
   if (!data) notFound();
   const { category, parent, posts } = data;
   return (
     <PublicPageShell settings={settings}>
       <div className="site-container py-14 md:py-20">
         <nav className="mb-5 text-sm text-white/60" aria-label="Breadcrumb">
-          <a href="/" className="hover:text-white">Home</a><span className="mx-2">/</span>
-          {parent && <><a href={`/category/${parent.slug}/`} className="hover:text-white">{parent.name}</a><span className="mx-2">/</span></>}
+          <Link href="/" className="hover:text-white">Home</Link><span className="mx-2">/</span>
+          {parent && <><Link href={`/category/${parent.slug}/`} className="hover:text-white">{parent.name}</Link><span className="mx-2">/</span></>}
           <span className="text-white">{category.name}</span>
         </nav>
         <h1 className="mb-3 text-4xl font-bold uppercase tracking-tight text-white md:text-5xl">{category.name}</h1>

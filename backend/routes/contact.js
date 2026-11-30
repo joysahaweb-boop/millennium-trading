@@ -11,7 +11,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function sendNotification(inquiry) {
   const settings = await SiteSettings.findOne({ key: 'global' }).select('+smtpPasswordEncrypted');
-  if (!settings?.smtpHost || !settings?.smtpUsername || !settings?.smtpPasswordEncrypted) return false;
+  if (!settings?.smtpHost || !settings?.smtpUsername || !settings?.smtpPasswordEncrypted) {
+    return false;
+  }
   const transporter = nodemailer.createTransport({
     host: settings.smtpHost,
     port: settings.smtpPort,
@@ -49,9 +51,15 @@ function validate(body, formType = 'contact') {
   const equipment = String(body.equipment || '').trim().slice(0, 300);
   const message = String(body.message || '').trim().slice(0, 5000);
   const errors = [];
-  if (!name) errors.push('name');
-  if (!EMAIL_PATTERN.test(email)) errors.push('email');
-  if (!message) errors.push('message');
+  if (!name) {
+    errors.push('name');
+  }
+  if (!EMAIL_PATTERN.test(email)) {
+    errors.push('email');
+  }
+  if (!message) {
+    errors.push('message');
+  }
   return { values: { formType, name, email, phone, company, country, equipment, message }, errors };
 }
 
@@ -81,8 +89,12 @@ router.post('/sell', (req, res) => handleInquiry(req, res, 'sell'));
 router.get('/', auth, async (req, res) => {
   try {
     const filter = {};
-    if (req.query.type === 'sell' || req.query.type === 'contact') filter.formType = req.query.type;
-    if (req.query.status) filter.status = req.query.status;
+    if (req.query.type === 'sell' || req.query.type === 'contact') {
+      filter.formType = req.query.type;
+    }
+    if (req.query.status) {
+      filter.status = req.query.status;
+    }
     const inquiries = await ContactInquiry.find(filter).sort({ createdAt: -1 }).limit(500);
     res.json(inquiries);
   } catch (error) {

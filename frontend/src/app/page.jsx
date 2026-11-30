@@ -19,18 +19,25 @@ async function getSiteSettings() {
 async function getPublishedPosts() {
   try {
     const response = await fetch(`${API}/public`, { cache: 'no-store' });
-    return response.ok ? response.json() : [];
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data) ? data : data.posts || [];
   } catch {
     return [];
   }
 }
 
 export default async function HomePage({ searchParams }) {
-  const searchQuery = String(searchParams?.s || searchParams?.search || '').trim();
+  const resolvedSearchParams = await searchParams;
+  const searchQuery = String(resolvedSearchParams?.s || resolvedSearchParams?.search || '').trim();
   const [settings, posts] = await Promise.all([
     getSiteSettings(),
     searchQuery
-      ? fetch(`${API}/public?search=${encodeURIComponent(searchQuery)}`, { cache: 'no-store' }).then((response) => response.ok ? response.json() : []).catch(() => [])
+      ? fetch(`${API}/public?search=${encodeURIComponent(searchQuery)}`, { cache: 'no-store' }).then(async (response) => {
+          if (!response.ok) return [];
+          const data = await response.json();
+          return Array.isArray(data) ? data : data.posts || [];
+        }).catch(() => [])
       : getPublishedPosts(),
   ]);
   if (searchQuery) return <SearchResults settings={settings} query={searchQuery} posts={posts} />;

@@ -34,8 +34,14 @@ export default function AdminFormsPage() {
   }, []);
 
   useEffect(() => {
-    setSelected(null);
-    load(tab);
+    let active = true;
+    const timer = setTimeout(() => {
+      if (active) {
+        setSelected(null);
+        load(tab);
+      }
+    }, 0);
+    return () => { active = false; clearTimeout(timer); };
   }, [tab, load]);
 
   const updateStatus = async (id, status) => {

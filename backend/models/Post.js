@@ -9,9 +9,11 @@ const postSchema = new mongoose.Schema({
   imageAlt: { type: String, default: '' },
   gallery: [{ type: String }],
   youtubeUrl: { type: String, default: '' },
-  relatedProducts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Post' }],
+  // relatedProducts from ACF are external product IDs, not references to other Posts
+  // Store as array of objects with id/title/slug for external product references
+  relatedProducts: [{ type: mongoose.Schema.Types.Mixed }],
   categories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Category' }],
-  status: { type: String, enum: ['Draft', 'Published'], default: 'Draft' },
+  status: { type: String, enum: ['Draft', 'Published', 'publish', 'draft'], default: 'Draft' },
   
   // SEO fields
   focusKeyword: { type: String, default: '' },

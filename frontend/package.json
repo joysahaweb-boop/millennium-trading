@@ -6,18 +6,28 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "test": "jest"
   },
   "dependencies": {
     "autoprefixer": "^10.7.0",
-    "lucide-react": "^0.378.0",
-    "next": "14.2.3",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "lucide-react": "^1.84.0",
+    "next": "16.4.6",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
     "react-icons": "^5.7.0"
   },
   "devDependencies": {
-    "postcss": "^8.5.33",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.4.6",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "postcss": "^8.5.34",
     "tailwindcss": "^3.4.19"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
   }
 }

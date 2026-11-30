@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { MediaSelectButton } from "../../../../components/admin/MediaLibraryProvider";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 const blank = {
@@ -33,8 +34,6 @@ export default function EditPostPage() {
   const [newCategory, setNewCategory] = useState("");
   const [newCategoryParent, setNewCategoryParent] = useState("");
   const [saving, setSaving] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const [galleryUploading, setGalleryUploading] = useState(false);
   const [productOptions, setProductOptions] = useState([]);
   const [productSearch, setProductSearch] = useState("");
   const [editingSlug, setEditingSlug] = useState(false);
@@ -121,12 +120,6 @@ export default function EditPostPage() {
     setDirty(true);
   };
   const save = async (status) => {
-    if (uploadingImage || galleryUploading) {
-      setError(
-        "Please wait for the featured image upload to finish before saving.",
-      );
-      return;
-    }
     setSaving(true);
     setError("");
     try {
@@ -160,8 +153,9 @@ export default function EditPostPage() {
   };
 
   const previewText = post.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/\s+/g, " ").trim();
-  const rootCategories = categories.filter((category) => !category.parent);
-  const childCategories = categories.filter((category) => category.parent);
+  const categoriesArray = categories || [];
+  const rootCategories = categoriesArray.filter((category) => !category.parent);
+  const childCategories = categoriesArray.filter((category) => category.parent);
   const postCategoryTree = rootCategories.map((category) => ({
     ...category,
     children: childCategories.filter((child) => (child.parent?._id || child.parent) === category._id),
@@ -287,19 +281,7 @@ export default function EditPostPage() {
           <div className="wp-card">
             <h2 className="text-xl font-bold mb-3">Post Data</h2>
             <label className="block font-semibold mb-2">Gallery</label>
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple disabled={galleryUploading} onChange={async (e) => {
-              const files = Array.from(e.target.files || []);
-              if (!files.length) return;
-              setGalleryUploading(true); setError("");
-              const form = new FormData(); files.forEach((file) => form.append("galleryImages", file));
-              try {
-                const r = await fetch(`${API}/posts/gallery-upload`, { method: "POST", headers: { Authorization: `Bearer ${localStorage.getItem("millennium_admin_token")}` }, body: form });
-                const data = await r.json(); if (!r.ok) throw new Error(data.error || "Gallery upload failed.");
-                update("gallery", [...post.gallery, ...data.urls]);
-              } catch (err) { setError(err.message); }
-              finally { setGalleryUploading(false); e.target.value = ""; }
-            }} className="w-full border rounded-lg p-3" />
-            {galleryUploading && <p className="mt-2 text-blue-700">Uploading gallery images…</p>}
+            <MediaSelectButton label="Add from Media Library" onSelect={(url) => update("gallery", [...post.gallery, url])} />
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
               {post.gallery.map((url, index) => <div key={`${url}-${index}`} className="relative">
                 <img src={url.startsWith("http") ? url : `${API.replace("/api", "")}${url}`} alt={`Gallery image ${index + 1}`} className="w-full h-32 object-cover rounded" />
@@ -416,43 +398,7 @@ export default function EditPostPage() {
           </div>
           <div className="wp-card">
             <h2 className="text-xl font-bold mb-3">Featured image</h2>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              disabled={uploadingImage}
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                setError("");
-                setUploadingImage(true);
-                const form = new FormData();
-                form.append("featuredImage", file);
-                try {
-                  const r = await fetch(`${API}/posts/upload`, {
-                    method: "POST",
-                    headers: {
-                      Authorization: `Bearer ${localStorage.getItem("millennium_admin_token")}`,
-                    },
-                    body: form,
-                  });
-                  const d = await r.json();
-                  if (!r.ok || !d.url)
-                    throw new Error(d.error || "Image upload failed.");
-                  update("featuredImage", d.url);
-                } catch (uploadError) {
-                  setError(uploadError.message);
-                } finally {
-                  setUploadingImage(false);
-                  e.target.value = "";
-                }
-              }}
-              className="w-full"
-            />
-            {uploadingImage && (
-              <p className="mt-2 text-blue-700">
-                Uploading and optimizing image…
-              </p>
-            )}
+            <MediaSelectButton label={post.featuredImage ? "Replace featured image" : "Select / Upload Media"} onSelect={(url, media) => { update("featuredImage", url); if (!post.imageAlt && media?.altText) update("imageAlt", media.altText); }} />
             {post.featuredImage && (
               <>
                 <img

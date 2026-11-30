@@ -7,7 +7,7 @@ const router = express.Router();
 // 1. Get All Published Posts (Home Page / Public API)
 router.get('/', async (req, res) => {
   try {
-    const { category, search, ids } = req.query;
+    const { category, search, ids, page, limit } = req.query;
     const query = { status: 'Published' };
 
     if (category) {
@@ -29,12 +29,27 @@ router.get('/', async (req, res) => {
       query._id = { $in: selectedIds };
     }
 
-    const posts = await Post.find(query)
-      .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
-      .populate('relatedProducts', 'title slug featuredImage imageAlt')
-      .sort({ publishedAt: -1, createdAt: -1 });
+    const pageNum = Math.max(1, parseInt(String(page || '1'), 10));
+    const pageSize = Math.min(100, Math.max(1, parseInt(String(limit || '20'), 10)));
+    const skip = (pageNum - 1) * pageSize;
 
-    res.json(posts);
+    const [posts, total] = await Promise.all([
+      Post.find(query)
+        .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
+        .populate('relatedProducts', 'title slug featuredImage imageAlt')
+        .sort({ publishedAt: -1, createdAt: -1 })
+        .skip(skip)
+        .limit(pageSize),
+      Post.countDocuments(query)
+    ]);
+
+    res.json({
+      posts,
+      total,
+      page: pageNum,
+      pages: Math.ceil(total / pageSize),
+      limit: pageSize
+    });
   } catch (err) {
     console.error('Fetch public posts error:', err);
     res.status(500).json({ error: 'Failed to fetch public posts.' });
@@ -59,25 +74,28 @@ router.get('/:slug', async (req, res) => {
   }
 });
 
-// 3. Silent Analytics Tracker (Track Views & Time Spent)
+// 3. Silent Analytics Tracker (Track Views & Time Spent) — atomic update
 router.post('/:slug/analytics', async (req, res) => {
   try {
     const { timeSpentSeconds } = req.body;
-    const post = await Post.findOne({ slug: req.params.slug, status: 'Published' });
+    const additionalTime = Math.min(86400, Math.max(0, Number(timeSpentSeconds) || 0));
+
+    const post = await Post.findOneAndUpdate(
+      { slug: req.params.slug, status: 'Published' },
+      {
+        $inc: { views: 1, totalTimeSpentSeconds: additionalTime },
+        $set: { updatedAt: new Date() }
+      },
+      { new: true, select: 'views totalTimeSpentSeconds averageTimeSpentSeconds slug' }
+    );
 
     if (!post) {
       return res.status(404).json({ error: 'Post not found.' });
     }
 
-    const additionalTime = Math.min(86400, Math.max(0, Number(timeSpentSeconds) || 0));
-    post.views += 1;
-    post.totalTimeSpentSeconds += additionalTime;
-    
-    if (post.views > 0) {
-      post.averageTimeSpentSeconds = post.totalTimeSpentSeconds / post.views;
-    }
-
+    post.averageTimeSpentSeconds = post.views > 0 ? post.totalTimeSpentSeconds / post.views : 0;
     await post.save();
+
     res.json({ success: true, views: post.views, averageTimeSpentSeconds: post.averageTimeSpentSeconds });
   } catch (err) {
     console.error('Analytics tracking error:', err);

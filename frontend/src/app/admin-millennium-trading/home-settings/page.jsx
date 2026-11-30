@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MediaSelectButton } from '../../../components/admin/MediaLibraryProvider';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 const BACKEND_ORIGIN = API.replace(/\/api\/?$/, '');
@@ -72,31 +73,6 @@ export default function HomeSettingsPage() {
 
   const update = (field, value) => setValues((current) => ({ ...current, [field]: value }));
 
-  const uploadImage = async (file) => {
-    if (!file) return;
-    setBusy(true);
-    setError('');
-    setMessage('Uploading image…');
-    const form = new FormData();
-    form.append('image', file);
-    try {
-      const response = await fetch(`${API}/settings/upload`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${localStorage.getItem('millennium_admin_token')}` },
-        body: form,
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Image upload failed.');
-      update('homeAboutImageUrl', data.url);
-      setMessage('Image uploaded. Save settings to publish it.');
-    } catch (uploadError) {
-      setError(uploadError.message);
-      setMessage('');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const save = async (event) => {
     event.preventDefault();
     setBusy(true);
@@ -153,17 +129,9 @@ export default function HomeSettingsPage() {
           <h2 className="mb-2 text-xl font-bold">About Us picture</h2>
           <p className="mb-4 text-sm text-slate-600">Choose the equipment photo shown on the homepage. The image is displayed inside a white frame.</p>
           <label className="mb-2 block font-semibold" htmlFor="home-about-image">Upload or replace picture</label>
-          <input
-            id="home-about-image"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            disabled={busy}
-            onChange={(event) => uploadImage(event.target.files?.[0])}
-            className="block w-full rounded-lg border border-slate-300 p-3"
-          />
+          <MediaSelectButton disabled={busy} onSelect={(url) => { update('homeAboutImageUrl', url); setMessage('Media selected. Save settings to publish it.'); }} />
           {imagePreview && (
             <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg bg-slate-900 p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imagePreview} alt={values.homeAboutImageAlt || 'Homepage About Us preview'} className="h-36 w-52 rounded bg-white object-contain p-2" />
               <button type="button" onClick={() => update('homeAboutImageUrl', '')} className="font-medium text-red-300 underline">Remove picture</button>
             </div>

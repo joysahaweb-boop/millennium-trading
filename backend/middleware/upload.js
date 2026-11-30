@@ -12,16 +12,29 @@ if (!fs.existsSync(uploadsDir)) {
 const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
-  const allowedExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.ico', '.svg']);
+  const allowedExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.ico']);
   const extension = path.extname(file.originalname).toLowerCase();
-  if (file.mimetype.startsWith('image/') && allowedExtensions.has(extension)) return cb(null, true);
-  cb(new Error('Choose a valid image file (JPG, PNG, WEBP, GIF, SVG or ICO).'));
+  if (file.mimetype.startsWith('image/') && allowedExtensions.has(extension)) {
+    return cb(null, true);
+  }
+  cb(new Error('Choose a valid image file (JPG, PNG, WEBP, GIF or ICO).'));
 };
 
 const upload = multer({
   storage: storage,
   limits: { fileSize: 15 * 1024 * 1024 }, // 15MB max upload
   fileFilter: fileFilter
+});
+
+const mediaUpload = multer({
+  storage,
+  limits: { fileSize: 15 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const extension = path.extname(file.originalname).toLowerCase();
+    const allowed = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.ico', '.svg']);
+    if (file.mimetype.startsWith('image/') && allowed.has(extension)) return cb(null, true);
+    return cb(new Error('Choose a valid image file (JPG, PNG, WEBP, GIF, ICO or SVG).'));
+  },
 });
 
 // Middleware to process and compress images using sharp
@@ -34,11 +47,9 @@ const processImage = async (req, res, next) => {
     const filename = `img-${Date.now()}-${Math.round(Math.random() * 1e9)}.webp`;
     const filepath = path.join(uploadsDir, filename);
 
-    const isSvg = req.file.mimetype === 'image/svg+xml' || path.extname(req.file.originalname).toLowerCase() === '.svg';
     const isIcon = ['image/x-icon', 'image/vnd.microsoft.icon'].includes(req.file.mimetype) || path.extname(req.file.originalname).toLowerCase() === '.ico';
-    if (isSvg || isIcon) {
-      const extension = isSvg ? 'svg' : 'ico';
-      const originalFilename = `img-${Date.now()}-${Math.round(Math.random() * 1e9)}.${extension}`;
+    if (isIcon) {
+      const originalFilename = `img-${Date.now()}-${Math.round(Math.random() * 1e9)}.ico`;
       await fs.promises.writeFile(path.join(uploadsDir, originalFilename), req.file.buffer);
       req.file.filename = originalFilename;
       req.file.path = `/uploads/${originalFilename}`;
@@ -63,4 +74,4 @@ const processImage = async (req, res, next) => {
   }
 };
 
-module.exports = { upload, processImage };
+module.exports = { upload, mediaUpload, processImage };

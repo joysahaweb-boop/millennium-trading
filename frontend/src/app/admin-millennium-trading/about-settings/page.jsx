@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MediaSelectButton } from '../../../components/admin/MediaLibraryProvider';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 const backendOrigin = API.replace(/\/api\/?$/, '');
@@ -25,45 +26,17 @@ export default function AboutSettingsPage() {
       .catch(() => setError('Could not load about page settings.'));
   }, []);
 
-  const upload = async (file, field) => {
-    if (!file) return;
-    setBusy(true); setError(''); setMessage('Uploading image…');
-    const form = new FormData();
-    form.append('image', file);
-    try {
-      const response = await fetch(`${API}/settings/upload`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${localStorage.getItem('millennium_admin_token')}` },
-        body: form,
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Upload failed.');
-      setValues((current) => ({ ...current, [field]: data.url }));
-      setMessage('Image uploaded. Save changes to publish it.');
-    } catch (uploadError) { setError(uploadError.message); setMessage(''); }
-    finally { setBusy(false); }
+  const selectImage = (field, url) => {
+    setValues((current) => ({ ...current, [field]: url }));
+    setMessage('Media selected. Save changes to publish it.');
   };
 
-  const addSlide = async (file) => {
-    if (!file) return;
-    setBusy(true); setError(''); setMessage('Uploading logo…');
-    const form = new FormData();
-    form.append('image', file);
-    try {
-      const response = await fetch(`${API}/settings/upload`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${localStorage.getItem('millennium_admin_token')}` },
-        body: form,
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Upload failed.');
-      setValues((current) => ({
-        ...current,
-        aboutLogoSlides: [...current.aboutLogoSlides, { url: data.url, alt: '' }].slice(0, 20),
-      }));
-      setMessage('Logo added. Save changes to publish it.');
-    } catch (slideError) { setError(slideError.message); setMessage(''); }
-    finally { setBusy(false); }
+  const addSlide = (url, media) => {
+    setValues((current) => ({
+      ...current,
+      aboutLogoSlides: [...current.aboutLogoSlides, { url, alt: media?.altText || '' }].slice(0, 20),
+    }));
+    setMessage('Logo added. Save changes to publish it.');
   };
 
   const updateSlide = (index, key, value) =>
@@ -115,15 +88,9 @@ export default function AboutSettingsPage() {
         <section className="wp-card">
           <h2 className="text-xl font-bold mb-4">Payment Methods Strip Image</h2>
           <p className="text-sm text-slate-500 mb-3">Upload an image showing accepted payment logos (Visa, Mastercard, Wire transfer, etc.).</p>
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml"
-            onChange={(event) => upload(event.target.files?.[0], 'aboutPaymentLogoUrl')}
-            className="block w-full border border-slate-300 rounded-lg p-3"
-          />
+          <MediaSelectButton disabled={busy} label={values.aboutPaymentLogoUrl ? 'Replace media' : 'Select / Upload Media'} onSelect={(url) => selectImage('aboutPaymentLogoUrl', url)} />
           {values.aboutPaymentLogoUrl && (
             <div className="mt-4 flex items-center gap-4 rounded-lg bg-slate-900 p-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={preview(values.aboutPaymentLogoUrl)} alt="Payment logos preview" className="h-14 w-auto object-contain" />
               <button type="button" onClick={() => setValues((current) => ({ ...current, aboutPaymentLogoUrl: '' }))} className="text-red-400 underline hover:text-red-300">
                 Remove
@@ -135,16 +102,10 @@ export default function AboutSettingsPage() {
         <section className="wp-card">
           <h2 className="text-xl font-bold mb-2">Partner &amp; Brand Logo Slider</h2>
           <p className="text-sm text-slate-500 mb-4">Upload partner manufacturer logos (Heidelberg, Komori, KBA, etc.) shown in the continuous slider.</p>
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml"
-            onChange={(event) => addSlide(event.target.files?.[0])}
-            className="block w-full border border-slate-300 rounded-lg p-3"
-          />
+          <MediaSelectButton disabled={busy} label="Add logo from Media Library" onSelect={addSlide} />
           <div className="mt-5 space-y-3">
             {values.aboutLogoSlides.map((slide, index) => (
               <div key={`${slide.url}-${index}`} className="flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 p-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={preview(slide.url)} alt={slide.alt || `Logo ${index + 1}`} className="h-12 w-28 object-contain bg-white rounded p-1 border" />
                 <input
                   value={slide.alt}

@@ -4,23 +4,42 @@ const auth = require('../middleware/auth');
 
 const router = express.Router();
 
-// Get All Categories (with post counts)
+// Get All Categories (with post counts) — aggregated to avoid query fan-out
 router.get('/', async (req, res) => {
   try {
-    const categories = await Category.find().populate('parent', 'name slug').sort({ name: 1 });
     const Post = require('../models/Post');
-    
-    const result = await Promise.all(categories.map(async (cat) => {
-      const [postCount, children] = await Promise.all([
-        Post.countDocuments({ categories: cat._id }),
-        Category.countDocuments({ parent: cat._id })
-      ]);
+
+    const [postCounts, childCounts] = await Promise.all([
+      Post.aggregate([
+        { $unwind: '$categories' },
+        { $group: { _id: '$categories', count: { $sum: 1 } } }
+      ]),
+      Category.aggregate([
+        { $group: { _id: '$parent', count: { $sum: 1 } } }
+      ])
+    ]);
+
+    const postCountMap = {};
+    postCounts.forEach((pc) => { postCountMap[String(pc._id)] = pc.count; });
+
+    const childCountMap = {};
+    childCounts.forEach((cc) => {
+      const key = cc._id ? String(cc._id) : null;
+      if (key) {
+        childCountMap[key] = cc.count;
+      }
+    });
+
+    const categories = await Category.find().populate('parent', 'name slug').sort({ name: 1 });
+
+    const result = categories.map((cat) => {
+      const obj = cat.toObject();
       return {
-        ...cat.toObject(),
-        postCount,
-        childrenCount: children
+        ...obj,
+        postCount: postCountMap[String(obj._id)] || 0,
+        childrenCount: childCountMap[String(obj._id)] || 0
       };
-    }));
+    });
 
     res.json(result);
   } catch (err) {
@@ -45,7 +64,9 @@ router.post('/', auth, async (req, res) => {
       return res.status(400).json({ error: 'A category with this slug already exists.' });
     }
 
-    if (parent && !(await Category.exists({ _id: parent }))) return res.status(400).json({ error: 'Selected parent category does not exist.' });
+    if (parent && !(await Category.exists({ _id: parent }))) {
+      return res.status(400).json({ error: 'Selected parent category does not exist.' });
+    }
     const category = await Category.create({ name, slug, description: description || '', parent: parent || null });
     res.status(201).json(category);
   } catch (err) {
@@ -66,10 +87,28 @@ router.put('/:id', auth, async (req, res) => {
       .replace(/[^\w ]+/g, '')
       .replace(/ +/g, '-');
 
-    if (parent && (String(parent) === String(req.params.id) || await Category.exists({ _id: parent, parent: req.params.id }))) {
-      return res.status(400).json({ error: 'A category cannot be its own parent or a child of its own subcategory.' });
+    if (parent && String(parent) === String(req.params.id)) {
+      return res.status(400).json({ error: 'A category cannot be its own parent.' });
     }
-    if (parent && !(await Category.exists({ _id: parent }))) return res.status(400).json({ error: 'Selected parent category does not exist.' });
+    if (parent && !(await Category.exists({ _id: parent }))) {
+      return res.status(400).json({ error: 'Selected parent category does not exist.' });
+    }
+    // Prevent ancestor cycles: the proposed parent must not be a descendant of this category
+    if (parent) {
+      let current = parent;
+      let depth = 0;
+      while (current && depth < 50) {
+        if (String(current) === String(req.params.id)) {
+          return res.status(400).json({ error: 'Circular category hierarchy is not allowed.' });
+        }
+        const cat = await Category.findById(current).select('parent').lean();
+        if (!cat) {
+          break;
+        }
+        current = cat.parent;
+        depth++;
+      }
+    }
     const category = await Category.findByIdAndUpdate(
       req.params.id,
       { name, slug, description: description || '', parent: parent || null },
@@ -90,8 +129,12 @@ router.put('/:id', auth, async (req, res) => {
 router.delete('/:id', auth, async (req, res) => {
   try {
     const Post = require('../models/Post');
-    if (await Category.exists({ parent: req.params.id })) return res.status(400).json({ error: 'Move or delete this category’s subcategories before deleting it.' });
-    if (await Post.exists({ categories: req.params.id })) return res.status(400).json({ error: 'Remove this category from posts before deleting it.' });
+    if (await Category.exists({ parent: req.params.id })) {
+      return res.status(400).json({ error: 'Move or delete this category’s subcategories before deleting it.' });
+    }
+    if (await Post.exists({ categories: req.params.id })) {
+      return res.status(400).json({ error: 'Remove this category from posts before deleting it.' });
+    }
     const category = await Category.findByIdAndDelete(req.params.id);
     if (!category) {
       return res.status(404).json({ error: 'Category not found.' });

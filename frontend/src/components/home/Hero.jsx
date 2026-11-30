@@ -29,19 +29,13 @@ export default function Hero({ posts = [] }) {
     return () => clearInterval(timer);
   }, [slides.length, move]);
 
-  useEffect(() => {
-    setIndex(0);
-    setLoaded({});
-  }, [posts.length]);
-
   if (!slides.length) return null;
-  const current = slides[index] || slides[0];
+  const current = slides[index % slides.length] || slides[0];
   const image = getImageUrl(current.featuredImage);
 
   return (
     <section className="home-hero" aria-roledescription="carousel" aria-label="Latest posts">
       <div className="home-hero-slide is-active" key={current._id}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image}
           alt={current.imageAlt || current.title}
