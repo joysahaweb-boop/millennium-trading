@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { optimizeCloudinaryUrl } from '../../lib/cloudinaryUrl';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 const backendOrigin = API.replace(/\/api\/?$/, '');
@@ -10,7 +11,8 @@ const MAX_SLIDES = 8;
 
 function getImageUrl(featuredImage) {
   if (!featuredImage) return '';
-  return featuredImage.startsWith('http') ? featuredImage : `${backendOrigin}${featuredImage}`;
+  const resolved = featuredImage.startsWith('http') ? featuredImage : `${backendOrigin}${featuredImage}`;
+  return optimizeCloudinaryUrl(resolved, 1920);
 }
 
 export default function Hero({ posts = [] }) {

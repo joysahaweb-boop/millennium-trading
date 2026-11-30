@@ -14,7 +14,7 @@ export const metadata = {
 export default async function SparePartsPage() {
   const [settings, allPosts] = await Promise.all([
     getSiteSettings(),
-    fetch(`${API}/public`, { cache: "no-store" })
+    fetch(`${API}/public?limit=100`, { next: { revalidate: 30 } })
       .then(async (response) => {
         if (!response.ok) return [];
         const data = await response.json();

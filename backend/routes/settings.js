@@ -8,11 +8,14 @@ const router = express.Router();
 
 router.get('/', async (req, res) => {
   try {
-    const settings = await SiteSettings.findOneAndUpdate(
-      { key: 'global' },
-      { $setOnInsert: { key: 'global' } },
-      { new: true, upsert: true, setDefaultsOnInsert: true },
-    ).lean();
+    let settings = await SiteSettings.findOne({ key: 'global' }).lean();
+    if (!settings) {
+      settings = await SiteSettings.findOneAndUpdate(
+        { key: 'global' },
+        { $setOnInsert: { key: 'global' } },
+        { new: true, upsert: true, setDefaultsOnInsert: true },
+      ).lean();
+    }
     const publicSettings = { ...settings };
     delete publicSettings.smtpPasswordEncrypted;
     publicSettings.stockListTitle = publicSettings.stockListTitle || 'Current Stock List';
@@ -29,6 +32,12 @@ router.get('/', async (req, res) => {
     publicSettings.sparePartsCategories = spareCategories;
     publicSettings.stockListPosts = stockPosts;
     publicSettings.sparePartsPosts = sparePosts;
+    res.set(
+      'Cache-Control',
+      req.headers.authorization
+        ? 'private, no-store'
+        : 'public, max-age=0, s-maxage=60, stale-while-revalidate=120',
+    );
     res.json(publicSettings);
   } catch (error) {
     res.status(500).json({ error: 'Failed to load site settings.' });

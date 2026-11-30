@@ -4,13 +4,15 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, MessageCircle, UserRound } from "lucide-react";
 import styles from "./SparePartsListing.module.css";
+import { optimizeCloudinaryUrl } from '../../lib/cloudinaryUrl';
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 const BACKEND_ORIGIN = API.replace(/\/api\/?$/, "");
 
 function resolveImage(path) {
   if (!path) return "";
-  return path.startsWith("http") ? path : `${BACKEND_ORIGIN}${path}`;
+  const resolved = path.startsWith("http") ? path : `${BACKEND_ORIGIN}${path}`;
+  return optimizeCloudinaryUrl(resolved, 800);
 }
 
 function excerptFor(post) {

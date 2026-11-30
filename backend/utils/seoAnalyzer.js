@@ -4,7 +4,11 @@ function generateSEOFields(postData) {
   const excerptText = String(postData.excerpt || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   const metaTitle = String(postData.metaTitle || '').trim().slice(0, 60) || title.slice(0, 60);
   const sourceDescription = excerptText || contentText || title;
-  const metaDescription = String(postData.metaDescription || '').trim().slice(0, 160) || sourceDescription.slice(0, 160);
+  const generatedDescription = sourceDescription.length >= 120
+    ? sourceDescription
+    : `${sourceDescription}${sourceDescription ? '. ' : ''}View photos, specifications and availability for this equipment. Contact Millennium Trading for pricing and details. Browse our inventory and request more information today.`;
+  const metaDescription = String(postData.metaDescription || '').trim().slice(0, 160)
+    || generatedDescription.slice(0, 160).trim();
   const keywordSource = title.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
   const focusKeyword = String(postData.focusKeyword || '').trim() || keywordSource.split(' ').filter(Boolean).slice(0, 4).join(' ');
   return { focusKeyword, metaTitle, metaDescription };
@@ -70,12 +74,13 @@ function analyzeSEO(postData) {
     }
   }
 
-  // Determine SEO Score Category out of total checks (roughly normalized to 5 points)
-  // Let's count normalized checks
+  // Count six independently actionable checks: focus keyword, title, description,
+  // meta title, useful content length, and featured-image alt text.
   let checksPassed = 0;
   if (focusKeyword) checksPassed++;
   if (focusKeyword && title.toLowerCase().includes(focusKeyword)) checksPassed++;
-  if (metaDescription && metaDescription.length <= 160) checksPassed++;
+  if (metaDescription.length >= 120 && metaDescription.length <= 160) checksPassed++;
+  if (metaTitle && metaTitle.length <= 60) checksPassed++;
   if (wordCount >= 300) checksPassed++;
   if (featuredImage && imageAlt) checksPassed++;
 

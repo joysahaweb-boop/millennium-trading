@@ -5,7 +5,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
 export async function getSiteSettings() {
   try {
-    const response = await fetch(`${API}/settings`, { cache: 'no-store' });
+    const response = await fetch(`${API}/settings`, { next: { revalidate: 30 } });
     return response.ok ? response.json() : {};
   } catch {
     return {};

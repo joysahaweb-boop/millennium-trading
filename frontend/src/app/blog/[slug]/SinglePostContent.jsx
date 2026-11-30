@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import sanitizeHtml from 'sanitize-html';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { optimizeCloudinaryUrl } from '../../../lib/cloudinaryUrl';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 const backendOrigin = API.replace(/\/api\/?$/, '');
@@ -34,7 +35,8 @@ export function cleanPostContent(content) {
 
 function imageUrl(value) {
   if (!value) return '';
-  return value.startsWith('http') ? value : `${backendOrigin}${value}`;
+  const resolved = value.startsWith('http') ? value : `${backendOrigin}${value}`;
+  return optimizeCloudinaryUrl(resolved, 1600);
 }
 
 function getYouTubeId(value = '') {
@@ -178,7 +180,7 @@ function RelatedPostsCarousel({ posts }) {
         {visiblePosts.map((item) => (
           <Link key={item._id} href={`/blog/${item.slug}`} className="related-post-card">
             {item.featuredImage ? (
-              <img src={imageUrl(item.featuredImage)} alt={item.imageAlt || item.title} loading="lazy" />
+        <img src={optimizeCloudinaryUrl(imageUrl(item.featuredImage), 480)} alt={item.imageAlt || item.title} loading="lazy" />
             ) : (
               <span className="related-post-placeholder" aria-hidden="true" />
             )}

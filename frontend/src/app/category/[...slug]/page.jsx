@@ -9,8 +9,8 @@ async function getCategoryArchive(slugs) {
   try {
     const categorySlug = slugs[slugs.length - 1];
     const [categoriesResponse, postsResponse] = await Promise.all([
-      fetch(`${API}/categories`, { cache: 'no-store' }),
-      fetch(`${API}/public?category=${encodeURIComponent(categorySlug)}`, { cache: 'no-store' }),
+      fetch(`${API}/categories`, { next: { revalidate: 30 } }),
+      fetch(`${API}/public?category=${encodeURIComponent(categorySlug)}`, { next: { revalidate: 30 } }),
     ]);
     if (!categoriesResponse.ok || !postsResponse.ok) return null;
     const categories = await categoriesResponse.json();

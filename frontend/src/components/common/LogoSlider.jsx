@@ -1,13 +1,15 @@
 'use client';
 
 import styles from './LogoSlider.module.css';
+import { optimizeCloudinaryUrl } from '../../lib/cloudinaryUrl';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 const backendOrigin = API.replace(/\/api\/?$/, '');
 
 function resolve(url) {
   if (!url) return '';
-  return url.startsWith('http') ? url : `${backendOrigin}${url}`;
+  const resolved = url.startsWith('http') ? url : `${backendOrigin}${url}`;
+  return optimizeCloudinaryUrl(resolved, 800);
 }
 
 export default function LogoSlider({ slides = [] }) {

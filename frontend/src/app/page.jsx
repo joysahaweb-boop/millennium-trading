@@ -9,7 +9,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
 async function getSiteSettings() {
   try {
-    const response = await fetch(`${API}/settings`, { cache: 'no-store' });
+    const response = await fetch(`${API}/settings`, { next: { revalidate: 30 } });
     return response.ok ? response.json() : {};
   } catch {
     return {};
@@ -18,7 +18,7 @@ async function getSiteSettings() {
 
 async function getPublishedPosts() {
   try {
-    const response = await fetch(`${API}/public`, { cache: 'no-store' });
+    const response = await fetch(`${API}/public`, { next: { revalidate: 30 } });
     if (!response.ok) return [];
     const data = await response.json();
     return Array.isArray(data) ? data : data.posts || [];

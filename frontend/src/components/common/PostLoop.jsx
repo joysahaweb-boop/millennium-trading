@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import styles from './PostLoop.module.css';
+import { optimizeCloudinaryUrl } from '../../lib/cloudinaryUrl';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 const backendOrigin = API.replace(/\/api\/?$/, '');
 
 function getImageUrl(featuredImage) {
   if (!featuredImage) return '';
-  return featuredImage.startsWith('http') ? featuredImage : `${backendOrigin}${featuredImage}`;
+  const resolved = featuredImage.startsWith('http') ? featuredImage : `${backendOrigin}${featuredImage}`;
+  return optimizeCloudinaryUrl(resolved, 480);
 }
 
 export default function PostLoop({ posts = [] }) {

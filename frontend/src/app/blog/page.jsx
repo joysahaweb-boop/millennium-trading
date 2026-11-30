@@ -10,7 +10,7 @@ export const metadata = {
 
 async function getPublishedPosts() {
   try {
-    const response = await fetch(`${API}/public`, { cache: 'no-store' });
+    const response = await fetch(`${API}/public`, { next: { revalidate: 30 } });
     return response.ok ? response.json() : [];
   } catch {
     return [];

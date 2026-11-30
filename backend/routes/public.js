@@ -3,6 +3,7 @@ const Post = require('../models/Post');
 const Category = require('../models/Category');
 
 const router = express.Router();
+const PUBLIC_CACHE = 'public, max-age=30, s-maxage=60, stale-while-revalidate=120';
 
 async function categoryAndDescendantIds(categoryId) {
   const allCategories = await Category.find().select('_id parent').lean();
@@ -21,6 +22,7 @@ async function categoryAndDescendantIds(categoryId) {
 // 1. Get All Published Posts (Home Page / Public API)
 router.get('/', async (req, res) => {
   try {
+    res.set('Cache-Control', PUBLIC_CACHE);
     const { category, search, ids, page, limit } = req.query;
     const query = { status: 'Published' };
 
@@ -48,8 +50,8 @@ router.get('/', async (req, res) => {
 
     const [posts, total] = await Promise.all([
       Post.find(query)
+        .select('title slug excerpt featuredImage imageAlt categories status publishedAt views averageTimeSpentSeconds')
         .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
-        .populate('relatedProducts', 'title slug featuredImage imageAlt')
         .sort({ publishedAt: -1, createdAt: -1 })
         .skip(skip)
         .limit(pageSize),
@@ -72,6 +74,7 @@ router.get('/', async (req, res) => {
 // 2. Get Single Published Post by Slug (Single Post Page & SEO Metadata)
 router.get('/:slug', async (req, res) => {
   try {
+    res.set('Cache-Control', PUBLIC_CACHE);
     const post = await Post.findOne({ slug: req.params.slug, status: 'Published' })
       .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
       .populate('relatedProducts', 'title slug featuredImage imageAlt');

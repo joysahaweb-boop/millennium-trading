@@ -13,7 +13,7 @@ export const metadata = {
 
 async function getPublishedPosts() {
   try {
-    const response = await fetch(`${API}/public`, { cache: "no-store" });
+    const response = await fetch(`${API}/public?limit=100`, { next: { revalidate: 30 } });
     if (!response.ok) return [];
     const data = await response.json();
     return Array.isArray(data) ? data : data.posts || [];

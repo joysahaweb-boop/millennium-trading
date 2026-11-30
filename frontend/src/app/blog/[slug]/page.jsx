@@ -8,7 +8,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
 async function getSiteSettings() {
   try {
-    const response = await fetch(`${API}/settings`, { cache: 'no-store' });
+    const response = await fetch(`${API}/settings`, { next: { revalidate: 30 } });
     return response.ok ? response.json() : {};
   } catch {
     return {};
@@ -17,7 +17,7 @@ async function getSiteSettings() {
 
 async function getPost(slug) {
   try {
-    const response = await fetch(`${API}/public/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+    const response = await fetch(`${API}/public/${encodeURIComponent(slug)}`, { next: { revalidate: 30 } });
     return response.ok ? response.json() : null;
   } catch {
     return null;
@@ -26,7 +26,7 @@ async function getPost(slug) {
 
 async function getPublishedPosts() {
   try {
-    const response = await fetch(`${API}/public`, { cache: 'no-store' });
+    const response = await fetch(`${API}/public?limit=20`, { next: { revalidate: 30 } });
     return response.ok ? response.json() : [];
   } catch {
     return [];

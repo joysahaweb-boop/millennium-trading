@@ -9,6 +9,7 @@ jest.mock('../models/Category', () => ({
 
 jest.mock('../models/Post', () => ({
   find: jest.fn(() => ({
+    select: jest.fn().mockReturnThis(),
     populate: jest.fn().mockReturnThis(),
     sort: jest.fn().mockReturnThis(),
     skip: jest.fn().mockReturnThis(),

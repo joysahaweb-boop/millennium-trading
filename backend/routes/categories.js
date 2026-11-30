@@ -41,6 +41,7 @@ router.get('/', async (req, res) => {
       };
     });
 
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=120');
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch categories.' });

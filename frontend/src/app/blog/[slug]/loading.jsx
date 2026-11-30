@@ -1,0 +1,3 @@
+export default function PostLoading() {
+  return <main className="mx-auto min-h-[60vh] w-full max-w-[1100px] px-4 py-12"><div className="mb-8 aspect-[16/8] animate-pulse rounded bg-[#222]" /><div className="mb-5 h-10 w-4/5 animate-pulse rounded bg-[#333]" /><div className="mb-3 h-5 w-full animate-pulse rounded bg-[#2a2a2a]" /><div className="h-5 w-2/3 animate-pulse rounded bg-[#2a2a2a]" /><span className="sr-only">Loading post…</span></main>;
+}
