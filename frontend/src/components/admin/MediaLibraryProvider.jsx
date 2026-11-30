@@ -43,11 +43,6 @@ function MediaLibraryModal({ onClose, onSelect }) {
   }, [token]);
 
   useEffect(() => {
-    const timer = setTimeout(() => loadLibrary(), 0);
-    return () => clearTimeout(timer);
-  }, [loadLibrary]);
-
-  useEffect(() => {
     if (tab !== 'library') return undefined;
     const timer = setTimeout(() => loadLibrary(search), 250);
     return () => clearTimeout(timer);
