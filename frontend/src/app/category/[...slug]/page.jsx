@@ -19,7 +19,9 @@ async function getCategoryArchive(slugs) {
     const parent = category.parent?._id ? category.parent : categories.find((item) => item._id === category.parent);
     if (slugs.length > 1 && (!parent || parent.slug !== slugs[slugs.length - 2])) return null;
     if (slugs.length === 1 && parent) return null;
-    return { category, parent, posts: await postsResponse.json() };
+    const postData = await postsResponse.json();
+    const posts = Array.isArray(postData) ? postData : Array.isArray(postData.posts) ? postData.posts : [];
+    return { category, parent, posts };
   } catch {
     return null;
   }

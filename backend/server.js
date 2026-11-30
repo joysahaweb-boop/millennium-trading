@@ -20,6 +20,9 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
+  // Public page rendering makes several read-only API calls per visit; throttle writes,
+  // but never make normal content reads disappear for all visitors sharing one IP.
+  skip: (req) => ['GET', 'HEAD', 'OPTIONS'].includes(req.method),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },

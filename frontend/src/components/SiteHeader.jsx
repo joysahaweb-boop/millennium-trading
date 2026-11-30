@@ -12,18 +12,17 @@ const ORIGIN = API.replace(/\/api\/?$/, "");
 const DEFAULT_SETTINGS = {
   phone: "+1 (248) 626-7261",
   email: "info@millennium-trading.com",
-  stockListUrl: "/stock-list",  // Changed from "#" to "/stock-list"
+  stockListUrl: "/stock-list",
   logoUrl: "",
   whatsappUrl: "",
   messengerUrl: "",
   viberUrl: "",
 };
 
-// href: null => settings.stockListUrl use hobe
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
-  { label: "Stock List", href: null },
+  { label: "Stock List", href: "/stock-list" },
   { label: "Spare Parts", href: "/spare-parts" },
   { label: "Sell", href: "/sell" },
   { label: "Contact", href: "/contact" },
@@ -94,7 +93,6 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
   const phone = settings.phone || DEFAULT_SETTINGS.phone;
   const email = settings.email || DEFAULT_SETTINGS.email;
-  const stockUrl = settings.stockListUrl || DEFAULT_SETTINGS.stockListUrl;
   const logo = resolveLogo(settings.logoUrl);
 
   const socials = [
@@ -107,12 +105,6 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
     !isExternal(href) &&
     href !== "#" &&
     (href === "/" ? pathname === "/" : pathname?.startsWith(href));
-
-  const resolveNavHref = (label, href) => {
-    if (label !== "Stock List" || !href || href === "#") return href || "/";
-    if (/^https?:\/\//i.test(href)) return href;
-    return "/stock-list";
-  };
 
   return (
     <header className="mt-header">
@@ -161,9 +153,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
               </div>
 
               <a
-                href={stockUrl}
-                target={stockUrl !== "#" ? "_blank" : undefined}
-                rel="noreferrer"
+                href="/stock-list"
                 className="inline-flex min-h-12 w-full items-center justify-center bg-[#ffb716] px-[30px] py-[15px] text-base font-semibold uppercase leading-none text-white transition-all duration-300 ease-out hover:scale-105 hover:bg-white hover:text-[#046BD2] md:max-w-[200px]"
               >
                 Stock List
@@ -222,7 +212,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             ].join(" ")}
           >
             {NAV_ITEMS.map(({ label, href }) => {
-              const to = href ?? resolveNavHref(label, stockUrl);
+              const to = href;
               const external = isExternal(to);
               const active = isActive(to);
               return (

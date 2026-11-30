@@ -1,11 +1,20 @@
 const express = require('express');
 const nodemailer = require('nodemailer');
 const auth = require('../middleware/auth');
+const rateLimit = require('express-rate-limit');
 const ContactInquiry = require('../models/ContactInquiry');
 const SiteSettings = require('../models/SiteSettings');
 const { decryptSecret } = require('../utils/secretEncryption');
 
 const router = express.Router();
+
+const submissionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many form submissions. Please try again later.' },
+});
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -83,8 +92,8 @@ async function handleInquiry(req, res, formType) {
   }
 }
 
-router.post('/', (req, res) => handleInquiry(req, res, 'contact'));
-router.post('/sell', (req, res) => handleInquiry(req, res, 'sell'));
+router.post('/', submissionLimiter, (req, res) => handleInquiry(req, res, 'contact'));
+router.post('/sell', submissionLimiter, (req, res) => handleInquiry(req, res, 'sell'));
 
 router.get('/', auth, async (req, res) => {
   try {

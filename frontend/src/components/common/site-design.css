@@ -1923,7 +1923,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin: 0 0 50px;
+  margin: 50px 0;
 }
 .single-post-gallery-thumb {
   display: block;

@@ -2,10 +2,35 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import sanitizeHtml from 'sanitize-html';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 const backendOrigin = API.replace(/\/api\/?$/, '');
+
+export function cleanPostContent(content) {
+  return sanitizeHtml(String(content || ''), {
+    allowedTags: [
+      'a', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'del', 'div', 'dl', 'dt', 'em',
+      'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol',
+      'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td',
+      'th', 'thead', 'tr', 'u', 'ul',
+    ],
+    allowedAttributes: {
+      a: ['href', 'name', 'target', 'rel'],
+      '*': ['class'],
+      td: ['colspan', 'rowspan'],
+      th: ['colspan', 'rowspan'],
+    },
+    allowedSchemes: ['http', 'https', 'mailto'],
+    transformTags: {
+      a: (tagName, attribs) => ({
+        tagName,
+        attribs: { ...attribs, rel: 'nofollow noopener noreferrer' },
+      }),
+    },
+  });
+}
 
 function imageUrl(value) {
   if (!value) return '';
@@ -30,6 +55,7 @@ export default function SinglePostContent({ post, posts = [] }) {
   const gallery = useMemo(() => (post.gallery || []).map(imageUrl), [post.gallery]);
   const featuredImage = imageUrl(post.featuredImage);
   const videoId = getYouTubeId(post.youtubeUrl);
+  const safeContent = useMemo(() => cleanPostContent(post.content), [post.content]);
 
   const closeLightbox = useCallback(() => setLightboxIndex(-1), []);
   const moveLightbox = useCallback((direction) => {
@@ -59,6 +85,7 @@ export default function SinglePostContent({ post, posts = [] }) {
       <h1 className="single-post-title">{post.title}</h1>
       {post.excerpt && <p className="single-post-summary">{post.excerpt}</p>}
       <p className="single-post-contact">For more info, please <Link href="/contact">contact us.</Link></p>
+      {safeContent && <article className="single-post-content" dangerouslySetInnerHTML={{ __html: safeContent }} />}
 
       {gallery.length > 0 && (
         <section className="single-post-gallery" aria-label="Post gallery">
@@ -124,12 +151,28 @@ export default function SinglePostContent({ post, posts = [] }) {
 
 function RelatedPostsCarousel({ posts }) {
   const [page, setPage] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const pageCount = Math.ceil(posts.length / 5);
   const visiblePosts = posts.slice(page * 5, page * 5 + 5);
   const goTo = (nextPage) => setPage((nextPage + pageCount) % pageCount);
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setReduceMotion(mediaQuery.matches);
+    updatePreference();
+    mediaQuery.addEventListener('change', updatePreference);
+    return () => mediaQuery.removeEventListener('change', updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (pageCount < 2 || paused || reduceMotion) return undefined;
+    const timer = setInterval(() => setPage((current) => (current + 1) % pageCount), 5000);
+    return () => clearInterval(timer);
+  }, [pageCount, paused, reduceMotion]);
+
   return (
-    <section className="single-post-related" aria-label="Related posts">
+    <section className="single-post-related" aria-label="Related posts" aria-live={paused || reduceMotion ? 'polite' : 'off'} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
       <h2>Related</h2>
       <div className="related-posts-grid">
         {visiblePosts.map((item) => (

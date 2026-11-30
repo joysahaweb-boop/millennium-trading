@@ -13,6 +13,15 @@ function resolve(url) {
 export default function LogoSlider({ slides = [] }) {
   const items = slides.filter((slide) => slide?.url);
   if (!items.length) return null;
-  const loop = items.length > 1 ? [...items, ...items] : items;
-  return <section className={styles.strip} aria-label="Our partners"><div className="site-container"><div className={styles.viewport}><div className={styles.track}>{loop.map((slide, index) => <div className={styles.item} key={`${slide.url}-${index}`}><img src={resolve(slide.url)} alt={slide.alt || 'Partner logo'} loading="lazy" /></div>)}</div></div></div></section>;
+  const groupCount = items.length === 1 ? 1 : Math.max(4, Math.ceil(8 / items.length));
+  const groups = Array.from({ length: groupCount }, (_, groupIndex) => (
+    <div className={styles.group} key={`logo-group-${groupIndex}`} aria-hidden={groupIndex > 0}>
+      {items.map((slide, index) => (
+        <div className={styles.item} key={`${groupIndex}-${slide.url}-${index}`}>
+          <img src={resolve(slide.url)} alt={groupIndex === 0 ? (slide.alt || 'Partner logo') : ''} loading="lazy" />
+        </div>
+      ))}
+    </div>
+  ));
+  return <section className={styles.strip} aria-label="Our partners"><div className="site-container"><div className={styles.viewport}><div className={styles.track} data-looping={items.length > 1}>{groups}</div></div></div></section>;
 }

@@ -4,6 +4,20 @@ const Category = require('../models/Category');
 
 const router = express.Router();
 
+async function categoryAndDescendantIds(categoryId) {
+  const allCategories = await Category.find().select('_id parent').lean();
+  const ids = new Set([String(categoryId)]);
+  let frontier = [String(categoryId)];
+  while (frontier.length) {
+    const children = allCategories
+      .filter((item) => item.parent && frontier.includes(String(item.parent)) && !ids.has(String(item._id)))
+      .map((item) => String(item._id));
+    children.forEach((id) => ids.add(id));
+    frontier = children;
+  }
+  return [...ids];
+}
+
 // 1. Get All Published Posts (Home Page / Public API)
 router.get('/', async (req, res) => {
   try {
@@ -13,8 +27,7 @@ router.get('/', async (req, res) => {
     if (category) {
       const catDoc = await Category.findOne({ slug: category });
       if (catDoc) {
-        const descendants = await Category.find({ parent: catDoc._id }).distinct('_id');
-        query.categories = { $in: [catDoc._id, ...descendants] };
+        query.categories = { $in: await categoryAndDescendantIds(catDoc._id) };
       } else {
         return res.json([]);
       }
