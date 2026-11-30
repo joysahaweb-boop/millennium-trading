@@ -1,4 +1,5 @@
 import './globals.css';
+import '../components/common/site-design.css';
 import SiteFavicon from '../components/SiteFavicon';
 
 export const metadata = {

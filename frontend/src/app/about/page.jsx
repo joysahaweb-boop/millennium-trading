@@ -1,7 +1,7 @@
 import PublicPageShell, {
   getSiteSettings,
 } from "../../components/PublicPageShell";
-import LogoSlider from "../../components/LogoSlider";
+import LogoSlider from '../../components/common/LogoSlider';
 import { CircleCheck } from "lucide-react";
 
 export const metadata = {
@@ -30,7 +30,7 @@ export default async function AboutPage() {
 
   return (
     <PublicPageShell settings={settings}>
-      <main className="mx-auto max-w-[1180px] bg-black p-5">
+      <main className="mx-auto w-full max-w-[1180px] bg-black p-5">
         {videoId && (
           <section
             className="about-video-section"

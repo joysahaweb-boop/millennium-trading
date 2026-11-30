@@ -29,7 +29,7 @@ export default async function SellPage() {
           </div>
 
           {/* Process Section */}
-          <div className="mb-[58px] md:mb-16 md:mt-[120px]">
+          <div className="mb-12 mt-[68px] md:mb-16 md:mt-[120px]">
             <h2 className="mb-6 text-[29px] font-bold uppercase leading-tight tracking-wide text-white md:mb-9 md:text-[clamp(29px,3vw,42px)] md:font-['Roboto',sans-serif]">
               HOW TO TURN YOUR EQUIPMENT INTO MONEY
             </h2>
@@ -42,7 +42,7 @@ export default async function SellPage() {
           </div>
 
           {/* Selling Form Section */}
-          <div className="mt-[58px] w-full md:mt-[82px]">
+          <div className="w-full">
             <h2 className="mb-[26px] text-[34px] font-bold uppercase leading-tight tracking-wide text-white md:mb-[34px] md:text-[40px] md:font-['Roboto',sans-serif]">
               SELLING
             </h2>

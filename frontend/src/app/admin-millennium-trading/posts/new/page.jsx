@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
@@ -27,6 +27,7 @@ export default function EditPostPage() {
   const id = params.id;
   const [post, setPost] = useState(blank);
   const [categories, setCategories] = useState([]);
+  const [categoryTab, setCategoryTab] = useState("all");
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const [newCategory, setNewCategory] = useState("");
@@ -36,6 +37,9 @@ export default function EditPostPage() {
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [productOptions, setProductOptions] = useState([]);
   const [productSearch, setProductSearch] = useState("");
+  const [editingSlug, setEditingSlug] = useState(false);
+  const [editorMode, setEditorMode] = useState("visual");
+  const editorRef = useRef(null);
 
   useEffect(() => {
     const token = localStorage.getItem("millennium_admin_token");
@@ -56,6 +60,7 @@ export default function EditPostPage() {
         .then(async (r) => {
           if (!r.ok) throw new Error("Could not load this post.");
           const data = await r.json();
+          if (editorRef.current) editorRef.current.innerHTML = data.content || "";
           setPost({
             ...blank,
             ...data,
@@ -77,6 +82,25 @@ export default function EditPostPage() {
   const update = (key, value) => {
     setPost((old) => ({ ...old, [key]: value }));
     setDirty(true);
+  };
+  const updateTitle = (title) => {
+    setPost((old) => ({
+      ...old,
+      title,
+      slug: editingSlug || old.slug ? old.slug : title.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-"),
+    }));
+    setDirty(true);
+  };
+  const runEditorCommand = (command, value = null) => {
+    editorRef.current?.focus();
+    if (command === "createLink") {
+      const url = window.prompt("Enter the link URL:", "https://");
+      if (!url) return;
+      document.execCommand(command, false, url);
+    } else {
+      document.execCommand(command, false, value);
+    }
+    if (editorRef.current) update("content", editorRef.current.innerHTML);
   };
   const addCategory = async () => {
     if (!newCategory.trim()) return;
@@ -136,6 +160,12 @@ export default function EditPostPage() {
   };
 
   const previewText = post.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/\s+/g, " ").trim();
+  const rootCategories = categories.filter((category) => !category.parent);
+  const childCategories = categories.filter((category) => category.parent);
+  const postCategoryTree = rootCategories.map((category) => ({
+    ...category,
+    children: childCategories.filter((child) => (child.parent?._id || child.parent) === category._id),
+  }));
   const previewKeyword = post.focusKeyword || post.title.trim().split(/\s+/).slice(0, 4).join(" ");
   const previewMetaTitle = post.metaTitle || post.title.slice(0, 60);
   const previewMetaDescription = post.metaDescription || post.excerpt || previewText;
@@ -172,62 +202,80 @@ export default function EditPostPage() {
             <label className="block font-bold mb-2">Post title</label>
             <input
               value={post.title}
-              onChange={(e) => {
-                const title = e.target.value;
-                setPost((old) => ({
-                  ...old,
-                  title,
-                  slug:
-                    old.slug ||
-                    title
-                      .toLowerCase()
-                      .trim()
-                      .replace(/[^\w ]+/g, "")
-                      .replace(/\s+/g, "-"),
-                }));
-                setDirty(true);
-              }}
-              className="w-full border rounded-lg p-4 text-2xl"
+              onChange={(e) => updateTitle(e.target.value)}
+              className="post-title-input w-full border rounded-lg px-5 py-4"
               placeholder="Enter post title"
             />
-            <label className="block font-semibold mt-4 mb-2">URL slug</label>
-            <input
-              value={post.slug}
-              onChange={(e) => update("slug", e.target.value)}
-              className="w-full border rounded-lg p-3"
-            />
+            <div className="post-permalink">
+              <span className="post-permalink-label">Permalink:</span>
+              <span className="post-permalink-url" title={`/blog/${post.slug || "post-slug"}`}>
+                <span className="post-permalink-origin">{typeof window !== "undefined" ? window.location.origin : ""}</span>/blog/<strong>{post.slug || "post-slug"}</strong>/
+              </span>
+              <button type="button" onClick={() => setEditingSlug((current) => !current)} className="post-permalink-edit">
+                {editingSlug ? "Done" : "Edit"}
+              </button>
+            </div>
+            {editingSlug && (
+              <div className="post-slug-editor">
+                <label htmlFor="post-slug">URL slug</label>
+                <input
+                  id="post-slug"
+                  value={post.slug}
+                  onChange={(e) => update("slug", e.target.value.toLowerCase().trim().replace(/[^\w-]+/g, "-").replace(/-+/g, "-"))}
+                  className="w-full border rounded-lg p-3"
+                  autoFocus
+                />
+                <span>Only letters, numbers, underscores and hyphens.</span>
+              </div>
+            )}
           </div>
           <div className="wp-card">
-            <div className="flex flex-wrap gap-2 mb-3">
+            <div className="wordpress-editor-tabs" role="tablist" aria-label="Editor mode">
+              <button type="button" className={editorMode === "visual" ? "is-active" : ""} role="tab" aria-selected={editorMode === "visual"} onClick={() => {
+                if (editorRef.current) update("content", editorRef.current.innerHTML);
+                setEditorMode("visual");
+              }}>Visual</button>
+              <button type="button" className={editorMode === "code" ? "is-active" : ""} role="tab" aria-selected={editorMode === "code"} onClick={() => {
+                if (editorRef.current) update("content", editorRef.current.innerHTML);
+                setEditorMode("code");
+              }}>Code</button>
+            </div>
+            {editorMode === "visual" && <div className="wordpress-editor-toolbar" role="toolbar" aria-label="Post formatting">
               {[
+                ["Paragraph", "formatBlock", "p"],
                 ["B", "bold"],
                 ["I", "italic"],
                 ["H2", "formatBlock", "h2"],
+                ["H3", "formatBlock", "h3"],
                 ["• List", "insertUnorderedList"],
                 ["1. List", "insertOrderedList"],
+                ["Quote", "formatBlock", "blockquote"],
                 ["Link", "createLink"],
+                ["Unlink", "unlink"],
               ].map(([label, command, value]) => (
                 <button
                   type="button"
                   key={label}
-                  onClick={() => {
-                    document.execCommand(command, false, value);
-                    setDirty(true);
-                  }}
-                  className="border px-3 py-2 rounded font-semibold"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => runEditorCommand(command, value)}
+                  className={label === "Paragraph" ? "editor-format-select" : ""}
+                  aria-label={label}
+                  title={label}
                 >
                   {label}
                 </button>
               ))}
-            </div>
-            <div
+            </div>}
+            {editorMode === "visual" ? <div
+              ref={editorRef}
               contentEditable
               suppressContentEditableWarning
               onInput={(e) => update("content", e.currentTarget.innerHTML)}
-              dangerouslySetInnerHTML={{ __html: post.content }}
-              className="editor-content border rounded-lg p-4"
+              onBlur={(e) => update("content", e.currentTarget.innerHTML)}
+              className="editor-content"
               aria-label="Post content editor"
-            />
+              data-placeholder="Start writing your post…"
+            /> : <textarea aria-label="Post HTML source" value={post.content} onChange={(event) => update("content", event.target.value)} className="editor-code-content" spellCheck="false" />}
             <label className="block mt-4 font-semibold">Excerpt</label>
             <textarea
               value={post.excerpt}
@@ -322,23 +370,33 @@ export default function EditPostPage() {
           </div>
           <div className="wp-card">
             <h2 className="text-xl font-bold mb-3">Categories</h2>
-            {categories.map((c) => (
-              <label key={c._id} className="flex gap-3 py-2">
-                <input
-                  type="checkbox"
-                  checked={post.categories.includes(c._id)}
-                  onChange={(e) =>
-                    update(
-                      "categories",
-                      e.target.checked
-                        ? [...post.categories, c._id]
-                        : post.categories.filter((x) => x !== c._id),
-                    )
-                  }
-                />
-                <span>{c.parent ? <><span className="text-slate-400 mr-1">—</span>{c.parent.name || categories.find((parent) => parent._id === c.parent)?.name} → </> : null}{c.name}</span>
-              </label>
-            ))}
+            <div className="wordpress-category-tabs" role="tablist" aria-label="Category lists">
+              <button type="button" role="tab" aria-selected={categoryTab === "all"} className={categoryTab === "all" ? "is-active" : ""} onClick={() => setCategoryTab("all")}>All Categories</button>
+              <button type="button" role="tab" aria-selected={categoryTab === "used"} className={categoryTab === "used" ? "is-active" : ""} onClick={() => setCategoryTab("used")}>Most Used</button>
+            </div>
+            <div className="wordpress-category-list" role="tabpanel" aria-label={categoryTab === "all" ? "All categories" : "Most used categories"}>
+              {categoryTab === "all" ? postCategoryTree.map((category) => (
+                <div key={category._id}>
+                  <label className="wordpress-category-row">
+                    <input type="checkbox" checked={post.categories.includes(category._id)} onChange={(event) => update("categories", event.target.checked ? [...post.categories, category._id] : post.categories.filter((id) => id !== category._id))} />
+                    <span>{category.name}</span>
+                  </label>
+                  {category.children.map((child) => (
+                    <label key={child._id} className="wordpress-category-row wordpress-category-child">
+                      <input type="checkbox" checked={post.categories.includes(child._id)} onChange={(event) => update("categories", event.target.checked ? [...post.categories, child._id] : post.categories.filter((id) => id !== child._id))} />
+                      <span>{child.name}</span>
+                    </label>
+                  ))}
+                </div>
+              )) : categories.filter((category) => post.categories.includes(category._id)).map((category) => (
+                <label key={category._id} className={`wordpress-category-row ${category.parent ? "wordpress-category-child" : ""}`}>
+                  <input type="checkbox" checked onChange={() => update("categories", post.categories.filter((id) => id !== category._id))} />
+                  <span>{category.name}</span>
+                  <small>Selected</small>
+                </label>
+              ))}
+              {categoryTab === "used" && !post.categories.length && <p className="text-sm text-slate-500 p-3">No categories selected yet.</p>}
+            </div>
             <div className="flex gap-2 mt-3">
               <input
                 value={newCategory}

@@ -1,0 +1,50 @@
+import { notFound } from 'next/navigation';
+import PublicPageShell, { getSiteSettings } from '../../../components/PublicPageShell';
+import PostLoop from '../../../components/common/PostLoop';
+
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+
+async function getCategoryArchive(slugs) {
+  try {
+    const categorySlug = slugs[slugs.length - 1];
+    const [categoriesResponse, postsResponse] = await Promise.all([
+      fetch(`${API}/categories`, { cache: 'no-store' }),
+      fetch(`${API}/public?category=${encodeURIComponent(categorySlug)}`, { cache: 'no-store' }),
+    ]);
+    if (!categoriesResponse.ok || !postsResponse.ok) return null;
+    const categories = await categoriesResponse.json();
+    const category = categories.find((item) => item.slug === categorySlug);
+    if (!category) return null;
+    const parent = category.parent?._id ? category.parent : categories.find((item) => item._id === category.parent);
+    if (slugs.length > 1 && (!parent || parent.slug !== slugs[slugs.length - 2])) return null;
+    if (slugs.length === 1 && parent) return null;
+    return { category, parent, posts: await postsResponse.json() };
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata({ params }) {
+  const data = await getCategoryArchive(params.slug);
+  return data ? { title: `${data.category.name} | Millennium Trading`, description: data.category.description || `Browse posts in ${data.category.name}.` } : { title: 'Category not found | Millennium Trading' };
+}
+
+export default async function CategoryPage({ params }) {
+  const [data, settings] = await Promise.all([getCategoryArchive(params.slug), getSiteSettings()]);
+  if (!data) notFound();
+  const { category, parent, posts } = data;
+  return (
+    <PublicPageShell settings={settings}>
+      <div className="site-container py-14 md:py-20">
+        <nav className="mb-5 text-sm text-white/60" aria-label="Breadcrumb">
+          <a href="/" className="hover:text-white">Home</a><span className="mx-2">/</span>
+          {parent && <><a href={`/category/${parent.slug}/`} className="hover:text-white">{parent.name}</a><span className="mx-2">/</span></>}
+          <span className="text-white">{category.name}</span>
+        </nav>
+        <h1 className="mb-3 text-4xl font-bold uppercase tracking-tight text-white md:text-5xl">{category.name}</h1>
+        {category.description && <p className="mb-8 max-w-3xl text-lg text-white/75">{category.description}</p>}
+        <PostLoop posts={posts} />
+      </div>
+    </PublicPageShell>
+  );
+}

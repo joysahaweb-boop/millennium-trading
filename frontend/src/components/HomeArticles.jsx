@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import PostLoop from './PostLoop';
+import PostLoop from './common/PostLoop';
 
 export default function HomeArticles({ initialPosts = [] }) {
   const [posts] = useState(initialPosts);

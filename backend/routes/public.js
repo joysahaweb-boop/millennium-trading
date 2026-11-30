@@ -7,20 +7,26 @@ const router = express.Router();
 // 1. Get All Published Posts (Home Page / Public API)
 router.get('/', async (req, res) => {
   try {
-    const { category, search } = req.query;
+    const { category, search, ids } = req.query;
     const query = { status: 'Published' };
 
     if (category) {
       const catDoc = await Category.findOne({ slug: category });
       if (catDoc) {
-        query.categories = catDoc._id;
+        const descendants = await Category.find({ parent: catDoc._id }).distinct('_id');
+        query.categories = { $in: [catDoc._id, ...descendants] };
       } else {
         return res.json([]);
       }
     }
 
     if (search) {
-      query.title = { $regex: search, $options: 'i' };
+      const safeSearch = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      query.title = { $regex: safeSearch, $options: 'i' };
+    }
+    if (ids) {
+      const selectedIds = String(ids).split(',').filter((id) => /^[0-9a-fA-F]{24}$/.test(id));
+      query._id = { $in: selectedIds };
     }
 
     const posts = await Post.find(query)

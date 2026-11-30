@@ -14,6 +14,20 @@ router.get('/', async (req, res) => {
       { new: true, upsert: true, setDefaultsOnInsert: true },
     ).lean();
     const { smtpPasswordEncrypted, ...publicSettings } = settings;
+    publicSettings.stockListTitle = publicSettings.stockListTitle || 'Current Stock List';
+    if (typeof publicSettings.sparePartsAllPosts !== 'boolean') publicSettings.sparePartsAllPosts = true;
+    publicSettings.sparePartsTitle = publicSettings.sparePartsTitle || 'Spare Parts';
+    publicSettings.sparePartsPageSize = Math.min(15, Math.max(1, Number(publicSettings.sparePartsPageSize) || 15));
+    const [stockCategories, spareCategories, stockPosts, sparePosts] = await Promise.all([
+      require('../models/Category').find({ _id: { $in: settings.stockListCategories || [] } }).select('name slug parent').populate('parent', 'name slug').lean(),
+      require('../models/Category').find({ _id: { $in: settings.sparePartsCategories || [] } }).select('name slug parent').populate('parent', 'name slug').lean(),
+      require('../models/Post').find({ _id: { $in: settings.stockListPosts || [] }, status: 'Published' }).select('title slug featuredImage imageAlt excerpt categories').sort({ publishedAt: -1 }).lean(),
+      require('../models/Post').find({ _id: { $in: settings.sparePartsPosts || [] }, status: 'Published' }).select('title slug featuredImage imageAlt excerpt categories').sort({ publishedAt: -1 }).lean(),
+    ]);
+    publicSettings.stockListCategories = stockCategories;
+    publicSettings.sparePartsCategories = spareCategories;
+    publicSettings.stockListPosts = stockPosts;
+    publicSettings.sparePartsPosts = sparePosts;
     res.json(publicSettings);
   } catch (error) {
     res.status(500).json({ error: 'Failed to load site settings.' });
@@ -110,7 +124,7 @@ router.post('/smtp/test', auth, async (req, res) => {
 
 router.put('/', auth, async (req, res) => {
   try {
-    const allowed = ['phone', 'email', 'stockListUrl', 'logoUrl', 'faviconUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl', 'copyrightText', 'aboutYoutubeUrl', 'aboutPaymentLogoUrl', 'aboutLogoSlides'];
+    const allowed = ['phone', 'email', 'stockListUrl', 'logoUrl', 'faviconUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl', 'copyrightText', 'aboutYoutubeUrl', 'aboutPaymentLogoUrl', 'aboutLogoSlides', 'stockListCategories', 'stockListPosts', 'stockListTitle', 'sparePartsAllPosts', 'sparePartsCategories', 'sparePartsPosts', 'sparePartsTitle', 'sparePartsPageSize'];
     const values = {};
     for (const field of allowed) {
       if (typeof req.body[field] === 'string') values[field] = req.body[field].trim();
@@ -120,6 +134,12 @@ router.put('/', auth, async (req, res) => {
           .slice(0, 20)
           .map((slide) => ({ url: slide.url.trim(), alt: String(slide.alt || '').trim().slice(0, 160) }));
       }
+      if (['stockListCategories', 'stockListPosts', 'sparePartsCategories', 'sparePartsPosts'].includes(field) && Array.isArray(req.body[field])) {
+        values[field] = [...new Set(req.body[field].map(String).filter((id) => /^[0-9a-fA-F]{24}$/.test(id)))];
+      }
+      if (field === 'sparePartsAllPosts' && typeof req.body[field] === 'boolean') values[field] = req.body[field];
+      if (['stockListTitle', 'sparePartsTitle'].includes(field) && typeof req.body[field] === 'string') values[field] = req.body[field].trim();
+      if (field === 'sparePartsPageSize' && Number.isFinite(Number(req.body[field]))) values[field] = Math.min(15, Math.max(1, Math.floor(Number(req.body[field]))));
     }
     const settings = await SiteSettings.findOneAndUpdate(
       { key: 'global' },

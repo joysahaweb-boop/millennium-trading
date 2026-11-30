@@ -1,40 +1,49 @@
-import Link from 'next/link';
-import PublicPageShell, { getSiteSettings } from '../../components/PublicPageShell';
+import PublicPageShell, {
+  getSiteSettings,
+} from "../../components/PublicPageShell";
+import SparePartsListing from "../../components/common/SparePartsListing";
+
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 
 export const metadata = {
-  title: 'Spare Parts & Consumables | Millennium Trading',
-  description: 'Sourcing and supply of original and replacement spare parts for offset presses and finishing machinery.',
+  title: "Spare Parts | Millennium Trading",
+  description:
+    "Browse spare parts and available printing machinery from Millennium Trading.",
 };
 
 export default async function SparePartsPage() {
-  const settings = await getSiteSettings();
+  const [settings, allPosts] = await Promise.all([
+    getSiteSettings(),
+    fetch(`${API}/public`, { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : []))
+      .catch(() => []),
+  ]);
+  const pageSettings = {
+    ...settings,
+    sparePartsPageSize: Math.min(
+      15,
+      Math.max(1, Number(settings.sparePartsPageSize) || 15),
+    ),
+  };
 
   return (
     <PublicPageShell settings={settings}>
-      <div className="site-container py-14 md:py-20">
-        <div className="max-w-3xl">
-          <h1 className="mb-4 text-4xl font-bold uppercase tracking-tight text-white md:text-5xl">
-            Spare Parts Sourcing
+      <div className="mx-auto w-full max-w-[1180px] px-3.5 pb-[72px] pt-[46px] md:px-5">
+        <div className="mb-12 flex w-full items-center justify-center">
+          <h1 className="text-[32px] font-semibold uppercase leading-[1.12] tracking-[0.04em] text-white md:text-[48px]">
+            {settings.sparePartsTitle || "Spare Parts"}
           </h1>
-          <p className="mb-8 text-lg leading-relaxed text-white/80">
-            Need hard-to-find original parts, electronic circuit boards, rollers, or mechanical replacements for your press?
-            Our worldwide sourcing network helps you find parts fast to keep downtime minimal.
-          </p>
-          <div className="mb-10 rounded-lg border border-white/10 bg-[#141414] p-6 text-white/80">
-            <h2 className="mb-3 text-xl font-semibold text-white">How to Inquire for Parts:</h2>
-            <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
-              <li>Machine Make and Model (e.g. Heidelberg Speedmaster SM 74, Komori Lithrone 40).</li>
-              <li>Part Number, electrical diagram tag, or serial plate photo.</li>
-              <li>Urgency and destination delivery address.</li>
-            </ul>
-          </div>
-          <Link
-            href="/contact"
-            className="inline-flex min-h-12 items-center justify-center bg-[#ffb716] px-8 py-3 text-base font-semibold uppercase text-white transition-all duration-300 ease-out hover:scale-105 hover:bg-white hover:text-[#046BD2]"
-          >
-            Contact Our Parts Team
-          </Link>
         </div>
+        <section
+          className="spare-parts-listing"
+          aria-label="Spare parts listings"
+        >
+          <SparePartsListing
+            settings={pageSettings}
+            allPosts={allPosts}
+            tailwindOnly
+          />
+        </section>
       </div>
     </PublicPageShell>
   );

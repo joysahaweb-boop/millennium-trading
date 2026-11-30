@@ -294,7 +294,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
         >
           <input
             ref={searchInputRef}
-            name="search"
+            name="s"
             type="search"
             placeholder="Search articles"
             className="h-[50px] w-full flex-1 bg-white px-5 text-lg text-black outline-none focus:ring-2 focus:ring-[#ffb716]"

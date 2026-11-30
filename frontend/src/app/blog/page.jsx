@@ -1,5 +1,5 @@
 import PublicPageShell, { getSiteSettings } from '../../components/PublicPageShell';
-import PostLoop from '../../components/PostLoop';
+import PostLoop from '../../components/common/PostLoop';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
