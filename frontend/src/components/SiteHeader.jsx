@@ -199,10 +199,10 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
           </div>
         </div>
 
-        {/* NAV */}
+        {/* STICKY NAV */}
         <nav
           ref={navRef}
-          className="mt-nav relative z-40"
+          className="mt-nav sticky top-0 z-40 bg-[#0b1324]/95 shadow-sm backdrop-blur-md"
           aria-label="Main menu"
         >
           <div className="mx-auto flex w-full max-w-[1180px] items-center px-[14px] py-3 md:gap-5 md:p-5">
