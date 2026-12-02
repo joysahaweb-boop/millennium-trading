@@ -235,7 +235,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
           className="mt-nav hidden border-t border-white/10 md:block"
           aria-label="Main menu"
         >
-          <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-5 px-5 py-2">
+          <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-5 px-4 md:px-8 py-2">
             <ul className="flex w-auto flex-row flex-wrap [&>li:first-child>a]:pl-0 [&>li:last-child>a]:pr-0">
               {NAV_ITEMS.map(({ label, href }) => {
                 const to = href;
