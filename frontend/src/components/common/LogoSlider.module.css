@@ -27,7 +27,7 @@
 .item {
   display: flex;
   width: 180px;
-  min-width: 140px;
+  max-width: 33vw;
   height: 88px;
   align-items: center;
   justify-content: center;

@@ -1867,7 +1867,8 @@
 }
 .logo-strip-item {
   height: 68px;
-  min-width: 140px;
+  width: 180px;
+  max-width: 33vw;
   display: flex;
   align-items: center;
   justify-content: center;
