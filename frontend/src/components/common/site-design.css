@@ -544,8 +544,8 @@
 }
 .mt-search-button {
   right: max(20px, calc((100vw - 1140px) / 2));
-  width: 68px;
-  height: 68px;
+  width: 40px;
+  height: 40px;
   border: 0;
   background: #292929;
   color: white;

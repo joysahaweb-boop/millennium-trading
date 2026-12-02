@@ -263,7 +263,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             <div className="flex items-center">
               <button
                 type="button"
-                className="mt-search-button flex h-11 w-11 items-center justify-center bg-[#222] text-white transition-colors hover:text-[#ffb716]"
+                className="mt-search-button flex h-8 w-8 items-center justify-center bg-[#222] text-white transition-colors hover:text-[#ffb716]"
                 aria-label="Open search"
                 onClick={() => setSearchOpen(true)}
               >
