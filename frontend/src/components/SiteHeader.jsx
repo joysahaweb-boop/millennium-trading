@@ -109,7 +109,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
   return (
     <>
-      <header className="mt-header max-md:sticky max-md:top-0 max-md:z-40">
+      <header className="mt-header bg-[#222] md:bg-black max-md:sticky max-md:top-0 max-md:z-40">
         {/* PHONE SINGLE-ROW HEADER (Left: Hamburger, Middle: Logo, Right: Search) */}
         <div className="mt-topbar md:hidden">
           <div className="mx-auto flex w-full items-center justify-between gap-3 px-[14px] py-3">
