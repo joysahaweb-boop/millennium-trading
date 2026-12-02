@@ -344,7 +344,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             </ul>
           </nav>
 
-          <div className="mb-[27px] md:mb-[34px]">
+          <div className="mt-6 border-t border-white/10 pt-6">
             <h3 className="mb-[13px] text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
               CONTACT US
             </h3>
@@ -369,12 +369,12 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
           {/* Social Links below menu items */}
 
-          <h3 className="mb-3.5 text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
-            FOLLOW US
-          </h3>
-
           {socials.length > 0 && (
             <div className="mt-6 border-t border-white/10 pt-6">
+              <h3 className="mb-3.5 text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
+                FOLLOW US
+              </h3>
+
               <div className="flex items-center gap-4">
                 {socials.map(({ name, url, color }) => (
                   <a
