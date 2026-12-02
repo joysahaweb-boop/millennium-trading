@@ -217,7 +217,7 @@ export default function HomeBelowLatest({
             ) : manufacturersCategory ? (
               <>
                 {manufacturerCategories.length ? (
-                  <ul className="grid grid-cols-1 gap-x-1 gap-y-0 sm:grid-cols-2">
+                  <ul className="grid gap-x-1 gap-y-0 grid-cols-2">
                     {manufacturerCategories.map((category) => (
                       <li key={category._id || category.slug}>
                         <Link
