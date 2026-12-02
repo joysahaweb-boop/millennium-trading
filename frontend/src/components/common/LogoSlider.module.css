@@ -1,8 +1,7 @@
 .strip {
   overflow: hidden;
   margin: 0 auto 54px;
-  padding: 40px 0;
-  background: #fff;
+  padding: 32px 0;
 }
 .viewport {
   overflow: hidden;
