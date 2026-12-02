@@ -230,7 +230,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
                     className={[
-                      "block px-6 py-6 text-[18px] uppercase transition-colors hover:text-[#ffb716] md:px-5 md:py-0 md:font-medium",
+                      "block px-3.5 py-2 text-[18px] uppercase transition-colors hover:text-[#ffb716] md:px-5 md:py-0 md:font-medium",
                       active
                         ? "text-[#ffb716]"
                         : "text-[#2b2d33] md:text-white",

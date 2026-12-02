@@ -76,6 +76,7 @@
   text-transform: capitalize;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .title a {
   color: inherit;

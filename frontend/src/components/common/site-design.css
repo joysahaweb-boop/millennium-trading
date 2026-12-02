@@ -1771,10 +1771,7 @@
 }
 
 /* ---------- Latest products / global post loop ---------- */
-.home-articles {
-  padding: 56px 20px;
-  background: #000;
-}
+
 .home-articles-title {
   text-align: center;
   font-family: "PT Sans", sans-serif;

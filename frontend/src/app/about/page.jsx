@@ -1,7 +1,7 @@
 import PublicPageShell, {
   getSiteSettings,
 } from "../../components/PublicPageShell";
-import LogoSlider from '../../components/common/LogoSlider';
+import LogoSlider from "../../components/common/LogoSlider";
 import { CircleCheck } from "lucide-react";
 
 export const metadata = {
@@ -30,7 +30,7 @@ export default async function AboutPage() {
 
   return (
     <PublicPageShell settings={settings}>
-      <main className="mx-auto w-full max-w-[1180px] bg-black p-5">
+      <main className="mx-auto w-full max-w-[1180px] px-4 pb-[72px] pt-[46px]">
         {videoId && (
           <section
             className="about-video-section"
@@ -50,7 +50,9 @@ export default async function AboutPage() {
         )}
 
         <section className="mx-auto max-w-[1420px] px-[18px] pb-3 pt-[42px] text-center md:px-0 md:pb-3 md:pt-[72px]">
-          <h1 className="mb-5 text-[30px] font-bold leading-tight text-white md:mb-7 md:text-[42px] md:leading-[1.2] md:font-['PT_Sans',sans-serif]">Our Mission</h1>
+          <h1 className="mb-5 text-[30px] font-bold leading-tight text-white md:mb-7 md:text-[42px] md:leading-[1.2] md:font-['PT_Sans',sans-serif]">
+            Our Mission
+          </h1>
           <p className="mb-2 text-base leading-[1.4] text-[#f3f3f3] md:text-[21px] md:leading-[1.25] md:font-['PT_Sans',sans-serif]">
             At <strong>Millennium Trading Company LLC</strong>, our mission is
             simple:{" "}
@@ -88,7 +90,9 @@ export default async function AboutPage() {
         >
           {[1, 2, 3].map((item) => (
             <article key={item}>
-              <h2 className="mb-2.5 text-[19px] font-medium uppercase leading-tight text-white md:text-[21px] md:font-['Oswald',sans-serif]">Shipping Assistance</h2>
+              <h2 className="mb-2.5 text-[19px] font-medium uppercase leading-tight text-white md:text-[21px] md:font-['Oswald',sans-serif]">
+                Shipping Assistance
+              </h2>
               <p className="text-base leading-[1.3] text-[#f3f3f3] md:text-xl md:font-['PT_Sans',sans-serif]">
                 We will file your export documentation and help you to arrange
                 trucking and/or shipping.
@@ -98,10 +102,7 @@ export default async function AboutPage() {
         </section>
 
         {settings.aboutPaymentLogoUrl && (
-          <section
-            className="p-0"
-            aria-label="Accepted payment methods"
-          >
+          <section className="p-0" aria-label="Accepted payment methods">
             <img
               src={
                 settings.aboutPaymentLogoUrl.startsWith("http")
@@ -114,9 +115,15 @@ export default async function AboutPage() {
           </section>
         )}
 
-        <section className="pb-[25px] pt-6 text-center" aria-label="Trusted by the best">
+        <section
+          className="pb-[25px] pt-6 text-center"
+          aria-label="Trusted by the best"
+        >
           <h2 className="flex items-center justify-center gap-[9px] text-[25px] font-bold leading-tight text-white md:gap-[14px] md:text-[38px] md:font-['PT_Sans',sans-serif]">
-            <CircleCheck aria-hidden="true" className="h-[29px] w-[29px] fill-white text-black [stroke-width:3] md:h-[38px] md:w-[38px]" />
+            <CircleCheck
+              aria-hidden="true"
+              className="h-[29px] w-[29px] fill-white text-black [stroke-width:3] md:h-[38px] md:w-[38px]"
+            />
             Trusted by the best
           </h2>
         </section>
