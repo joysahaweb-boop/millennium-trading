@@ -131,7 +131,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             )}
           </Link>
 
-          <div className="flex w-full flex-row md:flex-col items-end justify-center gap-7 max-md:w-full max-md:items-center max-md:gap-5">
+          <div className="flex w-full flex-col items-end justify-center gap-7 max-md:w-full max-md:items-center max-md:gap-5">
             <div className="flex w-full items-center justify-center gap-8 md:justify-end">
               <div className="hidden flex-col gap-3 md:flex">
                 <a
@@ -160,14 +160,14 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
               <a
                 href="/stock-list"
-                className="inline-flex min-h-12 w-full items-center justify-center bg-[#ffb716] md:px-[30px] px-6 py-[15px] text-base font-semibold uppercase leading-none text-white transition-all duration-300 ease-out hover:scale-105 hover:bg-white hover:text-[#046BD2] md:max-w-[200px]"
+                className="inline-flex min-h-12 w-full items-center justify-center bg-[#ffb716] px-[30px] py-[15px] text-base font-semibold uppercase leading-none text-white transition-all duration-300 ease-out hover:scale-105 hover:bg-white hover:text-[#046BD2] md:max-w-[200px]"
               >
                 Stock List
               </a>
             </div>
 
             {socials.length > 0 && (
-              <div className="flex w-full items-center justify-end gap-4 md:gap-5 max-md:justify-center">
+              <div className="flex w-full items-center justify-end gap-5 max-md:justify-center">
                 {socials.map(({ name, url, color }) => (
                   <a
                     key={name}
@@ -230,7 +230,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
                     className={[
-                      "block px-3.5 py-2 text-[18px] uppercase transition-colors hover:text-[#ffb716] md:px-5 md:py-0 md:font-medium",
+                      "block px-6 py-6 text-[18px] uppercase transition-colors hover:text-[#ffb716] md:px-5 md:py-0 md:font-medium",
                       active
                         ? "text-[#ffb716]"
                         : "text-[#2b2d33] md:text-white",
