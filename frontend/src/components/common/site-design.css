@@ -659,10 +659,7 @@
     padding: 28px 54px 24px 18px;
     gap: 30px;
   }
-  .mt-footer-socials a {
-    width: 56px;
-    height: 56px;
-  }
+
   .mt-footer-socials svg {
     width: 30px;
     height: 30px;
@@ -685,8 +682,7 @@
     padding-right: 14px;
   }
   .mt-footer {
-    padding-left: 14px;
-    padding-right: 54px;
+    padding: 0 14px;
   }
   .site-container {
     padding-left: 14px !important;
