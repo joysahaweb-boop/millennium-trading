@@ -284,7 +284,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
         ref={drawerRef}
         aria-hidden={!menuOpen}
         className={[
-          "fixed inset-y-0 left-0 z-50 flex h-dvh w-80 max-w-full flex-col bg-white text-black shadow-2xl",
+          "fixed inset-y-0 left-0 z-50 flex h-dvh w-72 max-w-[82vw] flex-col bg-[#0b1324] text-white shadow-2xl",
           "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden",
           menuOpen ? "translate-x-0" : "-translate-x-full",
         ].join(" ")}
@@ -318,7 +318,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
         {/* Drawer Body: Menu Items + Social Links right below */}
         <div className="flex flex-1 flex-col overflow-y-auto px-5 py-6">
           <nav aria-label="Mobile menu">
-            <ul className="flex flex-col divide-y divide-black/40">
+            <ul className="flex flex-col divide-y divide-white/10">
               {NAV_ITEMS.map(({ label, href }) => {
                 const to = href;
                 const external = isExternal(to);
