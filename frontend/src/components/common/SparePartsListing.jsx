@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, MessageCircle, UserRound } from "lucide-react";
 import styles from "./SparePartsListing.module.css";
-import { optimizeCloudinaryUrl } from '../../lib/cloudinaryUrl';
+import { optimizeCloudinaryUrl } from "../../lib/cloudinaryUrl";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 const BACKEND_ORIGIN = API.replace(/\/api\/?$/, "");
@@ -39,8 +39,17 @@ export default function SparePartsListing({
     pageSizeLimit,
     Math.max(1, Number(settings.sparePartsPageSize) || pageSizeLimit),
   );
-  const selectedPostIds = useMemo(() => (settings.sparePartsPosts || []).map((post) => post._id || post), [settings.sparePartsPosts]);
-  const selectedCategoryIds = useMemo(() => (settings.sparePartsCategories || []).map((category) => category._id || category), [settings.sparePartsCategories]);
+  const selectedPostIds = useMemo(
+    () => (settings.sparePartsPosts || []).map((post) => post._id || post),
+    [settings.sparePartsPosts],
+  );
+  const selectedCategoryIds = useMemo(
+    () =>
+      (settings.sparePartsCategories || []).map(
+        (category) => category._id || category,
+      ),
+    [settings.sparePartsCategories],
+  );
   const filteredPosts = useMemo(() => {
     if (settings.sparePartsAllPosts) return allPosts;
     if (selectedPostIds.length && !selectedCategoryIds.length)
@@ -60,7 +69,12 @@ export default function SparePartsListing({
           ),
       );
     return [];
-  }, [allPosts, settings.sparePartsAllPosts, selectedCategoryIds, selectedPostIds]);
+  }, [
+    allPosts,
+    settings.sparePartsAllPosts,
+    selectedCategoryIds,
+    selectedPostIds,
+  ]);
   const pageCount = Math.ceil(filteredPosts.length / perPage);
   const currentPage = Math.min(page, Math.max(pageCount, 1));
   const paginatedPosts = filteredPosts.slice(
@@ -145,7 +159,7 @@ export default function SparePartsListing({
                 <div
                   className={
                     tw
-                      ? "flex min-h-[230px] flex-1 flex-col justify-between gap-6 p-[17px] min-[601px]:min-h-[270px] min-[601px]:p-5"
+                      ? "flex min-h-[230px] flex-1 flex-col justify-between gap-6 p-[17px] min-[601px]:p-5"
                       : styles.body
                   }
                 >
