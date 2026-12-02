@@ -169,7 +169,7 @@ export default function HomeBelowLatest({
               role="tab"
               aria-selected={activeTab === "categories"}
               onClick={() => setActiveTab("categories")}
-              className={`min-h-[84px] px-6 text-[15px] font-bold uppercase font-['Oswald',sans-serif] border border-b-0 border-white transition-colors md:px-9 ${activeTab === "categories" ? "bg-[#292929] text-white" : "text-white hover:bg-[#171717]"}`}
+              className={`min-h-[60px] px-6 text-[15px] font-bold uppercase font-['Oswald',sans-serif] border border-b-0 border-white transition-colors md:px-9 ${activeTab === "categories" ? "bg-[#292929] text-white" : "text-white hover:bg-[#171717]"}`}
             >
               Categories
             </button>
@@ -178,14 +178,14 @@ export default function HomeBelowLatest({
               role="tab"
               aria-selected={activeTab === "manufacturers"}
               onClick={() => setActiveTab("manufacturers")}
-              className={`min-h-[84px] px-6 text-[15px] font-bold uppercase font-['Oswald',sans-serif] border border-b-0 border-white transition-colors md:px-9 ${activeTab === "manufacturers" ? "bg-[#292929] text-white" : "text-white hover:bg-[#171717]"}`}
+              className={`min-h-[60px] px-6 text-[15px] font-bold uppercase font-['Oswald',sans-serif] border border-b-0 border-white transition-colors md:px-9 ${activeTab === "manufacturers" ? "bg-[#292929] text-white" : "text-white hover:bg-[#171717]"}`}
             >
               Manufacturers
             </button>
           </div>
 
           <div
-            className="min-h-[420px] border border-t-0 border-white px-6 py-10 md:px-10 md:py-14"
+            className="min-h-[420px] border border-t-0 border-white px-6 py-6 md:px-6 md:py-6"
             role="tabpanel"
           >
             {activeTab === "categories" ? (
