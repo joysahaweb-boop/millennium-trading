@@ -46,7 +46,6 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
   const navRef = useRef(null);
   const searchInputRef = useRef(null);
 
-  // Refresh after hydration so settings changed while the page was cached appear without delaying first paint.
   useEffect(() => {
     const controller = new AbortController();
     fetch(`${API}/settings`, { signal: controller.signal })
@@ -113,194 +112,210 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
     (href === "/" ? pathname === "/" : pathname?.startsWith(href));
 
   return (
-    <header className="mt-header">
-      {/* TOP BAR */}
-      <div className="mt-topbar">
-        <div className="mx-auto flex w-full max-w-[1180px] items-center gap-5 p-5 max-md:flex-col max-md:px-[14px] max-md:py-6">
-          <Link
-            href="/"
-            aria-label="Millennium Trading home"
-            className="flex h-[130px] w-1/5 shrink-0 items-center justify-start max-md:h-20 max-md:w-full max-md:justify-center"
-          >
-            {logo && (
-              <img
-                src={logo}
-                alt="Millennium Trading Co LLC"
-                className="h-full w-full object-contain object-left max-md:object-center"
-              />
-            )}
-          </Link>
+    <>
+      {/* MAIN BG BLUR BACKDROP (phone only) */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
+        className={[
+          "fixed inset-0 z-30 bg-black/40 backdrop-blur-sm transition-opacity duration-300 md:hidden",
+          menuOpen ? "opacity-100" : "pointer-events-none invisible opacity-0",
+        ].join(" ")}
+      />
 
-          <div className="flex w-full flex-col items-end justify-center gap-7 max-md:w-full max-md:items-center max-md:gap-5">
-            <div className="flex w-full items-center justify-center gap-8 md:justify-end">
-              <div className="hidden flex-col gap-3 md:flex">
-                <a
-                  href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                  className="flex items-center gap-4 text-[15px] text-white"
-                >
-                  <Phone
-                    className="h-6 w-6 shrink-0 text-[#ffb716]"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                  <span>{phone}</span>
-                </a>
-                <a
-                  href={`mailto:${email}`}
-                  className="flex items-center gap-4 text-[15px] text-white"
-                >
-                  <Mail
-                    className="h-6 w-6 shrink-0 text-[#ffb716]"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                  <span>{email}</span>
-                </a>
-              </div>
+      <header className="mt-header relative z-40">
+        {/* TOP BAR */}
+        <div className="mt-topbar">
+          <div className="mx-auto flex w-full max-w-[1180px] items-center gap-5 p-5 max-md:flex-col max-md:px-[14px] max-md:py-6">
+            <Link
+              href="/"
+              aria-label="Millennium Trading home"
+              className="flex h-[130px] w-1/5 shrink-0 items-center justify-start max-md:h-20 max-md:w-full max-md:justify-center"
+            >
+              {logo && (
+                <img
+                  src={logo}
+                  alt="Millennium Trading Co LLC"
+                  className="h-full w-full object-contain object-left max-md:object-center"
+                />
+              )}
+            </Link>
 
-              <a
-                href="/stock-list"
-                className="inline-flex min-h-12 w-full items-center justify-center bg-[#ffb716] px-[30px] py-[15px] text-base font-semibold uppercase leading-none text-white transition-all duration-300 ease-out hover:scale-105 hover:bg-white hover:text-[#046BD2] md:max-w-[200px]"
-              >
-                Stock List
-              </a>
-            </div>
-
-            {socials.length > 0 && (
-              <div className="flex w-full items-center justify-end gap-5 max-md:justify-center">
-                {socials.map(({ name, url, color }) => (
+            <div className="flex w-full flex-col items-end justify-center gap-7 max-md:w-full max-md:items-center max-md:gap-5">
+              <div className="flex w-full items-center justify-center gap-8 md:justify-end">
+                <div className="hidden flex-col gap-3 md:flex">
                   <a
-                    key={name}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={name}
-                    className="flex h-[50px] w-[50px] items-center justify-center rounded-lg text-white transition-opacity hover:opacity-80"
-                    style={{ backgroundColor: color }}
+                    href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                    className="flex items-center gap-4 text-[15px] text-white"
                   >
-                    <span className="h-7 w-7 [&>svg]:h-full [&>svg]:w-full">
-                      <SocialIcon type={name} />
-                    </span>
+                    <Phone
+                      className="h-6 w-6 shrink-0 text-[#ffb716]"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    <span>{phone}</span>
                   </a>
-                ))}
+                  <a
+                    href={`mailto:${email}`}
+                    className="flex items-center gap-4 text-[15px] text-white"
+                  >
+                    <Mail
+                      className="h-6 w-6 shrink-0 text-[#ffb716]"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    <span>{email}</span>
+                  </a>
+                </div>
+
+                <a
+                  href="/stock-list"
+                  className="inline-flex min-h-12 w-full items-center justify-center bg-[#ffb716] px-[30px] py-[15px] text-base font-semibold uppercase leading-none text-white transition-all duration-300 ease-out hover:scale-105 hover:bg-white hover:text-[#046BD2] md:max-w-[200px]"
+                >
+                  Stock List
+                </a>
               </div>
-            )}
+
+              {socials.length > 0 && (
+                <div className="flex w-full items-center justify-end gap-5 max-md:justify-center">
+                  {socials.map(({ name, url, color }) => (
+                    <a
+                      key={name}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={name}
+                      className="flex h-[50px] w-[50px] items-center justify-center rounded-lg text-white transition-opacity hover:opacity-80"
+                      style={{ backgroundColor: color }}
+                    >
+                      <span className="h-7 w-7 [&>svg]:h-full [&>svg]:w-full">
+                        <SocialIcon type={name} />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* NAV */}
-      <nav ref={navRef} className="mt-nav relative z-40" aria-label="Main menu">
-        <div className="mx-auto flex w-full max-w-[1180px] items-center px-[14px] py-3 md:gap-5 md:p-5">
-          {/* hamburger (phone only) */}
-          <button
-            type="button"
-            className="flex h-11 w-11 items-center justify-center bg-[#ffb716] text-white md:hidden"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="main-menu-list"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? <X size={26} /> : <Menu size={26} />}
-          </button>
-
-          {/* phone: smooth scale-y dropdown, desktop: inline */}
-          <ul
-            id="main-menu-list"
-            className={[
-              "absolute left-0 top-full z-40 flex w-full origin-top flex-col bg-white py-2 shadow-lg",
-              "transition-[transform,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
-              "md:static md:w-auto md:flex-row md:flex-wrap md:bg-transparent md:p-0 md:shadow-none",
-              "md:[&>li:first-child>a]:pl-0 md:[&>li:last-child>a]:pr-0",
-              menuOpen
-                ? ""
-                : "max-md:invisible max-md:scale-y-0 max-md:opacity-0",
-            ].join(" ")}
-          >
-            {NAV_ITEMS.map(({ label, href }) => {
-              const to = href;
-              const external = isExternal(to);
-              const active = isActive(to);
-              return (
-                <li key={label}>
-                  <Link
-                    href={to || "#"}
-                    target={external ? "_blank" : undefined}
-                    rel={external ? "noreferrer" : undefined}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setMenuOpen(false)}
-                    className={[
-                      "block px-3.5 py-2 text-[18px] uppercase transition-colors hover:text-[#ffb716] md:px-5 md:py-0 md:font-medium",
-                      active
-                        ? "text-[#ffb716]"
-                        : "text-[#2b2d33] md:text-white",
-                    ].join(" ")}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* divider + search icon */}
-          <div className="ml-auto flex items-center border-l border-[#1d2a4a] pl-4 md:ml-0 md:border-0 md:pl-0">
+        {/* NAV */}
+        <nav
+          ref={navRef}
+          className="mt-nav relative z-40"
+          aria-label="Main menu"
+        >
+          <div className="mx-auto flex w-full max-w-[1180px] items-center px-[14px] py-3 md:gap-5 md:p-5">
+            {/* hamburger (phone only) */}
             <button
               type="button"
-              className="w-12 h-12 max-w-12 max-h-12 mt-search-button flex items-center justify-center bg-[#222] text-white"
-              aria-label="Open search"
-              onClick={() => setSearchOpen(true)}
+              className="flex h-11 w-11 items-center justify-center bg-[#ffb716] text-white md:hidden"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="main-menu-list"
+              onClick={() => setMenuOpen(!menuOpen)}
             >
-              <Search />
+              {menuOpen ? <X size={26} /> : <Menu size={26} />}
             </button>
+
+            {/* phone: smooth scale-y dropdown, desktop: inline */}
+            <ul
+              id="main-menu-list"
+              className={[
+                "absolute left-0 top-full z-40 flex w-full origin-top flex-col bg-white py-2 shadow-lg",
+                "transition-[transform,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
+                "md:static md:w-auto md:flex-row md:flex-wrap md:bg-transparent md:p-0 md:shadow-none",
+                "md:[&>li:first-child>a]:pl-0 md:[&>li:last-child>a]:pr-0",
+                menuOpen
+                  ? ""
+                  : "max-md:invisible max-md:scale-y-0 max-md:opacity-0",
+              ].join(" ")}
+            >
+              {NAV_ITEMS.map(({ label, href }) => {
+                const to = href;
+                const external = isExternal(to);
+                const active = isActive(to);
+                return (
+                  <li key={label}>
+                    <Link
+                      href={to || "#"}
+                      target={external ? "_blank" : undefined}
+                      rel={external ? "noreferrer" : undefined}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMenuOpen(false)}
+                      className={[
+                        "block px-3.5 py-2 text-[18px] uppercase transition-colors hover:text-[#ffb716] md:px-5 md:py-0 md:font-medium",
+                        active
+                          ? "text-[#ffb716]"
+                          : "text-[#2b2d33] md:text-white",
+                      ].join(" ")}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* divider + search icon */}
+            <div className="ml-auto flex items-center border-l border-[#1d2a4a] pl-4 md:ml-0 md:border-0 md:pl-0">
+              <button
+                type="button"
+                className="w-12 h-12 max-w-12 max-h-12 mt-search-button flex items-center justify-center bg-[#222] text-white"
+                aria-label="Open search"
+                onClick={() => setSearchOpen(true)}
+              >
+                <Search />
+              </button>
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
 
-      {/* SEARCH POPUP */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search"
-        aria-hidden={!searchOpen}
-        onClick={() => setSearchOpen(false)}
-        className={[
-          "fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[18vh] backdrop-blur-md",
-          "transition-opacity duration-300 motion-reduce:transition-none",
-          searchOpen
-            ? "opacity-100"
-            : "pointer-events-none invisible opacity-0",
-        ].join(" ")}
-      >
-        <button
-          type="button"
-          aria-label="Close search"
-          className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center text-white transition-colors hover:text-[#ffb716]"
+        {/* SEARCH POPUP */}
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search"
+          aria-hidden={!searchOpen}
           onClick={() => setSearchOpen(false)}
+          className={[
+            "fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[18vh] backdrop-blur-md",
+            "transition-opacity duration-300 motion-reduce:transition-none",
+            searchOpen
+              ? "opacity-100"
+              : "pointer-events-none invisible opacity-0",
+          ].join(" ")}
         >
-          <X size={32} />
-        </button>
-
-        <form
-          action="/"
-          className="flex w-full max-w-[640px] flex-col gap-3 sm:flex-row"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <input
-            ref={searchInputRef}
-            name="s"
-            type="search"
-            placeholder="Search articles"
-            className="min-h-[50px] w-full flex-1 bg-white px-5 text-lg text-black outline-none focus:ring-2 focus:ring-[#ffb716]"
-          />
           <button
-            type="submit"
-            className="h-[50px] bg-[#ffb716] px-8 text-base font-semibold uppercase text-white transition-colors hover:bg-white hover:text-[#046BD2]"
+            type="button"
+            aria-label="Close search"
+            className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center text-white transition-colors hover:text-[#ffb716]"
+            onClick={() => setSearchOpen(false)}
           >
-            Search
+            <X size={32} />
           </button>
-        </form>
-      </div>
-    </header>
+
+          <form
+            action="/"
+            className="flex w-full max-w-[640px] flex-col gap-3 sm:flex-row"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              ref={searchInputRef}
+              name="s"
+              type="search"
+              placeholder="Search articles"
+              className="min-h-[50px] w-full flex-1 bg-white px-5 text-lg text-black outline-none focus:ring-2 focus:ring-[#ffb716]"
+            />
+            <button
+              type="submit"
+              className="h-[50px] bg-[#ffb716] px-8 text-base font-semibold uppercase text-white transition-colors hover:bg-white hover:text-[#046BD2]"
+            >
+              Search
+            </button>
+          </form>
+        </div>
+      </header>
+    </>
   );
 }
