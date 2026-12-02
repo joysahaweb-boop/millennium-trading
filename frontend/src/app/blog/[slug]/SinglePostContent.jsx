@@ -1,93 +1,163 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import sanitizeHtml from 'sanitize-html';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import { optimizeCloudinaryUrl } from '../../../lib/cloudinaryUrl';
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import sanitizeHtml from "sanitize-html";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { optimizeCloudinaryUrl } from "../../../lib/cloudinaryUrl";
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
-const backendOrigin = API.replace(/\/api\/?$/, '');
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
+const backendOrigin = API.replace(/\/api\/?$/, "");
 
 export function cleanPostContent(content) {
-  return sanitizeHtml(String(content || ''), {
+  return sanitizeHtml(String(content || ""), {
     allowedTags: [
-      'a', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'del', 'div', 'dl', 'dt', 'em',
-      'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol',
-      'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td',
-      'th', 'thead', 'tr', 'u', 'ul',
+      "a",
+      "b",
+      "blockquote",
+      "br",
+      "caption",
+      "code",
+      "dd",
+      "del",
+      "div",
+      "dl",
+      "dt",
+      "em",
+      "figcaption",
+      "figure",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "hr",
+      "i",
+      "li",
+      "ol",
+      "p",
+      "pre",
+      "s",
+      "small",
+      "span",
+      "strong",
+      "sub",
+      "sup",
+      "table",
+      "tbody",
+      "td",
+      "th",
+      "thead",
+      "tr",
+      "u",
+      "ul",
     ],
     allowedAttributes: {
-      a: ['href', 'name', 'target', 'rel'],
-      '*': ['class'],
-      td: ['colspan', 'rowspan'],
-      th: ['colspan', 'rowspan'],
+      a: ["href", "name", "target", "rel"],
+      "*": ["class"],
+      td: ["colspan", "rowspan"],
+      th: ["colspan", "rowspan"],
     },
-    allowedSchemes: ['http', 'https', 'mailto'],
+    allowedSchemes: ["http", "https", "mailto"],
     transformTags: {
       a: (tagName, attribs) => ({
         tagName,
-        attribs: { ...attribs, rel: 'nofollow noopener noreferrer' },
+        attribs: { ...attribs, rel: "nofollow noopener noreferrer" },
       }),
     },
   });
 }
 
 function imageUrl(value) {
-  if (!value) return '';
-  const resolved = value.startsWith('http') ? value : `${backendOrigin}${value}`;
+  if (!value) return "";
+  const resolved = value.startsWith("http")
+    ? value
+    : `${backendOrigin}${value}`;
   return optimizeCloudinaryUrl(resolved, 1600);
 }
 
-function getYouTubeId(value = '') {
+function getYouTubeId(value = "") {
   try {
     const url = new URL(value);
-    if (url.hostname === 'youtu.be' || url.hostname.endsWith('.youtu.be')) return url.pathname.split('/').filter(Boolean)[0] || '';
-    if (url.hostname === 'youtube.com' || url.hostname.endsWith('.youtube.com')) {
-      return url.searchParams.get('v') || url.pathname.split('/').filter(Boolean).pop() || '';
+    if (url.hostname === "youtu.be" || url.hostname.endsWith(".youtu.be"))
+      return url.pathname.split("/").filter(Boolean)[0] || "";
+    if (
+      url.hostname === "youtube.com" ||
+      url.hostname.endsWith(".youtube.com")
+    ) {
+      return (
+        url.searchParams.get("v") ||
+        url.pathname.split("/").filter(Boolean).pop() ||
+        ""
+      );
     }
   } catch {
-    return '';
+    return "";
   }
-  return '';
+  return "";
 }
 
 export default function SinglePostContent({ post, posts = [] }) {
   const [lightboxIndex, setLightboxIndex] = useState(-1);
-  const gallery = useMemo(() => (post.gallery || []).map(imageUrl), [post.gallery]);
+  const gallery = useMemo(
+    () => (post.gallery || []).map(imageUrl),
+    [post.gallery],
+  );
   const featuredImage = imageUrl(post.featuredImage);
   const videoId = getYouTubeId(post.youtubeUrl);
-  const safeContent = useMemo(() => cleanPostContent(post.content), [post.content]);
+  const safeContent = useMemo(
+    () => cleanPostContent(post.content),
+    [post.content],
+  );
 
   const closeLightbox = useCallback(() => setLightboxIndex(-1), []);
-  const moveLightbox = useCallback((direction) => {
-    setLightboxIndex((index) => (index + direction + gallery.length) % gallery.length);
-  }, [gallery.length]);
+  const moveLightbox = useCallback(
+    (direction) => {
+      setLightboxIndex(
+        (index) => (index + direction + gallery.length) % gallery.length,
+      );
+    },
+    [gallery.length],
+  );
 
   useEffect(() => {
     if (lightboxIndex < 0) return undefined;
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') closeLightbox();
-      if (event.key === 'ArrowLeft') moveLightbox(-1);
-      if (event.key === 'ArrowRight') moveLightbox(1);
+      if (event.key === "Escape") closeLightbox();
+      if (event.key === "ArrowLeft") moveLightbox(-1);
+      if (event.key === "ArrowRight") moveLightbox(1);
     };
-    document.body.classList.add('gallery-lightbox-open');
-    window.addEventListener('keydown', onKeyDown);
+    document.body.classList.add("gallery-lightbox-open");
+    window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.classList.remove('gallery-lightbox-open');
-      window.removeEventListener('keydown', onKeyDown);
+      document.body.classList.remove("gallery-lightbox-open");
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [lightboxIndex, closeLightbox, moveLightbox]);
 
   return (
     <div className="single-post-wrap">
       {featuredImage && (
-        <img className="single-post-featured" src={featuredImage} alt={post.imageAlt || post.title} />
+        <img
+          className="single-post-featured"
+          src={featuredImage}
+          alt={post.imageAlt || post.title}
+        />
       )}
       <h1 className="single-post-title">{post.title}</h1>
       {post.excerpt && <p className="single-post-summary">{post.excerpt}</p>}
-      <p className="single-post-contact">For more info, please <Link href="/contact">contact us.</Link></p>
-      {safeContent && <article className="single-post-content" dangerouslySetInnerHTML={{ __html: safeContent }} />}
+
+      {safeContent && (
+        <article
+          className="single-post-content"
+          dangerouslySetInnerHTML={{ __html: safeContent }}
+        />
+      )}
+
+      <p className="single-post-contact">
+        For more info, please <Link href="/contact">contact us.</Link>
+      </p>
 
       {gallery.length > 0 && (
         <section className="single-post-gallery" aria-label="Post gallery">
@@ -99,7 +169,11 @@ export default function SinglePostContent({ post, posts = [] }) {
               onClick={() => setLightboxIndex(index)}
               aria-label={`Open gallery image ${index + 1} of ${gallery.length}`}
             >
-              <img src={src} alt={`${post.title} gallery image ${index + 1}`} loading="lazy" />
+              <img
+                src={src}
+                alt={`${post.title} gallery image ${index + 1}`}
+                loading="lazy"
+              />
             </button>
           ))}
         </section>
@@ -119,17 +193,34 @@ export default function SinglePostContent({ post, posts = [] }) {
         </section>
       )}
 
-      {posts.length > 0 && (
-        <RelatedPostsCarousel posts={posts} />
-      )}
+      {posts.length > 0 && <RelatedPostsCarousel posts={posts} />}
 
       {lightboxIndex >= 0 && gallery[lightboxIndex] && (
-        <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Image gallery" onClick={closeLightbox}>
-          <button type="button" className="gallery-lightbox-close" onClick={closeLightbox} aria-label="Close gallery">
+        <div
+          className="gallery-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image gallery"
+          onClick={closeLightbox}
+        >
+          <button
+            type="button"
+            className="gallery-lightbox-close"
+            onClick={closeLightbox}
+            aria-label="Close gallery"
+          >
             <X aria-hidden="true" />
           </button>
           {gallery.length > 1 && (
-            <button type="button" className="gallery-lightbox-arrow gallery-lightbox-previous" onClick={(event) => { event.stopPropagation(); moveLightbox(-1); }} aria-label="Previous image">
+            <button
+              type="button"
+              className="gallery-lightbox-arrow gallery-lightbox-previous"
+              onClick={(event) => {
+                event.stopPropagation();
+                moveLightbox(-1);
+              }}
+              aria-label="Previous image"
+            >
               <ArrowLeft aria-hidden="true" />
             </button>
           )}
@@ -140,11 +231,21 @@ export default function SinglePostContent({ post, posts = [] }) {
             onClick={(event) => event.stopPropagation()}
           />
           {gallery.length > 1 && (
-            <button type="button" className="gallery-lightbox-arrow gallery-lightbox-next" onClick={(event) => { event.stopPropagation(); moveLightbox(1); }} aria-label="Next image">
+            <button
+              type="button"
+              className="gallery-lightbox-arrow gallery-lightbox-next"
+              onClick={(event) => {
+                event.stopPropagation();
+                moveLightbox(1);
+              }}
+              aria-label="Next image"
+            >
               <ArrowRight aria-hidden="true" />
             </button>
           )}
-          <p className="gallery-lightbox-count">{lightboxIndex + 1} / {gallery.length}</p>
+          <p className="gallery-lightbox-count">
+            {lightboxIndex + 1} / {gallery.length}
+          </p>
         </div>
       )}
     </div>
@@ -160,27 +261,49 @@ function RelatedPostsCarousel({ posts }) {
   const goTo = (nextPage) => setPage((nextPage + pageCount) % pageCount);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updatePreference = () => setReduceMotion(mediaQuery.matches);
     updatePreference();
-    mediaQuery.addEventListener('change', updatePreference);
-    return () => mediaQuery.removeEventListener('change', updatePreference);
+    mediaQuery.addEventListener("change", updatePreference);
+    return () => mediaQuery.removeEventListener("change", updatePreference);
   }, []);
 
   useEffect(() => {
     if (pageCount < 2 || paused || reduceMotion) return undefined;
-    const timer = setInterval(() => setPage((current) => (current + 1) % pageCount), 5000);
+    const timer = setInterval(
+      () => setPage((current) => (current + 1) % pageCount),
+      5000,
+    );
     return () => clearInterval(timer);
   }, [pageCount, paused, reduceMotion]);
 
   return (
-    <section className="single-post-related" aria-label="Related posts" aria-live={paused || reduceMotion ? 'polite' : 'off'} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
+    <section
+      className="single-post-related"
+      aria-label="Related posts"
+      aria-live={paused || reduceMotion ? "polite" : "off"}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setPaused(false);
+      }}
+    >
       <h2>Related</h2>
       <div className="related-posts-grid">
         {visiblePosts.map((item) => (
-          <Link key={item._id} href={`/blog/${item.slug}`} className="related-post-card">
+          <Link
+            key={item._id}
+            href={`/blog/${item.slug}`}
+            className="related-post-card"
+          >
             {item.featuredImage ? (
-        <img src={optimizeCloudinaryUrl(imageUrl(item.featuredImage), 480)} alt={item.imageAlt || item.title} loading="lazy" />
+              <img
+                src={optimizeCloudinaryUrl(imageUrl(item.featuredImage), 480)}
+                alt={item.imageAlt || item.title}
+                loading="lazy"
+              />
             ) : (
               <span className="related-post-placeholder" aria-hidden="true" />
             )}
@@ -190,13 +313,32 @@ function RelatedPostsCarousel({ posts }) {
       </div>
       {pageCount > 1 && (
         <div className="related-posts-controls" aria-label="Related post pages">
-          <button type="button" onClick={() => goTo(page - 1)} aria-label="Previous related posts"><ArrowLeft aria-hidden="true" /></button>
+          <button
+            type="button"
+            onClick={() => goTo(page - 1)}
+            aria-label="Previous related posts"
+          >
+            <ArrowLeft aria-hidden="true" />
+          </button>
           <div className="related-posts-dots">
             {Array.from({ length: pageCount }, (_, index) => (
-              <button key={index} type="button" onClick={() => setPage(index)} className={page === index ? 'is-active' : ''} aria-label={`Show related posts page ${index + 1}`} aria-current={page === index ? 'page' : undefined} />
+              <button
+                key={index}
+                type="button"
+                onClick={() => setPage(index)}
+                className={page === index ? "is-active" : ""}
+                aria-label={`Show related posts page ${index + 1}`}
+                aria-current={page === index ? "page" : undefined}
+              />
             ))}
           </div>
-          <button type="button" onClick={() => goTo(page + 1)} aria-label="Next related posts"><ArrowRight aria-hidden="true" /></button>
+          <button
+            type="button"
+            onClick={() => goTo(page + 1)}
+            aria-label="Next related posts"
+          >
+            <ArrowRight aria-hidden="true" />
+          </button>
         </div>
       )}
     </section>
