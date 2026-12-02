@@ -118,6 +118,7 @@
   text-transform: capitalize;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 3;
 }
 .global-post-title a {
   color: inherit;
@@ -1743,6 +1744,19 @@
   .home-hero-title {
     font-size: 32px;
   }
+  .home-hero {
+    height: 430px;
+    min-height: 430px;
+  }
+  .home-hero-title {
+    font-size: 26px;
+    line-height: 1.15;
+  }
+  .home-hero-cta {
+    margin-top: 18px;
+    padding: 11px 22px;
+    font-size: 13px;
+  }
   .home-hero-content {
     padding-bottom: 64px;
   }
@@ -1758,7 +1772,7 @@
 
 /* ---------- Latest products / global post loop ---------- */
 .home-articles {
-  padding: 56px 0;
+  padding: 56px 20px;
   background: #000;
 }
 .home-articles-title {
@@ -1801,6 +1815,7 @@
   color: #fff;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.35;
@@ -2010,6 +2025,7 @@
     sans-serif;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 .related-posts-controls {
   display: flex;
@@ -2122,7 +2138,7 @@
     aspect-ratio: 1.15 / 1;
   }
   .single-post-gallery {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
     margin-bottom: 36px;
   }

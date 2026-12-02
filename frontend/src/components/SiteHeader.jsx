@@ -56,8 +56,14 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
     return () => controller.abort();
   }, []);
 
-  const setMenuOpen = useCallback((open) => setMenuState({ pathname, open }), [pathname]);
-  const setSearchOpen = useCallback((open) => setSearchState({ pathname, open }), [pathname]);
+  const setMenuOpen = useCallback(
+    (open) => setMenuState({ pathname, open }),
+    [pathname],
+  );
+  const setSearchOpen = useCallback(
+    (open) => setSearchState({ pathname, open }),
+    [pathname],
+  );
 
   // menu: Esc ba bairey click korle bondho
   useEffect(() => {
@@ -193,7 +199,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="main-menu-list"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <X size={26} /> : <Menu size={26} />}
           </button>
@@ -285,7 +291,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             name="s"
             type="search"
             placeholder="Search articles"
-            className="h-[50px] w-full flex-1 bg-white px-5 text-lg text-black outline-none focus:ring-2 focus:ring-[#ffb716]"
+            className="min-h-[50px] w-full flex-1 bg-white px-5 text-lg text-black outline-none focus:ring-2 focus:ring-[#ffb716]"
           />
           <button
             type="submit"
