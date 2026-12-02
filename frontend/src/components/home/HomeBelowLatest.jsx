@@ -124,7 +124,7 @@ export default function HomeBelowLatest({
 
   return (
     <section
-      className="bg-black px-4 py-14 text-white md:px-8 md:py-20"
+      className="site-container px-4 py-14 text-white md:px-8 md:py-20"
       aria-label="About and browse equipment"
     >
       <div className="mx-auto grid w-full max-w-[1180px] grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-14">
