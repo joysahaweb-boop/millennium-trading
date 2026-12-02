@@ -295,7 +295,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             href="/"
             aria-label="Millennium Trading home"
             onClick={() => setMenuOpen(false)}
-            className="flex h-10 items-center"
+            className="flex h-12 items-center"
           >
             {logo && (
               <img
@@ -344,7 +344,35 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             </ul>
           </nav>
 
+          <div className="mb-[27px] md:mb-[34px]">
+            <h3 className="mb-[13px] text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
+              CONTACT US
+            </h3>
+            <p className="text-[15px] leading-[1.25] text-[#f2f2f2] md:text-base">
+              Phone :{" "}
+              <a
+                href="tel:+12486267261"
+                className="hover:text-[#ffb716] transition-colors"
+              >
+                +1 (248) 626-7261
+              </a>
+              <br />
+              Email :{" "}
+              <a
+                href="mailto:info@millennium-trading.com"
+                className="hover:text-[#ffb716] transition-colors"
+              >
+                info@millennium-trading.com
+              </a>
+            </p>
+          </div>
+
           {/* Social Links below menu items */}
+
+          <h3 className="mb-3.5 text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
+            FOLLOW US
+          </h3>
+
           {socials.length > 0 && (
             <div className="mt-6 border-t border-white/10 pt-6">
               <div className="flex items-center gap-4">
