@@ -1,19 +1,25 @@
-import PublicPageShell, { getSiteSettings } from '../../components/PublicPageShell';
-import ContactForm from '../../components/ContactForm';
-import { FaWhatsapp, FaFacebookF } from 'react-icons/fa6';
+import PublicPageShell, {
+  getSiteSettings,
+} from "../../components/PublicPageShell";
+import ContactForm from "../../components/ContactForm";
+import { FaWhatsapp, FaFacebookF } from "react-icons/fa6";
 
 export const metadata = {
-  title: 'Contact Us about Used Printing Equipment | Millennium Trading',
-  description: 'Get in touch with Millennium Trading Co LLC. Location, phone, email, hours, and contact form.',
+  title: "Contact Us about Used Printing Equipment | Millennium Trading",
+  description:
+    "Get in touch with Millennium Trading Co LLC. Location, phone, email, hours, and contact form.",
 };
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();
 
-  const phone = settings.phone || '+ 1 (248) 626-7261';
-  const email = settings.email || 'info@millennium-trading.com';
-  const whatsappUrl = settings.whatsappUrl || 'https://api.whatsapp.com/send/?phone=12489176810';
-  const facebookUrl = settings.messengerUrl || 'https://www.facebook.com/people/Millennium-Trading/100015857493045/';
+  const phone = settings.phone || "+ 1 (248) 626-7261";
+  const email = settings.email || "info@millennium-trading.com";
+  const whatsappUrl =
+    settings.whatsappUrl || "https://api.whatsapp.com/send/?phone=12489176810";
+  const facebookUrl =
+    settings.messengerUrl ||
+    "https://www.facebook.com/people/Millennium-Trading/100015857493045/";
 
   return (
     <PublicPageShell settings={settings}>
@@ -21,7 +27,6 @@ export default async function ContactPage() {
       <section className="bg-black pb-16 pt-[34px] text-white md:pb-20">
         <div className="mx-auto w-full max-w-[1180px] px-3.5 md:px-5">
           <div className="grid min-h-0 grid-cols-1 items-start gap-12 lg:min-h-[620px] lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:gap-[clamp(48px,6vw,80px)]">
-            
             {/* Left Column: Form */}
             <div>
               <h1 className="mb-[27px] text-[31px] font-bold uppercase leading-tight tracking-wide text-white md:text-[34px] md:font-['Roboto',sans-serif]">
@@ -41,9 +46,11 @@ export default async function ContactPage() {
                   LOCATION
                 </h3>
                 <address className="text-[15px] not-italic leading-[1.25] text-[#f2f2f2] md:text-base">
-                  4930 Allen Genoa Rd.<br />
+                  4930 Allen Genoa Rd.
+                  <br />
                   Suite C<br />
-                  Pasadena, Texas 77504<br />
+                  Pasadena, Texas 77504
+                  <br />
                   USA
                 </address>
               </div>
@@ -53,8 +60,21 @@ export default async function ContactPage() {
                   CONTACT US
                 </h3>
                 <p className="text-[15px] leading-[1.25] text-[#f2f2f2] md:text-base">
-                  Phone : <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="hover:text-[#ffb716] transition-colors">{phone}</a><br />
-                  Email : <a href={`mailto:${email}`} className="hover:text-[#ffb716] transition-colors">{email}</a>
+                  Phone :{" "}
+                  <a
+                    href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                    className="hover:text-[#ffb716] transition-colors"
+                  >
+                    {phone}
+                  </a>
+                  <br />
+                  Email :{" "}
+                  <a
+                    href={`mailto:${email}`}
+                    className="hover:text-[#ffb716] transition-colors"
+                  >
+                    {email}
+                  </a>
                 </p>
               </div>
 
@@ -63,7 +83,8 @@ export default async function ContactPage() {
                   OUR HOURS
                 </h3>
                 <p className="text-[15px] leading-[1.25] text-[#f2f2f2] md:text-base">
-                  MON – FRI<br />
+                  MON – FRI
+                  <br />
                   09:00 AM – 06:00 PM
                 </p>
               </div>
@@ -94,7 +115,6 @@ export default async function ContactPage() {
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </section>

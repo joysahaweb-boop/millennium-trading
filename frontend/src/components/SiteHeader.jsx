@@ -64,7 +64,6 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
     [pathname],
   );
 
-  // Mobile drawer: Esc press & body scroll lock
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
@@ -77,7 +76,6 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
     };
   }, [menuOpen, setMenuOpen]);
 
-  // Search popup: Esc close, scroll lock, input focus
   useEffect(() => {
     if (!searchOpen) return;
     const onKey = (e) => e.key === "Escape" && setSearchOpen(false);
@@ -109,8 +107,8 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
   return (
     <>
-      <header className="mt-header bg-[#222] md:bg-black max-md:sticky max-md:top-0 max-md:z-40">
-        {/* PHONE SINGLE-ROW HEADER (Left: Hamburger, Middle: Logo, Right: Search) */}
+      <header className="mt-header sticky top-0 z-40 bg-[#222] md:bg-black">
+        {/* PHONE SINGLE-ROW HEADER */}
         <div className="mt-topbar md:hidden">
           <div className="mx-auto flex w-full items-center justify-between gap-3 px-[14px] py-3">
             <button
@@ -129,12 +127,16 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
               aria-label="Millennium Trading home"
               className="flex h-12 flex-1 items-center justify-center px-2"
             >
-              {logo && (
+              {logo ? (
                 <img
                   src={logo}
                   alt="Millennium Trading Co LLC"
                   className="h-full max-h-12 w-auto object-contain"
                 />
+              ) : (
+                <span className="text-sm font-bold uppercase tracking-wider text-white">
+                  Millennium Trading
+                </span>
               )}
             </Link>
 
@@ -151,30 +153,34 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
         {/* DESKTOP TOP BAR */}
         <div className="mt-topbar hidden md:block">
-          <div className="mx-auto flex w-full max-w-[1180px] items-center gap-5 p-5">
+          <div className="mx-auto flex w-full max-w-[1180px] items-center gap-5 px-5 pt-4 pb-2">
             <Link
               href="/"
               aria-label="Millennium Trading home"
-              className="flex h-[130px] w-1/5 shrink-0 items-center justify-start"
+              className="flex h-[110px] w-1/5 shrink-0 items-center justify-start"
             >
-              {logo && (
+              {logo ? (
                 <img
                   src={logo}
                   alt="Millennium Trading Co LLC"
                   className="h-full w-full object-contain object-left"
                 />
+              ) : (
+                <span className="text-lg font-bold uppercase tracking-wide text-white">
+                  Millennium Trading
+                </span>
               )}
             </Link>
 
-            <div className="flex w-full flex-col items-end justify-center gap-7">
+            <div className="flex w-full flex-col items-end justify-center gap-5">
               <div className="flex w-full items-center justify-end gap-8">
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-2.5">
                   <a
                     href={`tel:${phone.replace(/[^+\d]/g, "")}`}
                     className="flex items-center gap-4 text-[15px] text-white"
                   >
                     <Phone
-                      className="h-6 w-6 shrink-0 text-[#ffb716]"
+                      className="h-5 w-5 shrink-0 text-[#ffb716]"
                       strokeWidth={2}
                       aria-hidden="true"
                     />
@@ -185,7 +191,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
                     className="flex items-center gap-4 text-[15px] text-white"
                   >
                     <Mail
-                      className="h-6 w-6 shrink-0 text-[#ffb716]"
+                      className="h-5 w-5 shrink-0 text-[#ffb716]"
                       strokeWidth={2}
                       aria-hidden="true"
                     />
@@ -193,16 +199,16 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
                   </a>
                 </div>
 
-                <a
-                  href="/stock-list"
+                <Link
+                  href={settings.stockListUrl || "/stock-list"}
                   className="inline-flex min-h-12 w-full max-w-[200px] items-center justify-center bg-[#ffb716] px-[30px] py-[15px] text-base font-semibold uppercase leading-none text-white transition-all duration-300 ease-out hover:scale-105 hover:bg-white hover:text-[#046BD2]"
                 >
                   Stock List
-                </a>
+                </Link>
               </div>
 
               {socials.length > 0 && (
-                <div className="flex w-full items-center justify-end gap-5">
+                <div className="flex w-full items-center justify-end gap-4">
                   {socials.map(({ name, url, color }) => (
                     <a
                       key={name}
@@ -210,10 +216,10 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={name}
-                      className="flex h-[50px] w-[50px] items-center justify-center rounded-lg text-white transition-opacity hover:opacity-80"
+                      className="flex h-[44px] w-[44px] items-center justify-center rounded-lg text-white transition-opacity hover:opacity-80"
                       style={{ backgroundColor: color }}
                     >
-                      <span className="h-7 w-7 [&>svg]:h-full [&>svg]:w-full">
+                      <span className="h-6 w-6 [&>svg]:h-full [&>svg]:w-full">
                         <SocialIcon type={name} />
                       </span>
                     </a>
@@ -224,12 +230,12 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
           </div>
         </div>
 
-        {/* DESKTOP STICKY NAV */}
+        {/* DESKTOP MAIN NAV */}
         <nav
-          className="mt-nav sticky top-0 z-40 hidden md:block"
+          className="mt-nav hidden border-t border-white/10 md:block"
           aria-label="Main menu"
         >
-          <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-5 p-5">
+          <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-5 px-5 py-3.5">
             <ul className="flex w-auto flex-row flex-wrap [&>li:first-child>a]:pl-0 [&>li:last-child>a]:pr-0">
               {NAV_ITEMS.map(({ label, href }) => {
                 const to = href;
@@ -243,7 +249,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
                       rel={external ? "noreferrer" : undefined}
                       aria-current={active ? "page" : undefined}
                       className={[
-                        "block px-5 py-0 text-[18px] font-medium uppercase transition-colors hover:text-[#ffb716]",
+                        "block px-5 py-1 text-[17px] font-medium uppercase transition-colors hover:text-[#ffb716]",
                         active ? "text-[#ffb716]" : "text-white",
                       ].join(" ")}
                     >
@@ -257,11 +263,11 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             <div className="flex items-center">
               <button
                 type="button"
-                className="mt-search-button flex h-12 max-h-12 w-12 max-w-12 items-center justify-center bg-[#222] text-white"
+                className="mt-search-button flex h-11 w-11 items-center justify-center bg-[#222] text-white transition-colors hover:text-[#ffb716]"
                 aria-label="Open search"
                 onClick={() => setSearchOpen(true)}
               >
-                <Search />
+                <Search size={20} />
               </button>
             </div>
           </div>
@@ -278,7 +284,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
         ].join(" ")}
       />
 
-      {/* PHONE FULL-HEIGHT SIDE DRAWER (like AdminSidebar) */}
+      {/* PHONE FULL-HEIGHT SIDE DRAWER */}
       <aside
         id="mobile-side-drawer"
         ref={drawerRef}
@@ -289,7 +295,6 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
           menuOpen ? "translate-x-0" : "-translate-x-full",
         ].join(" ")}
       >
-        {/* Drawer Header: Logo + Close button */}
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <Link
             href="/"
@@ -297,12 +302,16 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             onClick={() => setMenuOpen(false)}
             className="flex h-12 items-center"
           >
-            {logo && (
+            {logo ? (
               <img
                 src={logo}
                 alt="Millennium Trading Co LLC"
                 className="h-full w-auto object-contain"
               />
+            ) : (
+              <span className="text-sm font-bold uppercase tracking-wider text-white">
+                Millennium Trading
+              </span>
             )}
           </Link>
           <button
@@ -315,7 +324,6 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
           </button>
         </div>
 
-        {/* Drawer Body: Menu Items + Social Links right below */}
         <div className="flex flex-1 flex-col justify-between gap-5 overflow-y-auto px-5 py-6">
           <nav aria-label="Mobile menu">
             <ul className="flex flex-col divide-y divide-white/10">
@@ -344,33 +352,33 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             </ul>
           </nav>
 
-          <div className="flex flex-col overflow-y-auto py-6">
-            <div className="mt-6 border-t border-white/10 pt-6">
-              <h3 className="mb-[13px] text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
+          <div className="flex flex-col py-4">
+            <div className="border-t border-white/10 pt-6">
+              <h3 className="mb-[13px] text-[25px] font-bold uppercase leading-tight tracking-wide text-white">
                 CONTACT US
               </h3>
-              <p className="text-[15px] leading-[1.25] text-[#f2f2f2] md:text-base">
+              <p className="text-[15px] leading-[1.4] text-[#f2f2f2]">
                 Phone :{" "}
                 <a
-                  href="tel:+12486267261"
-                  className="hover:text-[#ffb716] transition-colors"
+                  href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                  className="transition-colors hover:text-[#ffb716]"
                 >
-                  +1 (248) 626-7261
+                  {phone}
                 </a>
                 <br />
                 Email :{" "}
                 <a
-                  href="mailto:info@millennium-trading.com"
-                  className="hover:text-[#ffb716] transition-colors"
+                  href={`mailto:${email}`}
+                  className="transition-colors hover:text-[#ffb716]"
                 >
-                  info@millennium-trading.com
+                  {email}
                 </a>
               </p>
             </div>
-            {/* Social Links below menu items */}
+
             {socials.length > 0 && (
               <div className="mt-6 border-t border-white/10 pt-6">
-                <h3 className="mb-3.5 text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
+                <h3 className="mb-3.5 text-[25px] font-bold uppercase leading-tight tracking-wide text-white">
                   FOLLOW US
                 </h3>
 
