@@ -185,7 +185,7 @@ export default function HomeBelowLatest({
           </div>
 
           <div
-            className="min-h-[420px] border border-t-0 border-white px-6 py-6 md:px-6 md:py-6"
+            className="min-h-auto md:min-h-[360px] border border-t-0 border-white px-6 py-6 md:px-6 md:py-6"
             role="tabpanel"
           >
             {activeTab === "categories" ? (
