@@ -284,7 +284,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
         ref={drawerRef}
         aria-hidden={!menuOpen}
         className={[
-          "fixed inset-y-0 left-0 z-50 flex h-dvh w-88 max-w-full flex-col bg-[#222] text-white shadow-2xl",
+          "fixed inset-y-0 left-0 z-50 flex h-dvh w-[80vw] max-w-full flex-col bg-[#222] text-white shadow-2xl",
           "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden",
           menuOpen ? "translate-x-0" : "-translate-x-full",
         ].join(" ")}
