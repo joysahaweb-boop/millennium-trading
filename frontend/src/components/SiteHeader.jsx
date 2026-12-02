@@ -316,7 +316,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
         </div>
 
         {/* Drawer Body: Menu Items + Social Links right below */}
-        <div className="flex flex-1 flex-col overflow-y-auto px-5 py-6">
+        <div className="flex flex-1 flex-col justify-between gap-5 overflow-y-auto px-5 py-6">
           <nav aria-label="Mobile menu">
             <ul className="flex flex-col divide-y divide-white/10">
               {NAV_ITEMS.map(({ label, href }) => {
@@ -344,56 +344,56 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             </ul>
           </nav>
 
-          <div className="mt-6 border-t border-white/10 pt-6">
-            <h3 className="mb-[13px] text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
-              CONTACT US
-            </h3>
-            <p className="text-[15px] leading-[1.25] text-[#f2f2f2] md:text-base">
-              Phone :{" "}
-              <a
-                href="tel:+12486267261"
-                className="hover:text-[#ffb716] transition-colors"
-              >
-                +1 (248) 626-7261
-              </a>
-              <br />
-              Email :{" "}
-              <a
-                href="mailto:info@millennium-trading.com"
-                className="hover:text-[#ffb716] transition-colors"
-              >
-                info@millennium-trading.com
-              </a>
-            </p>
-          </div>
-
-          {/* Social Links below menu items */}
-
-          {socials.length > 0 && (
+          <div className="flex flex-1 flex-col overflow-y-auto px-5 py-6">
             <div className="mt-6 border-t border-white/10 pt-6">
-              <h3 className="mb-3.5 text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
-                FOLLOW US
+              <h3 className="mb-[13px] text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
+                CONTACT US
               </h3>
-
-              <div className="flex items-center gap-4">
-                {socials.map(({ name, url, color }) => (
-                  <a
-                    key={name}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={name}
-                    className="flex h-11 w-11 items-center justify-center rounded-lg text-white transition-opacity hover:opacity-80"
-                    style={{ backgroundColor: color }}
-                  >
-                    <span className="h-6 w-6 [&>svg]:h-full [&>svg]:w-full">
-                      <SocialIcon type={name} />
-                    </span>
-                  </a>
-                ))}
-              </div>
+              <p className="text-[15px] leading-[1.25] text-[#f2f2f2] md:text-base">
+                Phone :{" "}
+                <a
+                  href="tel:+12486267261"
+                  className="hover:text-[#ffb716] transition-colors"
+                >
+                  +1 (248) 626-7261
+                </a>
+                <br />
+                Email :{" "}
+                <a
+                  href="mailto:info@millennium-trading.com"
+                  className="hover:text-[#ffb716] transition-colors"
+                >
+                  info@millennium-trading.com
+                </a>
+              </p>
             </div>
-          )}
+            {/* Social Links below menu items */}
+            {socials.length > 0 && (
+              <div className="mt-6 border-t border-white/10 pt-6">
+                <h3 className="mb-3.5 text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
+                  FOLLOW US
+                </h3>
+
+                <div className="flex items-center gap-4">
+                  {socials.map(({ name, url, color }) => (
+                    <a
+                      key={name}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={name}
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-white transition-opacity hover:opacity-80"
+                      style={{ backgroundColor: color }}
+                    >
+                      <span className="h-6 w-6 [&>svg]:h-full [&>svg]:w-full">
+                        <SocialIcon type={name} />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </aside>
 
