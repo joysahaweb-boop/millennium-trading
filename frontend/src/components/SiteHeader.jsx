@@ -344,7 +344,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             </ul>
           </nav>
 
-          <div className="flex flex-1 flex-col overflow-y-auto px-5 py-6">
+          <div className="flex flex-col overflow-y-auto py-6">
             <div className="mt-6 border-t border-white/10 pt-6">
               <h3 className="mb-[13px] text-[25px] font-bold uppercase leading-tight tracking-wide text-white md:text-[29px] md:font-['Roboto',sans-serif]">
                 CONTACT US
