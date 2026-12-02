@@ -1649,7 +1649,7 @@
   font-family: "Oswald", sans-serif;
   text-transform: uppercase;
   letter-spacing: 3px;
-  font-size: 14px;
+  font-size: 20px;
   color: var(--site-gold);
   margin-bottom: 12px;
 }
@@ -1749,13 +1749,13 @@
     min-height: 430px;
   }
   .home-hero-title {
-    font-size: 26px;
+    font-size: 36px;
     line-height: 1.15;
   }
   .home-hero-cta {
     margin-top: 18px;
-    padding: 11px 22px;
-    font-size: 13px;
+    padding: 15px 22px;
+    font-size: 19px;
   }
   .home-hero-content {
     padding-bottom: 64px;
