@@ -185,7 +185,7 @@ export default function AdminPostsPage() {
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-3">
                         {post.status === 'Published' && (
-                          <a href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg"><Eye className="w-4 h-4" /></a>
+                          <a href={`/product/${post.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg"><Eye className="w-4 h-4" /></a>
                         )}
                         <Link href={`/admin-millennium-trading/posts/${post._id}`} className="p-2 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg"><Edit className="w-4 h-4" /></Link>
                         <button onClick={() => setDeleteModalPost(post)} className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg"><Trash2 className="w-4 h-4" /></button>

@@ -204,8 +204,8 @@ export default function EditPostPage() {
             />
             <div className="post-permalink">
               <span className="post-permalink-label">Permalink:</span>
-              <span className="post-permalink-url" title={`/blog/${post.slug || "post-slug"}`}>
-                <span className="post-permalink-origin">{typeof window !== "undefined" ? window.location.origin : ""}</span>/blog/<strong>{post.slug || "post-slug"}</strong>/
+              <span className="post-permalink-url" title={`/product/${post.slug || "post-slug"}`}>
+                <span className="post-permalink-origin">{typeof window !== "undefined" ? window.location.origin : ""}</span>/product/<strong>{post.slug || "post-slug"}</strong>/
               </span>
               <button type="button" onClick={() => setEditingSlug((current) => !current)} className="post-permalink-edit">
                 {editingSlug ? "Done" : "Edit"}

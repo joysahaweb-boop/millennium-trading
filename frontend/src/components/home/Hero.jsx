@@ -60,7 +60,7 @@ export default function Hero({ posts = [] }) {
               <p className="home-hero-eyebrow">{current.categories[0].name}</p>
             )}
             <h2 className="home-hero-title">{current.title}</h2>
-            <Link href={`/blog/${current.slug}`} className="home-hero-cta">
+            <Link href={`/product/${current.slug}`} className="home-hero-cta">
               Read more
             </Link>
           </div>

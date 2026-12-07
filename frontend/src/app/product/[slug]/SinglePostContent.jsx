@@ -297,7 +297,7 @@ function RelatedPostsCarousel({ posts }) {
         {visiblePosts.map((item) => (
           <Link
             key={item._id}
-            href={`/blog/${item.slug}`}
+            href={`/product/${item.slug}`}
             className="related-post-card"
           >
             {item.featuredImage ? (

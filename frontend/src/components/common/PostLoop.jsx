@@ -19,11 +19,11 @@ export default function PostLoop({ posts = [] }) {
     <div className={styles.grid}>
       {posts.map((post) => (
         <article key={post._id} className={styles.card}>
-          <Link href={`/blog/${post.slug}`} className={styles.imageLink} aria-label={`Read ${post.title}`}>
+          <Link href={`/product/${post.slug}`} className={styles.imageLink} aria-label={`View ${post.title}`}>
             {post.featuredImage ? <img src={getImageUrl(post.featuredImage)} alt={post.imageAlt || post.title} className={styles.image} loading="lazy" /> : <span className={styles.placeholder} aria-hidden="true" />}
           </Link>
           <div className={styles.content}>
-            <h3 className={styles.title}><Link href={`/blog/${post.slug}`}>{post.title}</Link></h3>
+            <h3 className={styles.title}><Link href={`/product/${post.slug}`}>{post.title}</Link></h3>
           </div>
         </article>
       ))}

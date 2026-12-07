@@ -129,7 +129,7 @@ export default function SparePartsListing({
                   </Link>
                 )}
                 <Link
-                  href={`/blog/${post.slug}`}
+                  href={`/product/${post.slug}`}
                   className={
                     tw
                       ? "block aspect-[1.58/1] overflow-hidden bg-[#fff]"
@@ -173,7 +173,7 @@ export default function SparePartsListing({
                           : ""
                       }
                     >
-                      <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                      <Link href={`/product/${post.slug}`}>{post.title}</Link>
                     </h2>
                     {excerptFor(post) && (
                       <p
@@ -194,7 +194,7 @@ export default function SparePartsListing({
                           ? "self-start text-sm font-semibold text-[#ffb716] no-underline"
                           : styles.readMore
                       }
-                      href={`/blog/${post.slug}`}
+                      href={`/product/${post.slug}`}
                     >
                       Read More <span aria-hidden="true">»</span>
                     </Link>
