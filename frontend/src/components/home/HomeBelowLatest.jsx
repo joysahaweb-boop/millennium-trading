@@ -23,34 +23,6 @@ const ABOUT_DEFAULTS = {
     "Get in touch today to find the equipment that fits your needs.",
 };
 
-const DEFAULT_HOME_CATEGORY_NAMES = new Set([
-  "1 color",
-  "2 color",
-  "4 color",
-  "5 color",
-  "6 color",
-  "Bookletmaker",
-  "Coater",
-  "Collator",
-  "CTP",
-  "Cutter",
-  "Die Cutter",
-  "Folder/Gluer",
-  "Folders",
-  "Image Setter",
-  "Laminator",
-  "Microcut",
-  "Miscellaneous",
-  "Numbering",
-  "Perfect Binder",
-  "Perforator",
-  "Stitcher",
-  "Trimmer",
-  "UV",
-  "Web Press",
-  "Windmill",
-]);
-
 function imageUrl(url) {
   if (!url) return "";
   return url.startsWith("http") ? url : `${BACKEND_ORIGIN}${url}`;
@@ -67,7 +39,7 @@ export default function HomeBelowLatest({
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${API}/categories`, { signal: controller.signal })
+    fetch(`${API}/categories`, { signal: controller.signal, cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error("Could not load categories");
         return response.json();
@@ -81,23 +53,18 @@ export default function HomeBelowLatest({
 
   const categoryLinks = useMemo(() => {
     const rootCategory = categories.find(
-      (category) => !category.parent && category.name === "Categories",
+      (category) =>
+        !category.parent && category.name?.trim().toLowerCase() === "categories",
     );
-    const selectedIds = Array.isArray(settings.homeBrowseCategoryIds)
-      ? new Set(settings.homeBrowseCategoryIds.map(String))
-      : null;
     return categories.filter(
       (category) =>
         category.name &&
         category.slug &&
         category.parent &&
         String(category.parent?._id || category.parent) ===
-          String(rootCategory?._id || "") &&
-        (selectedIds
-          ? selectedIds.has(String(category._id))
-          : DEFAULT_HOME_CATEGORY_NAMES.has(category.name)),
+          String(rootCategory?._id || ""),
     );
-  }, [categories, settings.homeBrowseCategoryIds]);
+  }, [categories]);
   const manufacturersCategory = categories.find(
     (category) =>
       !category.parent &&
@@ -106,12 +73,7 @@ export default function HomeBelowLatest({
   const manufacturerCategories = manufacturersCategory
     ? categories.filter((category) => {
         const parentId = category.parent?._id || category.parent;
-        const selectedIds = settings.homeBrowseManufacturerIds;
-        return (
-          String(parentId || "") === String(manufacturersCategory._id) &&
-          (!Array.isArray(selectedIds) ||
-            selectedIds.map(String).includes(String(category._id)))
-        );
+        return String(parentId || "") === String(manufacturersCategory._id);
       })
     : [];
   const about = { ...ABOUT_DEFAULTS, ...settings };
