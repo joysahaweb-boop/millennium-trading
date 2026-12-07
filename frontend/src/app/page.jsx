@@ -1,3 +1,4 @@
+import { getApiUrl } from '../lib/apiUrl';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import Hero from '../components/home/Hero';
@@ -6,7 +7,7 @@ import SearchResults from '../components/SearchResults';
 import HomeBelowLatest from '../components/home/HomeBelowLatest';
 import { getFooterSettings, getHeaderSettings } from '../components/PublicPageShell';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 
 async function getSiteSettings() {
   try {

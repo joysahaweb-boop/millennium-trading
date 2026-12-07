@@ -1,10 +1,12 @@
 'use client';
 
+import { getApiUrl } from '../../../lib/apiUrl';
+
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Plus, Eye, Edit, Trash2 } from 'lucide-react';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API_URL = getApiUrl();
 
 export default function AdminPostsPage() {
   const [posts, setPosts] = useState([]);

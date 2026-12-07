@@ -1,9 +1,9 @@
-# Deployment guide (Vercel frontend + Express API)
+# Deployment guide (Vercel multi-service project)
 
-This is a two-service application. Deploy the Next.js frontend to Vercel and deploy
-the Express/Mongoose API as a persistent Node web service (for example Render or
-Railway). Do **not** point Vercel at the repository root and expect it to run the
-existing `backend/server.js` as a long-running server.
+This is a two-service Vercel project configured by the repository-root
+`vercel.json`. The frontend service is public on all non-API paths, and the backend
+service is public under `/api/*`. Vercel also binds the backend's internal URL into
+the frontend service as `BACKEND_URL` for server-side API requests.
 
 ## Before deployment
 
@@ -15,46 +15,37 @@ existing `backend/server.js` as a long-running server.
 3. Confirm the Cloudinary account and MongoDB Atlas plans/quotas support the demo
    traffic and imported media volume.
 
-## Deploy the API
+## Deploy on Vercel
 
-Create a Node web service from the Git repository with:
+Import the repository root as one Vercel project so Vercel detects both services
+from `vercel.json`. Do not set the project root to `backend` or `frontend`. The
+service binding `BACKEND_URL` is injected by Vercel; do not create a dashboard
+environment variable with that name.
 
-- Root directory: `backend`
-- Build/install: `npm install`
-- Start command: `npm start`
-- Health check path: `/api/health`
-
-Set these secrets/environment values in the host dashboard, not in Git:
+Set these environment values for the Vercel project, especially for both services
+where applicable, in the Vercel dashboard (never commit `.env` files):
 
 - `MONGODB_URI` — Atlas connection string for `millennium_blog`
 - `JWT_SECRET` — strong random value, 32+ characters
 - `CLIENT_URL` — exact Vercel origin(s), comma-separated if needed (production and
-  any preview origins that must call the API)
+  any preview origins that must call the API). Same-origin browser API calls
+  usually need no CORS allowance, but set this for other allowed clients.
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (or a
   `CLOUDINARY_URL`); use an active key/secret pair
 - `SMTP_ENCRYPTION_KEY` — optional dedicated 32+ character key for saved SMTP
   credentials; if omitted, the backend derives encryption from `JWT_SECRET`
 - `NODE_ENV=production`
 
-The API host supplies `PORT`; the server honors it. After deploy, verify
-`https://<api-host>/api/health` returns status `ok` and `database: connected`.
+Browser requests use same-origin `/api`; server-side Next.js requests use the
+runtime `BACKEND_URL` service binding. For local development, the API helper falls
+back to `NEXT_PUBLIC_API_URL` or `http://localhost:5001/api`.
 
-> Free Node hosting often sleeps when idle, so the first API request may be slow.
-> Check the provider's current free-tier availability/limits before relying on it
-> for a live client demo.
+After deploy, verify `https://<your-domain>/api/health` returns status `ok` and
+`database: connected`.
 
-## Deploy the frontend to Vercel
-
-1. Import the repository into Vercel.
-2. Set **Root Directory** to `frontend` and framework to Next.js.
-3. Set `NEXT_PUBLIC_API_URL=https://<api-host>/api` in Vercel's Environment
-   Variables for the environments you will use. This variable is embedded during
-   the build, so redeploy after changing it.
-4. Deploy, then add the final Vercel origin to the API's `CLIENT_URL` allowlist and
-   redeploy/restart the API.
-
-Because `NEXT_PUBLIC_API_URL` is public by design, it must contain only the API
-base URL—never credentials or tokens.
+Do not set `NEXT_PUBLIC_API_URL` in Vercel unless you intentionally want browser
+requests to use a different public API origin; it is public and must never contain
+credentials or tokens.
 
 ## Final smoke test
 

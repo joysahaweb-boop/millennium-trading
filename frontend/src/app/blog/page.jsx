@@ -1,7 +1,8 @@
+import { getApiUrl } from '../../lib/apiUrl';
 import PublicPageShell, { getSiteSettings } from '../../components/PublicPageShell';
 import PostLoop from '../../components/common/PostLoop';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 
 export const metadata = {
   title: 'Blog & Articles | Millennium Trading',

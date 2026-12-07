@@ -1,9 +1,11 @@
 'use client';
 
+import { getApiUrl } from '../../lib/apiUrl';
+
 import styles from './LogoSlider.module.css';
 import { optimizeCloudinaryUrl } from '../../lib/cloudinaryUrl';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 const backendOrigin = API.replace(/\/api\/?$/, '');
 
 function resolve(url) {

@@ -1,9 +1,11 @@
 'use client';
 
+import { getApiUrl } from '../../lib/apiUrl';
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ImagePlus, Search, Trash2, UploadCloud, X } from 'lucide-react';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 const MediaLibraryContext = createContext({ openMediaLibrary: () => {} });
 
 export function useMediaLibrary() {

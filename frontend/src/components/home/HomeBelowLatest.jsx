@@ -1,11 +1,12 @@
 "use client";
 
+import { getApiUrl } from '../../lib/apiUrl';
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import LogoSlider from "../common/LogoSlider";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
+const API = getApiUrl();
 const BACKEND_ORIGIN = API.replace(/\/api\/?$/, "");
 
 const ABOUT_DEFAULTS = {

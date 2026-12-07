@@ -1,12 +1,14 @@
 "use client";
 
+import { getApiUrl } from '../../../lib/apiUrl';
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import sanitizeHtml from "sanitize-html";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { optimizeCloudinaryUrl } from "../../../lib/cloudinaryUrl";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
+const API = getApiUrl();
 const backendOrigin = API.replace(/\/api\/?$/, "");
 
 export function cleanPostContent(content) {

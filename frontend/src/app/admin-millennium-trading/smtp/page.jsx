@@ -1,8 +1,10 @@
 'use client';
 
+import { getApiUrl } from '../../../lib/apiUrl';
+
 import { useEffect, useState } from 'react';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 
 const EMPTY = {
   smtpHost: '',

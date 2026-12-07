@@ -1,3 +1,4 @@
+import { getApiUrl } from '../../../lib/apiUrl';
 import { notFound } from 'next/navigation';
 import AnalyticsTracker from './tracker';
 import SiteHeader from '../../../components/SiteHeader';
@@ -5,7 +6,7 @@ import SiteFooter from '../../../components/SiteFooter';
 import { getFooterSettings, getHeaderSettings } from '../../../components/PublicPageShell';
 import SinglePostContent from './SinglePostContent';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 
 async function getSiteSettings() {
   try {

@@ -1,6 +1,8 @@
 'use client';
+
+import { getApiUrl } from '../../../lib/apiUrl';
 import { useEffect } from 'react';
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 export default function AnalyticsTracker({ slug }) {
   useEffect(() => {
     const started = Date.now(); let sent = false;

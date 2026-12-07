@@ -1,9 +1,10 @@
+import { getApiUrl } from '../../lib/apiUrl';
 import PublicPageShell, {
   getSiteSettings,
 } from "../../components/PublicPageShell";
 import SparePartsListing from "../../components/common/SparePartsListing";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
+const API = getApiUrl();
 
 export const metadata = {
   title: "Spare Parts | Millennium Trading",

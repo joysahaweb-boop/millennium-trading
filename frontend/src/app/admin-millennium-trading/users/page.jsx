@@ -1,9 +1,11 @@
 'use client';
 
+import { getApiUrl } from '../../../lib/apiUrl';
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { Trash2, UserPlus } from 'lucide-react';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API_URL = getApiUrl();
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);

@@ -1,9 +1,10 @@
+import { getApiUrl } from '../../../lib/apiUrl';
 import { notFound } from 'next/navigation';
 import PublicPageShell, { getSiteSettings } from '../../../components/PublicPageShell';
 import PostLoop from '../../../components/common/PostLoop';
 import Link from 'next/link';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 
 async function getCategoryArchive(slugs) {
   try {

@@ -1,11 +1,13 @@
 'use client';
 
+import { getApiUrl } from '../../../lib/apiUrl';
+
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API_URL = getApiUrl();
 
 export default function AdminLoginPage() {
   const [initialResetToken] = useState(() => (typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('resetToken') || ''));

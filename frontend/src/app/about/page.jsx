@@ -3,6 +3,10 @@ import PublicPageShell, {
 } from "../../components/PublicPageShell";
 import LogoSlider from "../../components/common/LogoSlider";
 import { CircleCheck } from "lucide-react";
+import { getApiUrl } from "../../lib/apiUrl";
+
+const API = getApiUrl();
+const BACKEND_ORIGIN = API.replace(/\/api\/?$/, "");
 
 export const metadata = {
   title: "About Us | Millennium Trading",
@@ -107,7 +111,7 @@ export default async function AboutPage() {
               src={
                 settings.aboutPaymentLogoUrl.startsWith("http")
                   ? settings.aboutPaymentLogoUrl
-                  : `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api").replace(/\/api\/?$/, "")}${settings.aboutPaymentLogoUrl}`
+                  : `${BACKEND_ORIGIN}${settings.aboutPaymentLogoUrl}`
               }
               alt="Accepted payment methods"
               className="mx-auto mb-12 block h-auto max-h-[60px] w-[min(calc(100%-32px),530px)] object-contain md:mb-20 md:max-h-[86px]"

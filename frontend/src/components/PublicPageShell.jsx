@@ -1,7 +1,8 @@
+import { getApiUrl } from '../lib/apiUrl';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 
 export async function getSiteSettings() {
   try {

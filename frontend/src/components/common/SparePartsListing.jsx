@@ -1,12 +1,14 @@
 "use client";
 
+import { getApiUrl } from '../../lib/apiUrl';
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, MessageCircle, UserRound } from "lucide-react";
 import styles from "./SparePartsListing.module.css";
 import { optimizeCloudinaryUrl } from "../../lib/cloudinaryUrl";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
+const API = getApiUrl();
 const BACKEND_ORIGIN = API.replace(/\/api\/?$/, "");
 
 function resolveImage(path) {

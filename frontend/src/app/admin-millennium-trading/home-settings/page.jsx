@@ -1,9 +1,11 @@
 'use client';
 
+import { getApiUrl } from '../../../lib/apiUrl';
+
 import { useEffect, useState } from 'react';
 import { MediaSelectButton } from '../../../components/admin/MediaLibraryProvider';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+const API = getApiUrl();
 const BACKEND_ORIGIN = API.replace(/\/api\/?$/, '');
 const DEFAULT_HOME_CATEGORY_NAMES = [
   '1 color', '2 color', '4 color', '5 color', '6 color', 'Bookletmaker',

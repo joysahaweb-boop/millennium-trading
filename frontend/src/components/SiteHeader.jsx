@@ -1,12 +1,14 @@
 "use client";
 
+import { getApiUrl } from '../lib/apiUrl';
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mail, Menu, Phone, Search, X } from "lucide-react";
 import SocialIcon from "./SocialIcon";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
+const API = getApiUrl();
 const ORIGIN = API.replace(/\/api\/?$/, "");
 
 const DEFAULT_SETTINGS = {
