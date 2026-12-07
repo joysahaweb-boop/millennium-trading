@@ -12,6 +12,7 @@
   "dependencies": {
     "autoprefixer": "^10.7.0",
     "lucide-react": "^1.84.0",
+    "mongoose": "^9.13.2",
     "next": "16.4.6",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",

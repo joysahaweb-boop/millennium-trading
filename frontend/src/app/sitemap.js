@@ -1,7 +1,12 @@
-import { getApiUrl } from '../lib/apiUrl';
+import mongoose from 'mongoose';
 
 const SITE_URL = 'https://www.millennium-trading.com';
-const API = getApiUrl();
+const MONGODB_URI = process.env.MONGODB_URI;
+const MAX_DYNAMIC_ENTRIES = 50000;
+
+const globalForSitemap = globalThis;
+
+export const dynamic = 'force-dynamic';
 
 const STATIC_ROUTES = [
   { route: '/', changeFrequency: 'daily', priority: 1 },
@@ -13,13 +18,20 @@ const STATIC_ROUTES = [
   { route: '/stock-list', changeFrequency: 'daily', priority: 0.8 },
 ];
 
-async function fetchJson(path) {
+async function getDatabase() {
+  if (!MONGODB_URI) return null;
+
   try {
-    const response = await fetch(`${API}${path}`, {
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(8000),
-    });
-    return response.ok ? response.json() : null;
+    if (!globalForSitemap.sitemapMongoConnection) {
+      globalForSitemap.sitemapMongoConnection = mongoose
+        .createConnection(MONGODB_URI, { serverSelectionTimeoutMS: 5000 })
+        .asPromise()
+        .catch((error) => {
+          globalForSitemap.sitemapMongoConnection = null;
+          throw error;
+        });
+    }
+    return await globalForSitemap.sitemapMongoConnection;
   } catch {
     return null;
   }
@@ -30,32 +42,7 @@ function asDate(value, fallback) {
   return date && !Number.isNaN(date.getTime()) ? date : fallback;
 }
 
-async function fetchPublishedPosts() {
-  const posts = [];
-  const maxPages = 50;
-
-  for (let page = 1; page <= maxPages; page += 1) {
-    const data = await fetchJson(`/public?limit=100&page=${page}`);
-    if (!data) break;
-
-    const pagePosts = Array.isArray(data) ? data : data.posts;
-    if (!Array.isArray(pagePosts) || pagePosts.length === 0) break;
-    posts.push(...pagePosts);
-
-    const totalPages = Number(data.pages);
-    if (Number.isFinite(totalPages) ? page >= totalPages : pagePosts.length < 100) break;
-  }
-
-  return posts;
-}
-
 export default async function sitemap() {
-  const [posts, settings, categories] = await Promise.all([
-    fetchPublishedPosts(),
-    fetchJson('/settings'),
-    fetchJson('/categories'),
-  ]);
-
   const now = new Date();
   const routes = STATIC_ROUTES.map(({ route, changeFrequency, priority }) => ({
     url: `${SITE_URL}${route}`,
@@ -63,6 +50,52 @@ export default async function sitemap() {
     priority,
   }));
   const urls = new Set(routes.map((route) => route.url));
+
+  let posts = [];
+  let stockPosts = [];
+  let settings = null;
+  let categories = [];
+  const connection = await getDatabase();
+
+  if (connection) {
+    try {
+      [posts, settings, categories] = await Promise.all([
+        connection.collection('posts')
+          .find({ status: 'Published' }, { projection: { slug: 1, updatedAt: 1, createdAt: 1 } })
+          .limit(MAX_DYNAMIC_ENTRIES)
+          .toArray(),
+        connection.collection('sitesettings').findOne(
+          { key: 'global' },
+          { projection: { stockListPosts: 1 } },
+        ),
+        connection.collection('categories')
+          .find({}, { projection: { slug: 1, parent: 1, updatedAt: 1, createdAt: 1 } })
+          .limit(MAX_DYNAMIC_ENTRIES)
+          .toArray(),
+      ]);
+    } catch {
+      // Dynamic entries are best-effort; static routes remain available on DB errors.
+    }
+
+    if (Array.isArray(settings?.stockListPosts) && settings.stockListPosts.length) {
+      try {
+        const stockIds = settings.stockListPosts
+          .filter((id) => mongoose.isValidObjectId(id))
+          .map((id) => new mongoose.Types.ObjectId(id));
+        stockPosts = stockIds.length
+          ? await connection.collection('posts')
+            .find(
+              { _id: { $in: stockIds }, status: 'Published' },
+              { projection: { slug: 1, updatedAt: 1, createdAt: 1 } },
+            )
+            .toArray()
+          : [];
+        posts = [...posts, ...stockPosts];
+      } catch {
+        // Ignore stock list lookup errors while keeping other sitemap entries.
+      }
+    }
+  }
 
   const addPostRoute = (post, priority) => {
     const slug = typeof post?.slug === 'string' ? post.slug.trim() : '';
@@ -82,9 +115,7 @@ export default async function sitemap() {
   posts.forEach((post) => addPostRoute(post, 0.6));
 
   // Stock-list items use the shared /product/[slug] detail route.
-  if (Array.isArray(settings?.stockListPosts)) {
-    settings.stockListPosts.forEach((post) => addPostRoute(post, 0.6));
-  }
+  stockPosts.forEach((post) => addPostRoute(post, 0.6));
 
   if (Array.isArray(categories)) {
     const categoriesById = new Map(categories.map((category) => [String(category._id), category]));
