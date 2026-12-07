@@ -1,6 +1,7 @@
 import "./globals.css";
 import "../components/common/site-design.css";
 import SiteFavicon from "../components/SiteFavicon";
+import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const SITE_URL = "https://www.millennium-trading.com";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }) {
         />
         <SiteFavicon />
         {children}
+        <Analytics />
         <SpeedInsights />
       </body>
     </html>
