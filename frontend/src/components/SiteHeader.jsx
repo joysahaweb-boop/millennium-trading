@@ -1,7 +1,6 @@
 "use client";
 
-import { getApiUrl } from '../lib/apiUrl';
-
+import { getApiUrl } from "../lib/apiUrl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -37,23 +36,29 @@ const resolveLogo = (url) =>
 
 export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
   const pathname = usePathname();
+
   const [settings, setSettings] = useState(() => ({
     ...DEFAULT_SETTINGS,
     ...initialSettings,
   }));
+
   const [menuState, setMenuState] = useState({ pathname, open: false });
   const [searchState, setSearchState] = useState({ pathname, open: false });
+
   const menuOpen = menuState.pathname === pathname && menuState.open;
   const searchOpen = searchState.pathname === pathname && searchState.open;
+
   const drawerRef = useRef(null);
   const searchInputRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
+
     fetch(`${API}/settings`, { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("settings"))))
       .then((data) => setSettings((old) => ({ ...old, ...data })))
       .catch(() => {});
+
     return () => controller.abort();
   }, []);
 
@@ -61,6 +66,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
     (open) => setMenuState({ pathname, open }),
     [pathname],
   );
+
   const setSearchOpen = useCallback(
     (open) => setSearchState({ pathname, open }),
     [pathname],
@@ -68,10 +74,13 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
   useEffect(() => {
     if (!menuOpen) return;
+
     const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
     const prevOverflow = document.body.style.overflow;
+
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
+
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
@@ -80,11 +89,15 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
   useEffect(() => {
     if (!searchOpen) return;
+
     const onKey = (e) => e.key === "Escape" && setSearchOpen(false);
     const prevOverflow = document.body.style.overflow;
+
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
+
     const focusTimer = setTimeout(() => searchInputRef.current?.focus(), 50);
+
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
@@ -109,7 +122,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
   return (
     <>
-      <header className="mt-header sticky top-0 z-40 bg-[#222] md:bg-black">
+      <header className="mt-header z-40 bg-[#222] md:bg-black">
         {/* PHONE SINGLE-ROW HEADER */}
         <div className="mt-topbar md:hidden">
           <div className="mx-auto flex w-full items-center justify-between gap-3 px-[14px] py-3">
@@ -155,7 +168,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
         {/* DESKTOP TOP BAR */}
         <div className="mt-topbar hidden md:block">
-          <div className="mx-auto flex w-full max-w-[1180px] items-center gap-5 px-4 md:px-8 py-5">
+          <div className="mx-auto flex w-full max-w-[1180px] items-center gap-5 px-4 py-5 md:px-8">
             <Link
               href="/"
               aria-label="Millennium Trading home"
@@ -188,6 +201,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
                     />
                     <span>{phone}</span>
                   </a>
+
                   <a
                     href={`mailto:${email}`}
                     className="flex items-center gap-4 text-[15px] text-white"
@@ -231,50 +245,51 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             </div>
           </div>
         </div>
-
-        {/* DESKTOP MAIN NAV */}
-        <nav
-          className="mt-nav hidden border-t border-white/10 md:block"
-          aria-label="Main menu"
-        >
-          <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-5 px-4 md:px-8 py-2">
-            <ul className="flex w-auto flex-row flex-wrap [&>li:first-child>a]:pl-0 [&>li:last-child>a]:pr-0">
-              {NAV_ITEMS.map(({ label, href }) => {
-                const to = href;
-                const external = isExternal(to);
-                const active = isActive(to);
-                return (
-                  <li key={label}>
-                    <Link
-                      href={to || "#"}
-                      target={external ? "_blank" : undefined}
-                      rel={external ? "noreferrer" : undefined}
-                      aria-current={active ? "page" : undefined}
-                      className={[
-                        "block px-5 py-1 text-[17px] font-medium uppercase transition-colors hover:text-[#ffb716]",
-                        active ? "text-[#ffb716]" : "text-white",
-                      ].join(" ")}
-                    >
-                      {label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div className="flex items-center">
-              <button
-                type="button"
-                className="mt-search-button flex h-8 w-8 items-center justify-center bg-[#222] text-white transition-colors hover:text-[#ffb716]"
-                aria-label="Open search"
-                onClick={() => setSearchOpen(true)}
-              >
-                <Search size={20} />
-              </button>
-            </div>
-          </div>
-        </nav>
       </header>
+
+      {/* DESKTOP MAIN NAV - STICKY */}
+      <nav
+        className="mt-nav sticky top-0 z-50 hidden border-t border-white/10 bg-black md:block"
+        aria-label="Main menu"
+      >
+        <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-5 px-4 py-2 md:px-8">
+          <ul className="flex w-auto flex-row flex-wrap [&>li:first-child>a]:pl-0 [&>li:last-child>a]:pr-0">
+            {NAV_ITEMS.map(({ label, href }) => {
+              const to = href;
+              const external = isExternal(to);
+              const active = isActive(to);
+
+              return (
+                <li key={label}>
+                  <Link
+                    href={to || "#"}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noreferrer" : undefined}
+                    aria-current={active ? "page" : undefined}
+                    className={[
+                      "block px-5 py-1 text-[17px] font-medium uppercase transition-colors hover:text-[#ffb716]",
+                      active ? "text-[#ffb716]" : "text-white",
+                    ].join(" ")}
+                  >
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="flex items-center">
+            <button
+              type="button"
+              className="mt-search-button flex h-8 w-8 items-center justify-center bg-[#222] text-white transition-colors hover:text-[#ffb716]"
+              aria-label="Open search"
+              onClick={() => setSearchOpen(true)}
+            >
+              <Search size={20} />
+            </button>
+          </div>
+        </div>
+      </nav>
 
       {/* PHONE FULL-HEIGHT SIDE DRAWER BACKDROP */}
       <div
@@ -316,6 +331,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
               </span>
             )}
           </Link>
+
           <button
             type="button"
             aria-label="Close menu"
@@ -333,6 +349,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
                 const to = href;
                 const external = isExternal(to);
                 const active = isActive(to);
+
                 return (
                   <li key={label}>
                     <Link
@@ -359,6 +376,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
               <h3 className="mb-[13px] text-[25px] font-bold uppercase leading-tight tracking-wide text-white">
                 CONTACT US
               </h3>
+
               <p className="text-[15px] leading-[1.4] text-[#f2f2f2]">
                 Phone :{" "}
                 <a
@@ -443,6 +461,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             placeholder="Search articles"
             className="min-h-[50px] w-full flex-1 bg-white px-5 text-lg text-black outline-none focus:ring-2 focus:ring-[#ffb716]"
           />
+
           <button
             type="submit"
             className="h-[50px] bg-[#ffb716] px-8 text-base font-semibold uppercase text-white transition-colors hover:bg-white hover:text-[#046BD2]"
