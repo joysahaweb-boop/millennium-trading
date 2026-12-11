@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const siteSettingsSchema = new mongoose.Schema(
   {
     key: { type: String, default: "global", unique: true },
+    siteTitle: { type: String, default: "At Millennium Trading - we specialize in sourcing and exporting high-quality used printing equipment." },
     phone: { type: String, default: "+1 (248) 626-7261" },
     email: { type: String, default: "info@millennium-trading.com" },
     stockListUrl: { type: String, default: "#" },

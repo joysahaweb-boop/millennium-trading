@@ -134,7 +134,7 @@ router.post('/smtp/test', auth, async (req, res) => {
 
 router.put('/', auth, async (req, res) => {
   try {
-    const allowed = ['phone', 'email', 'stockListUrl', 'logoUrl', 'faviconUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl', 'copyrightText', 'aboutYoutubeUrl', 'aboutPaymentLogoUrl', 'aboutLogoSlides', 'stockListCategories', 'stockListPosts', 'stockListTitle', 'sparePartsAllPosts', 'sparePartsCategories', 'sparePartsPosts', 'sparePartsTitle', 'sparePartsPageSize', 'homeAboutImageUrl', 'homeAboutImageAlt', 'homeAboutHeading', 'homeAboutSubheading', 'homeAboutParagraph1', 'homeAboutParagraph2', 'homeAboutParagraph3', 'homeAboutParagraph4', 'homeBrowseCategoryIds', 'homeBrowseManufacturerIds'];
+    const allowed = ['siteTitle', 'phone', 'email', 'stockListUrl', 'logoUrl', 'faviconUrl', 'whatsappUrl', 'messengerUrl', 'viberUrl', 'copyrightText', 'aboutYoutubeUrl', 'aboutPaymentLogoUrl', 'aboutLogoSlides', 'stockListCategories', 'stockListPosts', 'stockListTitle', 'sparePartsAllPosts', 'sparePartsCategories', 'sparePartsPosts', 'sparePartsTitle', 'sparePartsPageSize', 'homeAboutImageUrl', 'homeAboutImageAlt', 'homeAboutHeading', 'homeAboutSubheading', 'homeAboutParagraph1', 'homeAboutParagraph2', 'homeAboutParagraph3', 'homeAboutParagraph4', 'homeBrowseCategoryIds', 'homeBrowseManufacturerIds'];
     const values = {};
     for (const field of allowed) {
       if (typeof req.body[field] === 'string') values[field] = req.body[field].trim();

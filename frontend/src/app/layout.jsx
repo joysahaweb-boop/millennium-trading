@@ -3,15 +3,33 @@ import "../components/common/site-design.css";
 import SiteFavicon from "../components/SiteFavicon";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { getApiUrl } from "../lib/apiUrl";
 
 const SITE_URL = "https://www.millennium-trading.com";
 
-export const metadata = {
-  title: "Millennium Blog - Expert Insights & Articles",
-  description:
-    "Explore expert articles on technology, financial markets, trading, and personal growth.",
-  metadataBase: new URL(SITE_URL),
-};
+const DEFAULT_SITE_TITLE = "At Millennium Trading - we specialize in sourcing and exporting high-quality used printing equipment.";
+
+export async function generateMetadata() {
+  let title = DEFAULT_SITE_TITLE;
+  try {
+    const response = await fetch(`${getApiUrl()}/settings`, { cache: "no-store" });
+    if (response.ok) {
+      const settings = await response.json();
+      if (typeof settings.siteTitle === "string" && settings.siteTitle.trim()) {
+        title = settings.siteTitle.trim();
+      }
+    }
+  } catch {
+    // Keep the default title if the settings API is unavailable.
+  }
+
+  return {
+    title,
+    description:
+      "Explore expert articles on technology, financial markets, trading, and personal growth.",
+    metadataBase: new URL(SITE_URL),
+  };
+}
 
 export default function RootLayout({ children }) {
   const sameAsLinks = [

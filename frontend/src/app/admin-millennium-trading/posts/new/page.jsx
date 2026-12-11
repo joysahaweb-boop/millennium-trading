@@ -40,7 +40,20 @@ export default function EditPostPage() {
   const [productSearch, setProductSearch] = useState("");
   const [editingSlug, setEditingSlug] = useState(false);
   const [editorMode, setEditorMode] = useState("visual");
+  const [draggingGalleryIndex, setDraggingGalleryIndex] = useState(null);
   const editorRef = useRef(null);
+  const draggedGalleryIndex = useRef(null);
+
+  const moveGalleryImage = (fromIndex, toIndex) => {
+    if (fromIndex === null || fromIndex === toIndex) return;
+    setPost((old) => {
+      const gallery = [...old.gallery];
+      const [movedImage] = gallery.splice(fromIndex, 1);
+      gallery.splice(toIndex, 0, movedImage);
+      return { ...old, gallery };
+    });
+    setDirty(true);
+  };
 
   useEffect(() => {
     const token = localStorage.getItem("millennium_admin_token");
@@ -284,9 +297,39 @@ export default function EditPostPage() {
             <h2 className="text-xl font-bold mb-3">Post Data</h2>
             <label className="block font-semibold mb-2">Gallery</label>
             <MediaSelectButton label="Add from Media Library" onSelect={(url) => update("gallery", [...post.gallery, url])} />
+            {post.gallery.length > 1 && <p className="text-sm text-slate-600 mt-3">Drag images to change their order.</p>}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
-              {post.gallery.map((url, index) => <div key={`${url}-${index}`} className="relative">
-                <img src={url.startsWith("http") ? url : `${API.replace("/api", "")}${url}`} alt={`Gallery image ${index + 1}`} className="w-full h-32 object-cover rounded" />
+              {post.gallery.map((url, index) => <div
+                key={`${url}-${index}`}
+                draggable
+                onDragStart={(event) => {
+                  draggedGalleryIndex.current = index;
+                  setDraggingGalleryIndex(index);
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", String(index));
+                }}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                  const fromIndex = draggedGalleryIndex.current;
+                  if (fromIndex !== null && fromIndex !== index) {
+                    moveGalleryImage(fromIndex, index);
+                    draggedGalleryIndex.current = index;
+                    setDraggingGalleryIndex(index);
+                  }
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const fromIndex = draggedGalleryIndex.current ?? Number(event.dataTransfer.getData("text/plain"));
+                  moveGalleryImage(fromIndex, index);
+                  draggedGalleryIndex.current = null;
+                  setDraggingGalleryIndex(null);
+                }}
+                onDragEnd={() => { draggedGalleryIndex.current = null; setDraggingGalleryIndex(null); }}
+                className={`relative ${draggingGalleryIndex === index ? "cursor-grabbing opacity-50 scale-95" : "cursor-grab opacity-100 scale-100"} transition-all duration-150`}
+                title="Drag to reorder image"
+              >
+                <img src={url.startsWith("http") ? url : `${API.replace("/api", "")}${url}`} alt={`Gallery image ${index + 1}`} draggable="false" className="w-full h-32 object-cover rounded" />
                 <button type="button" onClick={() => update("gallery", post.gallery.filter((_, i) => i !== index))} className="absolute top-1 right-1 bg-white text-red-700 rounded px-2 py-1">Remove</button>
               </div>)}
             </div>
