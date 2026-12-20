@@ -1,10 +1,18 @@
-import { getApiUrl } from '../../lib/apiUrl';
+import { getApiUrl } from "../../lib/apiUrl";
 import PublicPageShell, {
   getSiteSettings,
 } from "../../components/PublicPageShell";
 import SparePartsListing from "../../components/common/SparePartsListing";
 
 const API = getApiUrl();
+const STOCK_CATEGORY_ORDER = [
+  "Press",
+  "Packaging",
+  "Post Press / Bindery",
+  "Pre Press",
+  "Miscellaneous",
+  "Web Press",
+];
 
 export const metadata = {
   title: "Stock List | Millennium Trading",
@@ -14,7 +22,9 @@ export const metadata = {
 
 async function getPublishedPosts() {
   try {
-    const response = await fetch(`${API}/public?limit=100`, { next: { revalidate: 30 } });
+    const response = await fetch(`${API}/public?limit=100`, {
+      next: { revalidate: 30 },
+    });
     if (!response.ok) return [];
     const data = await response.json();
     return Array.isArray(data) ? data : data.posts || [];
@@ -28,6 +38,21 @@ export default async function StockListPage() {
     getSiteSettings(),
     getPublishedPosts(),
   ]);
+  const stockCategories = settings.stockListCategories || [];
+  const orderedStockCategories = [
+    ...STOCK_CATEGORY_ORDER.flatMap((name) => {
+      const category = stockCategories.find(
+        (item) => item.name?.trim().toLowerCase() === name.toLowerCase(),
+      );
+      return category ? [category] : [];
+    }),
+    ...stockCategories.filter(
+      (category) =>
+        !STOCK_CATEGORY_ORDER.some(
+          (name) => category.name?.trim().toLowerCase() === name.toLowerCase(),
+        ),
+    ),
+  ];
 
   return (
     <PublicPageShell settings={settings}>
@@ -42,19 +67,30 @@ export default async function StockListPage() {
           </div>
 
           {/* Category Navigation */}
-          {settings.stockListCategories?.length > 0 && (
+          {orderedStockCategories.length > 0 && (
             <nav
               className="grid grid-cols-1 gap-5 sm:grid-cols-2"
               aria-label="Stock categories"
             >
-              {settings.stockListCategories.map((category) => (
-                <a
-                  key={category._id}
-                  href={`/category/${category.slug}/`}
-                  className="flex min-h-[110px] w-full items-center justify-center border border-white/10 bg-[#0d0d0d] px-6 py-5 text-center text-[28px] font-medium tracking-tight text-white no-underline transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-black md:text-[40px]"
-                >
-                  {category.name}
-                </a>
+              {orderedStockCategories.map((category) => (
+                (() => {
+                  const parent = category.parent;
+                  const parentSlug =
+                    typeof parent === "object" ? parent?.slug : null;
+                  const href = parentSlug
+                    ? `/category/${parentSlug}/${category.slug}/`
+                    : `/category/${category.slug}/`;
+
+                  return (
+                    <a
+                      key={category._id}
+                      href={href}
+                      className="flex min-h-[110px] w-full items-center justify-center border border-white/10 bg-[#0d0d0d] px-6 py-5 text-center text-[28px] font-medium tracking-tight text-white no-underline transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-black md:text-[40px]"
+                    >
+                      {category.name}
+                    </a>
+                  );
+                })()
               ))}
             </nav>
           )}
