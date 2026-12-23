@@ -1,6 +1,6 @@
 "use client";
 
-import { getApiUrl } from '../../lib/apiUrl';
+import { getApiUrl } from "../../lib/apiUrl";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -55,7 +55,8 @@ export default function HomeBelowLatest({
   const categoryLinks = useMemo(() => {
     const rootCategory = categories.find(
       (category) =>
-        !category.parent && category.name?.trim().toLowerCase() === "categories",
+        !category.parent &&
+        category.name?.trim().toLowerCase() === "categories",
     );
     return categories.filter(
       (category) =>
@@ -66,17 +67,20 @@ export default function HomeBelowLatest({
           String(rootCategory?._id || ""),
     );
   }, [categories]);
+
   const manufacturersCategory = categories.find(
     (category) =>
       !category.parent &&
       category.name?.trim().toLowerCase() === "manufacturers",
   );
+
   const manufacturerCategories = manufacturersCategory
     ? categories.filter((category) => {
         const parentId = category.parent?._id || category.parent;
         return String(parentId || "") === String(manufacturersCategory._id);
       })
     : [];
+
   const about = { ...ABOUT_DEFAULTS, ...settings };
   const imagePost = posts.find((post) => post.featuredImage);
   const aboutImage =
@@ -84,6 +88,34 @@ export default function HomeBelowLatest({
   const aboutImageAlt = about.homeAboutImageUrl
     ? about.homeAboutImageAlt
     : imagePost?.imageAlt || imagePost?.title || about.homeAboutImageAlt;
+
+  const renderColumnList = (items, getHref, gapXClass = "md:gap-x-8") => {
+    const desktopColumns = 2; // প্রয়োজনে 3 বা 4 করতে পারেন
+    const rowCount = Math.max(1, Math.ceil(items.length / desktopColumns));
+
+    return (
+      <ul
+        style={{ "--rows": rowCount }}
+        className={`grid grid-cols-1 gap-x-4 gap-y-0 md:grid-flow-col md:auto-cols-fr md:grid-rows-[repeat(var(--rows),minmax(0,1fr))] ${gapXClass}`}
+      >
+        {items.map((item) => (
+          <li key={item._id || item.slug} className="min-w-0">
+            <Link
+              href={getHref(item)}
+              className="flex items-start gap-2 text-base leading-[1.5] font-['Roboto',sans-serif] text-[#0783ed] no-underline transition-colors hover:text-white"
+            >
+              <ChevronRight
+                className="mt-1 h-5 w-5 shrink-0 text-white"
+                strokeWidth={4}
+                aria-hidden="true"
+              />
+              <span>{item.name}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
+  };
 
   return (
     <section
@@ -146,30 +178,18 @@ export default function HomeBelowLatest({
               Manufacturers
             </button>
           </div>
-
           <div
             className="min-h-auto md:min-h-[360px] border border-t-0 border-white px-6 py-6 md:px-6 md:py-6"
             role="tabpanel"
           >
             {activeTab === "categories" ? (
               categoryLinks.length ? (
-                <ul className="grid gap-x-8 gap-y-0 grid-cols-2">
-                  {categoryLinks.map((category) => (
-                    <li key={category._id || category.slug}>
-                      <Link
-                        href={`/category/${category.parent?.slug ? `${category.parent.slug}/` : ""}${category.slug}/`}
-                        className="flex items-start gap-2 text-base leading-[1.5] font-['Roboto',sans-serif] text-[#0783ed] no-underline transition-colors hover:text-white"
-                      >
-                        <ChevronRight
-                          className="mt-1 h-5 w-5 shrink-0 text-white"
-                          strokeWidth={4}
-                          aria-hidden="true"
-                        />
-                        <span>{category.name}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                renderColumnList(
+                  categoryLinks,
+                  (category) =>
+                    `/category/${category.parent?.slug ? `${category.parent.slug}/` : ""}${category.slug}/`,
+                  "md:gap-x-8",
+                )
               ) : (
                 <p className="text-[#ccc]">
                   {categoryError
@@ -178,36 +198,19 @@ export default function HomeBelowLatest({
                 </p>
               )
             ) : manufacturersCategory ? (
-              <>
-                {manufacturerCategories.length ? (
-                  <ul className="grid gap-x-1 gap-y-0 grid-cols-2">
-                    {manufacturerCategories.map((category) => (
-                      <li key={category._id || category.slug}>
-                        <Link
-                          href={`/category/${manufacturersCategory.slug}/${category.slug}/`}
-                          className="flex items-start gap-2 text-base leading-[1.5] font-['Roboto',sans-serif] text-[#0783ed] no-underline transition-colors hover:text-white"
-                        >
-                          <ChevronRight
-                            className="mt-1 h-5 w-5 shrink-0 text-white"
-                            strokeWidth={4}
-                            aria-hidden="true"
-                          />
-                          <span>{category.name}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-[#ccc]">
-                    No manufacturer categories found.
-                  </p>
-                )}
-              </>
+              manufacturerCategories.length ? (
+                renderColumnList(
+                  manufacturerCategories,
+                  (category) =>
+                    `/category/${manufacturersCategory.slug}/${category.slug}/`,
+                  "md:gap-x-4",
+                )
+              ) : (
+                <p className="text-[#ccc]">No manufacturer categories found.</p>
+              )
             ) : (
               <p className="text-[#ccc]">
-                {manufacturersCategory
-                  ? "No manufacturer categories selected. Choose categories in Home Page Settings."
-                  : "A top-level “Manufacturers” category has not been added yet."}
+                A top-level “Manufacturers” category has not been added yet.
               </p>
             )}
           </div>
