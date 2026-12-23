@@ -2,7 +2,7 @@
 
 import { getApiUrl } from '../../../lib/apiUrl';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
@@ -21,6 +21,13 @@ export default function AdminLoginPage() {
   const [resetPassword, setResetPassword] = useState('');
   const [notice, setNotice] = useState(initialResetToken ? 'Choose a new password (at least 12 characters).' : '');
   const router = useRouter();
+
+  useEffect(() => {
+    if (resetToken) return;
+    if (localStorage.getItem('millennium_admin_token')) {
+      router.replace('/admin-millennium-trading/posts');
+    }
+  }, [resetToken, router]);
 
   const handleLogin = async (e) => {
     e.preventDefault();

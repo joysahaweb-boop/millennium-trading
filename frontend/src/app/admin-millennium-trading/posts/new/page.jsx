@@ -29,10 +29,12 @@ export default function EditPostPage() {
   const router = useRouter();
   const id = params.id;
   const [post, setPost] = useState(blank);
+  const [savedCategoryIds, setSavedCategoryIds] = useState([]);
   const [categories, setCategories] = useState([]);
   const [categoryTab, setCategoryTab] = useState("all");
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [newCategory, setNewCategory] = useState("");
   const [newCategoryParent, setNewCategoryParent] = useState("");
   const [saving, setSaving] = useState(false);
@@ -41,6 +43,7 @@ export default function EditPostPage() {
   const [editingSlug, setEditingSlug] = useState(false);
   const [editorMode, setEditorMode] = useState("visual");
   const [draggingGalleryIndex, setDraggingGalleryIndex] = useState(null);
+  const [selectedGalleryItems, setSelectedGalleryItems] = useState([]);
   const editorRef = useRef(null);
   const draggedGalleryIndex = useRef(null);
 
@@ -81,8 +84,12 @@ export default function EditPostPage() {
             categories: data.categories?.map((c) => c._id) || [],
             relatedProducts: data.relatedProducts?.map((p) => p._id) || [],
           });
+          setSavedCategoryIds(data.categories?.map((category) => category._id) || []);
         })
         .catch((e) => setError(e.message));
+  }, [id]);
+
+  useEffect(() => {
     const warn = (event) => {
       if (dirty) {
         event.preventDefault();
@@ -91,11 +98,22 @@ export default function EditPostPage() {
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [id, dirty]);
+  }, [dirty]);
+
+  useEffect(() => {
+    if (editorMode === "visual" && editorRef.current && editorRef.current.innerHTML !== post.content) {
+      editorRef.current.innerHTML = post.content || "";
+    }
+  }, [editorMode, post.content]);
+
+  useEffect(() => {
+    if (editorMode === "visual" && editorRef.current) editorRef.current.innerHTML = post.content || "";
+  }, [editorMode, post.content]);
 
   const update = (key, value) => {
     setPost((old) => ({ ...old, [key]: value }));
     setDirty(true);
+    setSuccess("");
   };
   const updateTitle = (title) => {
     setPost((old) => ({
@@ -104,6 +122,7 @@ export default function EditPostPage() {
       slug: editingSlug || old.slug ? old.slug : title.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-"),
     }));
     setDirty(true);
+    setSuccess("");
   };
   const runEditorCommand = (command, value = null) => {
     editorRef.current?.focus();
@@ -137,12 +156,15 @@ export default function EditPostPage() {
   const save = async (status) => {
     setSaving(true);
     setError("");
+    setSuccess("");
     try {
+      const content = editorMode === "visual" && editorRef.current ? editorRef.current.innerHTML : post.content;
       const payload = {
         ...post,
+        content,
         status,
         excerpt:
-          post.excerpt || post.content.replace(/<[^>]*>/g, "").slice(0, 155),
+          post.excerpt || content.replace(/<[^>]*>/g, "").slice(0, 155),
       };
       const r = await fetch(`${API}/posts${id ? `/${id}` : ""}`, {
         method: id ? "PUT" : "POST",
@@ -154,12 +176,15 @@ export default function EditPostPage() {
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || "Could not save post.");
-      if (post.featuredImage && data.featuredImage !== post.featuredImage)
-        throw new Error(
-          "The post was saved, but the featured image did not persist. Please edit the post and try uploading the image again.",
-        );
+      const savedCategories = data.categories?.map((item) => item._id) || payload.categories;
+      setPost((current) => ({ ...current, ...data, categories: savedCategories, relatedProducts: data.relatedProducts?.map((item) => item._id) || current.relatedProducts }));
+      setSavedCategoryIds(savedCategories);
       setDirty(false);
-      router.push("/admin-millennium-trading/posts");
+      setSuccess(status === "Draft" ? "Draft saved successfully." : "Post published successfully.");
+      if (!id && data._id) {
+        router.replace(`/admin-millennium-trading/posts/${data._id}`);
+      }
+      router.refresh();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -171,10 +196,16 @@ export default function EditPostPage() {
   const categoriesArray = categories || [];
   const rootCategories = categoriesArray.filter((category) => !category.parent);
   const childCategories = categoriesArray.filter((category) => category.parent);
+  const selectedCategoryIds = new Set(savedCategoryIds);
+  const selectedCategoriesFirst = (left, right) => Number(selectedCategoryIds.has(right._id)) - Number(selectedCategoryIds.has(left._id)) || left.name.localeCompare(right.name);
   const postCategoryTree = rootCategories.map((category) => ({
     ...category,
-    children: childCategories.filter((child) => (child.parent?._id || child.parent) === category._id),
-  }));
+    children: childCategories.filter((child) => (child.parent?._id || child.parent) === category._id).sort(selectedCategoriesFirst),
+  })).sort((left, right) => {
+    const leftSelected = selectedCategoryIds.has(left._id) || left.children.some((child) => selectedCategoryIds.has(child._id));
+    const rightSelected = selectedCategoryIds.has(right._id) || right.children.some((child) => selectedCategoryIds.has(child._id));
+    return Number(rightSelected) - Number(leftSelected) || left.name.localeCompare(right.name);
+  });
   const previewKeyword = post.focusKeyword || post.title.trim().split(/\s+/).slice(0, 4).join(" ");
   const previewMetaTitle = post.metaTitle || post.title.slice(0, 60);
   const previewMetaDescription = post.metaDescription || post.excerpt || previewText;
@@ -205,6 +236,7 @@ export default function EditPostPage() {
           {error}
         </p>
       )}
+      {success && <p role="status" className="mb-4 rounded-lg bg-emerald-100 p-4 text-emerald-900">{success}</p>}
       <div className="grid lg:grid-cols-[7fr_3fr] gap-6 items-start">
         <section className="space-y-5">
           <div className="wp-card">
@@ -217,9 +249,9 @@ export default function EditPostPage() {
             />
             <div className="post-permalink">
               <span className="post-permalink-label">Permalink:</span>
-              <span className="post-permalink-url" title={`/product/${post.slug || "post-slug"}`}>
+              <a className="post-permalink-url" href={`/product/${encodeURIComponent(post.slug || "post-slug")}`} target="_blank" rel="noopener noreferrer" title={`/product/${post.slug || "post-slug"}`}>
                 <span className="post-permalink-origin">{typeof window !== "undefined" ? window.location.origin : ""}</span>/product/<strong>{post.slug || "post-slug"}</strong>/
-              </span>
+              </a>
               <button type="button" onClick={() => setEditingSlug((current) => !current)} className="post-permalink-edit">
                 {editingSlug ? "Done" : "Edit"}
               </button>
@@ -241,11 +273,10 @@ export default function EditPostPage() {
           <div className="wp-card">
             <div className="wordpress-editor-tabs" role="tablist" aria-label="Editor mode">
               <button type="button" className={editorMode === "visual" ? "is-active" : ""} role="tab" aria-selected={editorMode === "visual"} onClick={() => {
-                if (editorRef.current) update("content", editorRef.current.innerHTML);
                 setEditorMode("visual");
               }}>Visual</button>
               <button type="button" className={editorMode === "code" ? "is-active" : ""} role="tab" aria-selected={editorMode === "code"} onClick={() => {
-                if (editorRef.current) update("content", editorRef.current.innerHTML);
+                if (editorRef.current) setPost((current) => ({ ...current, content: editorRef.current.innerHTML }));
                 setEditorMode("code");
               }}>Code</button>
             </div>
@@ -295,10 +326,13 @@ export default function EditPostPage() {
           </div>
           <div className="wp-card">
             <h2 className="text-xl font-bold mb-3">Post Data</h2>
-            <label className="block font-semibold mb-2">Gallery</label>
-            <MediaSelectButton label="Add from Media Library" onSelect={(url) => update("gallery", [...post.gallery, url])} />
-            {post.gallery.length > 1 && <p className="text-sm text-slate-600 mt-3">Drag images to change their order.</p>}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
+            <section className="acf-gallery-field" aria-labelledby="post-gallery-label">
+              <div className="acf-gallery-field-header">
+                <div><h3 id="post-gallery-label">Gallery</h3><p>{post.gallery.length} {post.gallery.length === 1 ? "image" : "images"}</p></div>
+                {selectedGalleryItems.length > 0 && <button type="button" onClick={() => { update("gallery", post.gallery.filter((url) => !selectedGalleryItems.includes(url))); setSelectedGalleryItems([]); }} className="acf-gallery-remove-selected">Remove selected ({selectedGalleryItems.length})</button>}
+              </div>
+              {post.gallery.length > 1 && <p className="acf-gallery-hint">Drag and drop images to change their order.</p>}
+              <div className="acf-gallery-grid">
               {post.gallery.map((url, index) => <div
                 key={`${url}-${index}`}
                 draggable
@@ -326,13 +360,17 @@ export default function EditPostPage() {
                   setDraggingGalleryIndex(null);
                 }}
                 onDragEnd={() => { draggedGalleryIndex.current = null; setDraggingGalleryIndex(null); }}
-                className={`relative ${draggingGalleryIndex === index ? "cursor-grabbing opacity-50 scale-95" : "cursor-grab opacity-100 scale-100"} transition-all duration-150`}
+                className={`acf-gallery-item ${draggingGalleryIndex === index ? "is-dragging" : ""} ${selectedGalleryItems.includes(url) ? "is-selected" : ""}`}
                 title="Drag to reorder image"
               >
-                <img src={url.startsWith("http") ? url : `${API.replace("/api", "")}${url}`} alt={`Gallery image ${index + 1}`} draggable="false" className="w-full h-32 object-cover rounded" />
-                <button type="button" onClick={() => update("gallery", post.gallery.filter((_, i) => i !== index))} className="absolute top-1 right-1 bg-white text-red-700 rounded px-2 py-1">Remove</button>
+                <img src={url.startsWith("http") ? url : `${API.replace("/api", "")}${url}`} alt={`Gallery image ${index + 1}`} draggable="false" />
+                <label className="acf-gallery-select"><input type="checkbox" aria-label={`Select gallery image ${index + 1}`} checked={selectedGalleryItems.includes(url)} onChange={() => setSelectedGalleryItems((current) => current.includes(url) ? current.filter((value) => value !== url) : [...current, url])} /><span className="sr-only">Select image {index + 1}</span></label>
+                <span className="acf-gallery-position">{index + 1}</span>
+                <button type="button" aria-label={`Remove gallery image ${index + 1}`} onClick={() => { update("gallery", post.gallery.filter((_, i) => i !== index)); setSelectedGalleryItems((current) => current.filter((value) => value !== url)); }} className="acf-gallery-remove">×</button>
               </div>)}
-            </div>
+                <MediaSelectButton multiple attachedUrls={post.gallery} label={<><span className="acf-gallery-add-icon">+</span><span>Add to gallery</span></>} className="acf-gallery-add" onSelect={(media) => update("gallery", [...new Set([...post.gallery, ...media.map((item) => item.secureUrl)])])} />
+              </div>
+            </section>
             <label className="block font-semibold mt-6 mb-2">YouTube Video Link</label>
             <input type="url" value={post.youtubeUrl} onChange={(e) => update("youtubeUrl", e.target.value)} placeholder="https://www.youtube.com/watch?v=…" className="w-full border rounded-lg p-3" />
             <label className="block font-semibold mt-6 mb-2">Related products (choose max 4 items)</label>
@@ -351,12 +389,12 @@ export default function EditPostPage() {
           <div className="wp-card">
             <h2 className="text-xl font-bold mb-4">SEO settings <span className="text-sm font-normal text-slate-500">(auto-generated)</span></h2>
             <label className="block font-semibold mb-2">Focus keyword</label>
-            <input readOnly value={previewKeyword} className="w-full border rounded-lg p-3 mb-4 bg-slate-50" />
+              <input value={post.focusKeyword} onChange={(event) => update("focusKeyword", event.target.value)} placeholder={previewKeyword || "Enter focus keyword"} className="w-full border rounded-lg p-3 mb-4 bg-white text-slate-900" />
             <label className="block font-semibold mb-2">Meta title</label>
-            <input readOnly value={previewMetaTitle} className="w-full border rounded-lg p-3 mb-1 bg-slate-50" />
+            <input value={post.metaTitle} onChange={(event) => update("metaTitle", event.target.value)} placeholder={previewMetaTitle || "Enter meta title"} maxLength={60} className="w-full border rounded-lg p-3 mb-1 bg-white text-slate-900" />
             <p className="text-sm mb-4">{previewMetaTitle.length}/60 characters</p>
             <label className="block font-semibold mb-2">Meta description</label>
-            <textarea readOnly value={previewMetaDescription.slice(0, 160)} className="w-full border rounded-lg p-3 bg-slate-50" rows="3" />
+            <textarea value={post.metaDescription} onChange={(event) => update("metaDescription", event.target.value.slice(0, 160))} placeholder={previewMetaDescription.slice(0, 160) || "Enter meta description"} className="w-full border rounded-lg p-3 bg-white text-slate-900" rows="3" />
             <p className="text-sm mb-4">{previewMetaDescription.slice(0, 160).length}/160 characters</p>
             <p className="text-sm text-slate-600 mb-2">SEO fields are generated automatically from the post title and content. Add a featured image and enough useful content to improve the score.</p>
             <ul className="space-y-2">
@@ -392,8 +430,13 @@ export default function EditPostPage() {
               onClick={() => save("Published")}
               className="w-full bg-emerald-700 text-white rounded-lg p-3 font-bold"
             >
-              {id ? "Update" : "Publish"}
+              {id && post.status === "Published" ? "Update" : "Publish"}
             </button>
+            <button type="button" onClick={() => {
+              const url = post._id ? (post.status === "Published" ? `/product/${encodeURIComponent(post.slug)}` : `/admin-millennium-trading/posts/preview/${post._id}`) : "";
+              if (!url) { setError("Save this post as a draft first, then preview it."); return; }
+              window.open(url, "_blank", "noopener,noreferrer");
+            }} className="mt-3 w-full rounded-lg border border-slate-300 p-3 font-semibold text-slate-800">Preview the changes (opens a new tab)</button>
           </div>
           <div className="wp-card">
             <h2 className="text-xl font-bold mb-3">Categories</h2>
@@ -403,7 +446,7 @@ export default function EditPostPage() {
             </div>
             <div className="wordpress-category-list" role="tabpanel" aria-label={categoryTab === "all" ? "All categories" : "Most used categories"}>
               {categoryTab === "all" ? postCategoryTree.map((category) => (
-                <div key={category._id}>
+                <div key={category._id} className={`transition-all duration-300 ease-out ${selectedCategoryIds.has(category._id) || category.children.some((child) => selectedCategoryIds.has(child._id)) ? "rounded bg-slate-50" : ""}`}>
                   <label className="wordpress-category-row">
                     <input type="checkbox" checked={post.categories.includes(category._id)} onChange={(event) => update("categories", event.target.checked ? [...post.categories, category._id] : post.categories.filter((id) => id !== category._id))} />
                     <span>{category.name}</span>
@@ -415,7 +458,7 @@ export default function EditPostPage() {
                     </label>
                   ))}
                 </div>
-              )) : categories.filter((category) => post.categories.includes(category._id)).map((category) => (
+              )) : categories.filter((category) => post.categories.includes(category._id)).sort((left, right) => savedCategoryIds.indexOf(left._id) - savedCategoryIds.indexOf(right._id) || left.name.localeCompare(right.name)).map((category) => (
                 <label key={category._id} className={`wordpress-category-row ${category.parent ? "wordpress-category-child" : ""}`}>
                   <input type="checkbox" checked onChange={() => update("categories", post.categories.filter((id) => id !== category._id))} />
                   <span>{category.name}</span>
@@ -443,7 +486,7 @@ export default function EditPostPage() {
           </div>
           <div className="wp-card">
             <h2 className="text-xl font-bold mb-3">Featured image</h2>
-            <MediaSelectButton label={post.featuredImage ? "Replace featured image" : "Select / Upload Media"} onSelect={(url, media) => { update("featuredImage", url); if (!post.imageAlt && media?.altText) update("imageAlt", media.altText); }} />
+            <MediaSelectButton attachedUrls={post.featuredImage ? [post.featuredImage] : []} showAttachmentTabs={false} prioritizeAttached label={post.featuredImage ? "Replace featured image" : "Select / Upload Media"} onSelect={(url, media) => { update("featuredImage", url); if (!post.imageAlt && media?.altText) update("imageAlt", media.altText); }} />
             {post.featuredImage && (
               <>
                 <img

@@ -255,12 +255,11 @@ export default function SinglePostContent({ post, posts = [] }) {
 }
 
 function RelatedPostsCarousel({ posts }) {
-  const [page, setPage] = useState(0);
+  const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const pageCount = Math.ceil(posts.length / 5);
-  const visiblePosts = posts.slice(page * 5, page * 5 + 5);
-  const goTo = (nextPage) => setPage((nextPage + pageCount) % pageCount);
+  const postCount = posts.length;
+  const goTo = (nextIndex) => setIndex((nextIndex + postCount) % postCount);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -271,13 +270,16 @@ function RelatedPostsCarousel({ posts }) {
   }, []);
 
   useEffect(() => {
-    if (pageCount < 2 || paused || reduceMotion) return undefined;
+    if (postCount < 2 || paused || reduceMotion) return undefined;
     const timer = setInterval(
-      () => setPage((current) => (current + 1) % pageCount),
+      () => setIndex((current) => (current + 1) % postCount),
       5000,
     );
     return () => clearInterval(timer);
-  }, [pageCount, paused, reduceMotion]);
+  }, [postCount, paused, reduceMotion]);
+
+  if (!postCount) return null;
+  const visiblePosts = Array.from({ length: Math.min(5, postCount) }, (_, offset) => posts[(index + offset) % postCount]);
 
   return (
     <section
@@ -293,7 +295,7 @@ function RelatedPostsCarousel({ posts }) {
       }}
     >
       <h2>Related</h2>
-      <div className="related-posts-grid">
+      <div key={index} className={`related-posts-grid${reduceMotion ? " is-reduced-motion" : " is-sliding"}`} aria-live={paused || reduceMotion ? "polite" : "off"}>
         {visiblePosts.map((item) => (
           <Link
             key={item._id}
@@ -313,30 +315,30 @@ function RelatedPostsCarousel({ posts }) {
           </Link>
         ))}
       </div>
-      {pageCount > 1 && (
-        <div className="related-posts-controls" aria-label="Related post pages">
+      {postCount > 1 && (
+        <div className="related-posts-controls" aria-label="Related posts navigation">
           <button
             type="button"
-            onClick={() => goTo(page - 1)}
+            onClick={() => goTo(index - 1)}
             aria-label="Previous related posts"
           >
             <ArrowLeft aria-hidden="true" />
           </button>
-          <div className="related-posts-dots">
-            {Array.from({ length: pageCount }, (_, index) => (
+          <div className="related-posts-dots" aria-label={`Post ${index + 1} of ${postCount}`}>
+            {Array.from({ length: postCount }, (_, dotIndex) => (
               <button
-                key={index}
+                key={posts[dotIndex]._id || dotIndex}
                 type="button"
-                onClick={() => setPage(index)}
-                className={page === index ? "is-active" : ""}
-                aria-label={`Show related posts page ${index + 1}`}
-                aria-current={page === index ? "page" : undefined}
+                onClick={() => setIndex(dotIndex)}
+                className={index === dotIndex ? "is-active" : ""}
+                aria-label={`Show related post ${dotIndex + 1}: ${posts[dotIndex].title}`}
+                aria-current={index === dotIndex ? "true" : undefined}
               />
             ))}
           </div>
           <button
             type="button"
-            onClick={() => goTo(page + 1)}
+            onClick={() => goTo(index + 1)}
             aria-label="Next related posts"
           >
             <ArrowRight aria-hidden="true" />

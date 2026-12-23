@@ -74,7 +74,7 @@ router.get('/', async (req, res) => {
 // 2. Get Single Published Post by Slug (Single Post Page & SEO Metadata)
 router.get('/:slug', async (req, res) => {
   try {
-    res.set('Cache-Control', PUBLIC_CACHE);
+    res.set('Cache-Control', 'no-store');
     const post = await Post.findOne({ slug: req.params.slug, status: 'Published' })
       .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
       .populate('relatedProducts', 'title slug featuredImage imageAlt');

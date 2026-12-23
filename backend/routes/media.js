@@ -3,6 +3,8 @@ const cloudinary = require('cloudinary').v2;
 const auth = require('../middleware/auth');
 const { mediaUpload } = require('../middleware/upload');
 const MediaAsset = require('../models/MediaAsset');
+const Post = require('../models/Post');
+const { cloudinaryUrlReferencesPublicId } = require('../utils/cloudinaryPublicId');
 
 const router = express.Router();
 const configured = Boolean(process.env.CLOUDINARY_URL || (
@@ -19,14 +21,16 @@ if (configured) {
 
 router.use(auth);
 
+// Cloudinary is the source of truth, but searching it on every library open is
+// slow. Keep normal reads on the local cache and allow an explicit sync when needed.
 router.get('/', async (req, res) => {
   try {
-    if (configured) {
+    if (configured && req.query.sync === 'true') {
       try {
         const cloudinaryAssets = await cloudinary.search
           .expression('folder:millennium-blog/media-library')
           .sort_by('created_at', 'desc')
-          .max_results(100)
+          .max_results(500)
           .execute();
         if (cloudinaryAssets.resources?.length) {
           await MediaAsset.bulkWrite(cloudinaryAssets.resources.map((resource) => ({
@@ -53,12 +57,85 @@ router.get('/', async (req, res) => {
     const filter = {};
     const search = String(req.query.search || '').trim();
     if (search) filter.originalFilename = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
-    const assets = await MediaAsset.find(filter).sort({ createdAt: -1 }).limit(200).lean();
-    res.json(assets);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 60));
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const attachmentFilter = req.query.attachment;
+    const postImages = await Post.find({ $or: [{ featuredImage: { $nin: ['', null] } }, { gallery: { $exists: true, $ne: [] } }] }).select('featuredImage gallery').lean();
+    const referencedUrls = [...new Set(postImages.flatMap((post) => [post.featuredImage, ...(post.gallery || [])]).filter((url) => typeof url === 'string' && url))];
+    const libraryAssets = await MediaAsset.find({}).select('_id publicId secureUrl').lean();
+    const matchingIds = libraryAssets.filter((asset) => referencedUrls.some((url) => cloudinaryUrlReferencesPublicId(url, asset.publicId, asset.secureUrl))).map((asset) => asset._id);
+    if (attachmentFilter === 'attached' || attachmentFilter === 'unattached') {
+      filter._id = attachmentFilter === 'attached' ? { $in: matchingIds } : { $nin: matchingIds };
+    }
+    const sortKey = String(req.query.sort || 'date');
+    const direction = req.query.direction === 'asc' ? 1 : -1;
+    const sort = sortKey === 'name' ? { originalFilename: direction, _id: 1 } : { createdAt: direction, _id: 1 };
+    const [assets, total] = await Promise.all([
+      MediaAsset.find(filter).sort(sort).skip((page - 1) * limit).limit(limit).lean(),
+      MediaAsset.countDocuments(filter),
+    ]);
+    const enriched = assets.map((asset) => {
+      const attached = matchingIds ? matchingIds.some((id) => String(id) === String(asset._id)) : undefined;
+      return { ...asset, ...(attached === undefined ? {} : { attached, attachedPostCount: attached ? 1 : 0 }) };
+    });
+    res.json({ items: enriched, total, page, pages: Math.ceil(total / limit) });
   } catch (error) {
     res.status(500).json({ error: 'Could not load media library.' });
   }
 });
+
+async function bulkDeleteMedia(req, res) {
+  if (!configured) return res.status(503).json({ error: 'Cloudinary is not configured on the server.' });
+  const ids = [...new Set(Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [])].slice(0, 100);
+  if (!ids.length) return res.status(400).json({ error: 'Select at least one media item to delete.' });
+  try {
+    const assets = await MediaAsset.find({ _id: { $in: ids } }).lean();
+    const results = await Promise.all(assets.map(async (asset) => {
+      try {
+        const result = await cloudinary.uploader.destroy(asset.publicId, { resource_type: asset.resourceType || 'image', type: 'upload', invalidate: true });
+        if (result.result !== 'ok' && result.result !== 'not found') throw new Error('Cloudinary did not confirm deletion.');
+        await MediaAsset.deleteOne({ _id: asset._id });
+        return { id: String(asset._id), ok: true };
+      } catch (error) {
+        return { id: String(asset._id), ok: false, error: String(error.message || 'Cloudinary deletion failed.').slice(0, 240) };
+      }
+    }));
+    res.json({ results, deleted: results.filter((entry) => entry.ok).length, failed: results.filter((entry) => !entry.ok).length });
+  } catch (error) {
+    const detail = String(error.message || 'Media database deletion failed.').slice(0, 240);
+    res.status(500).json({ error: `Could not delete selected media: ${detail}` });
+  }
+}
+
+router.post('/bulk-delete', bulkDeleteMedia);
+
+// Support DELETE as well for clients/proxies that restrict JSON POST actions.
+router.delete('/bulk-delete', bulkDeleteMedia);
+
+async function deleteMediaAsset(req, res) {
+  if (!configured) return res.status(503).json({ error: 'Cloudinary is not configured on the server.' });
+  try {
+    const asset = await MediaAsset.findById(req.params.id);
+    if (!asset) return res.status(404).json({ error: 'Media item not found in the media database.' });
+    const result = await cloudinary.uploader.destroy(asset.publicId, {
+      resource_type: asset.resourceType || 'image',
+      type: 'upload',
+      invalidate: true,
+    });
+    if (result.result !== 'ok' && result.result !== 'not found') {
+      return res.status(502).json({ error: `Cloudinary did not confirm deletion (${result.result || 'unknown result'}). The library record was kept.` });
+    }
+    await MediaAsset.deleteOne({ _id: asset._id });
+    return res.json({ message: 'Media permanently deleted.', id: String(asset._id) });
+  } catch (error) {
+    const status = Number(error.http_code) || 502;
+    const detail = String(error.message || 'Unknown Cloudinary error').slice(0, 240);
+    console.error('Media deletion failed:', detail);
+    return res.status(status >= 400 && status < 600 ? status : 502).json({ error: `Could not delete media from Cloudinary: ${detail}` });
+  }
+}
+
+router.delete('/:id', deleteMediaAsset);
 
 router.post('/upload', mediaUpload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose an image to upload.' });
@@ -106,29 +183,14 @@ router.post('/upload', mediaUpload.single('file'), async (req, res) => {
 
 router.patch('/:id', async (req, res) => {
   try {
-    const altText = String(req.body.altText || '').trim().slice(0, 500);
-    const asset = await MediaAsset.findByIdAndUpdate(req.params.id, { $set: { altText } }, { new: true });
+    const updates = {};
+    if (req.body.altText !== undefined) updates.altText = String(req.body.altText || '').trim().slice(0, 500);
+    if (req.body.displayName !== undefined) updates.displayName = String(req.body.displayName || '').trim().slice(0, 200);
+    const asset = await MediaAsset.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true, runValidators: true });
     if (!asset) return res.status(404).json({ error: 'Media item not found.' });
     res.json(asset);
   } catch (error) {
-    res.status(400).json({ error: 'Could not update media metadata.' });
-  }
-});
-
-router.delete('/:id', async (req, res) => {
-  if (!configured) return res.status(503).json({ error: 'Cloudinary is not configured on the server.' });
-  try {
-    const asset = await MediaAsset.findById(req.params.id);
-    if (!asset) return res.status(404).json({ error: 'Media item not found.' });
-    const result = await cloudinary.uploader.destroy(asset.publicId, { resource_type: asset.resourceType || 'image', invalidate: true });
-    if (result.result !== 'ok' && result.result !== 'not found') {
-      return res.status(502).json({ error: 'Cloudinary did not confirm deletion; the library record was kept.' });
-    }
-    await MediaAsset.deleteOne({ _id: asset._id });
-    res.json({ message: 'Media permanently deleted.', id: asset._id });
-  } catch (error) {
-    console.error('Media deletion failed:', error.message);
-    res.status(500).json({ error: 'Could not delete this media item.' });
+    res.status(400).json({ error: 'Could not update media name or alternative text.' });
   }
 });
 

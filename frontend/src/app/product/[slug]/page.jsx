@@ -19,7 +19,7 @@ async function getSiteSettings() {
 
 async function getPost(slug) {
   try {
-    const response = await fetch(`${API}/public/${encodeURIComponent(slug)}`, { next: { revalidate: 30 } });
+    const response = await fetch(`${API}/public/${encodeURIComponent(slug)}`, { cache: 'no-store' });
     return response.ok ? response.json() : null;
   } catch {
     return null;

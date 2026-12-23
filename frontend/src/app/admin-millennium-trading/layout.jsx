@@ -33,11 +33,6 @@ export default function AdminSidebar({ children }) {
     }
   }, [pathname, router]);
 
-  // Route change hole phone-e sidebar close kore deya
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [pathname]);
-
   // Esc press korle phone-e sidebar close
   useEffect(() => {
     if (!sidebarOpen) return;

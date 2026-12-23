@@ -60,13 +60,20 @@ async function generateUniqueSlug(title, excludeId = null) {
 // 1. Get All Posts (Admin view)
 router.get('/', auth, async (req, res) => {
   try {
-    const { search, category, status } = req.query;
+    const { search, category, status, sort: sortField, direction } = req.query;
     const query = {};
     if (search) query.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
     if (category) query.categories = category;
     if (status) query.status = status;
 
-    const posts = await Post.find(query).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).sort({ createdAt: -1 });
+    const sort = sortField === 'name'
+      ? { title: direction === 'asc' ? 1 : -1 }
+      : { createdAt: direction === 'asc' ? 1 : -1 };
+    const posts = await Post.find(query)
+      .select('title slug excerpt featuredImage imageAlt categories status publishedAt createdAt views averageTimeSpentSeconds seoScore seoSuggestions')
+      .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
+      .sort(sort)
+      .lean();
     res.json(posts);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch posts.' });
@@ -81,6 +88,17 @@ router.get('/:id', auth, async (req, res) => {
     res.json(post);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch post.' });
+  }
+});
+
+router.get('/:id/preview', auth, async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id).populate({ path: 'categories', select: 'name slug parent' }).lean();
+    if (!post) return res.status(404).json({ error: 'Post not found.' });
+    res.set('Cache-Control', 'private, no-store');
+    res.json(post);
+  } catch (error) {
+    res.status(400).json({ error: 'Could not load this post preview.' });
   }
 });
 

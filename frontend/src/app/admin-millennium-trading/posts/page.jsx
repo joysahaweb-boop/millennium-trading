@@ -2,51 +2,78 @@
 
 import { getApiUrl } from '../../../lib/apiUrl';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { Plus, Eye, Edit, Trash2 } from 'lucide-react';
 
 const API_URL = getApiUrl();
+const POSTS_CACHE_KEY = 'millennium-admin-posts-cache-v1';
+const CATEGORIES_CACHE_KEY = 'millennium-admin-categories-cache-v1';
+
+function readCachedArray(key) {
+  if (typeof window === 'undefined') return [];
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(value) ? value : [];
+  } catch { return []; }
+}
 
 export default function AdminPostsPage() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [posts, setPosts] = useState(() => readCachedArray(POSTS_CACHE_KEY));
+  const [loading, setLoading] = useState(() => readCachedArray(POSTS_CACHE_KEY).length === 0);
   const [deleteModalPost, setDeleteModalPost] = useState(null);
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(() => readCachedArray(CATEGORIES_CACHE_KEY));
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [selectedPostIds, setSelectedPostIds] = useState([]);
   const [bulkLoading, setBulkLoading] = useState(false);
+  const [sort, setSort] = useState('date-desc');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const hasLoaded = useRef(readCachedArray(POSTS_CACHE_KEY).length > 0);
+  const requestSequence = useRef(0);
 
   const fetchPosts = useCallback(async (term = search, selected = category) => {
-    setLoading(true);
+    const requestId = ++requestSequence.current;
+    if (!hasLoaded.current) setLoading(true);
     try {
       const token = localStorage.getItem('millennium_admin_token');
       const params = new URLSearchParams();
       if (term) params.set('search', term);
       if (selected) params.set('category', selected);
+      if (statusFilter !== 'all') params.set('status', statusFilter);
+      const [sortBy, direction] = sort.split('-');
+      params.set('sort', sortBy);
+      params.set('direction', direction);
       const res = await fetch(`${API_URL}/posts?${params}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
         const data = await res.json();
-        setPosts(Array.isArray(data) ? data : []);
+        if (requestId === requestSequence.current) {
+          setPosts(Array.isArray(data) ? data : []);
+          try { localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(Array.isArray(data) ? data : [])); } catch { /* Cache is optional. */ }
+          hasLoaded.current = true;
+        }
       } else {
-        setPosts([]);
+        if (requestId === requestSequence.current) setPosts([]);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      if (requestId === requestSequence.current) setPosts([]);
     } finally {
-      setLoading(false);
+      if (requestId === requestSequence.current) setLoading(false);
     }
-  }, [category, search]);
+  }, [category, search, sort, statusFilter]);
 
   useEffect(() => {
     let active = true;
     const timer = setTimeout(() => { if (active) fetchPosts(); }, 0);
     fetch(`${API_URL}/categories`)
       .then((response) => (response.ok ? response.json() : []))
-      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .then((data) => {
+        const result = Array.isArray(data) ? data : [];
+        setCategories(result);
+        try { localStorage.setItem(CATEGORIES_CACHE_KEY, JSON.stringify(result)); } catch { /* Cache is optional. */ }
+      })
       .catch(() => setCategories([]));
     return () => { active = false; clearTimeout(timer); };
   }, [fetchPosts]);
@@ -110,8 +137,7 @@ export default function AdminPostsPage() {
       if (results.some((result) => result.status === 'rejected')) {
         alert(`${succeeded.length} post(s) updated; ${results.length - succeeded.length} failed.`);
       }
-    } catch (err) {
-      console.error('Bulk post action failed:', err);
+    } catch {
       alert('Could not complete the selected post action. Please refresh and try again.');
     } finally {
       setBulkLoading(false);
@@ -132,8 +158,10 @@ export default function AdminPostsPage() {
 
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <div className="flex flex-col sm:flex-row gap-3 p-4 border-b">
-          <input aria-label="Search posts" placeholder="Search posts" value={search} onChange={(e) => { setSearch(e.target.value); fetchPosts(e.target.value, category); }} className="border rounded-lg px-4 py-3 text-base" />
-          <select aria-label="Filter by category" value={category} onChange={(e) => { setCategory(e.target.value); fetchPosts(search, e.target.value); }} className="border rounded-lg px-4 py-3 text-base"><option value="">All categories</option>{categories.map((c) => <option key={c._id} value={c._id}>{c.parent ? `— ${c.parent.name} → ` : ''}{c.name}</option>)}</select>
+          <input aria-label="Search posts" placeholder="Search posts" value={search} onChange={(e) => setSearch(e.target.value)} className="border rounded-lg px-4 py-3 text-base text-slate-900" />
+          <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)} className="border rounded-lg px-4 py-3 text-base text-slate-900"><option value="">All categories</option>{categories.map((c) => <option key={c._id} value={c._id}>{c.parent ? `— ${c.parent.name} → ` : ''}{c.name}</option>)}</select>
+          <select aria-label="Sort posts" value={sort} onChange={(event) => setSort(event.target.value)} className="border rounded-lg px-4 py-3 text-base"><option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option><option value="name-asc">A to Z</option><option value="name-desc">Z to A</option></select>
+          <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="border rounded-lg px-4 py-3 text-base"><option value="all">All statuses</option><option value="Published">Published</option><option value="Draft">Draft</option></select>
         </div>
         {selectedPostIds.length > 0 && (
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border-b bg-emerald-50" aria-label="Bulk actions">
@@ -145,7 +173,7 @@ export default function AdminPostsPage() {
             {bulkLoading && <span role="status" className="text-sm text-slate-600">Working…</span>}
           </div>
         )}
-        {loading ? (
+        {loading && posts.length === 0 ? (
           <div className="p-12 text-center text-slate-500 text-lg">Loading posts...</div>
         ) : posts.length === 0 ? (
           <div className="p-12 text-center text-slate-500 text-lg">No posts found. Create your first post!</div>
@@ -184,9 +212,7 @@ export default function AdminPostsPage() {
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-3">
-                        {post.status === 'Published' && (
-                          <a href={`/product/${post.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg"><Eye className="w-4 h-4" /></a>
-                        )}
+                        <a href={post.status === 'Published' ? `/product/${post.slug}` : `/admin-millennium-trading/posts/preview/${post._id}`} target="_blank" rel="noopener noreferrer" aria-label={post.status === 'Published' ? `View ${post.title}` : `Preview draft ${post.title}`} className="p-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg"><Eye className="w-4 h-4" /></a>
                         <Link href={`/admin-millennium-trading/posts/${post._id}`} className="p-2 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg"><Edit className="w-4 h-4" /></Link>
                         <button onClick={() => setDeleteModalPost(post)} className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg"><Trash2 className="w-4 h-4" /></button>
                       </div>
