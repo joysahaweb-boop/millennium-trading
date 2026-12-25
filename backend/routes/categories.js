@@ -4,13 +4,13 @@ const auth = require('../middleware/auth');
 
 const router = express.Router();
 
-// Get All Categories (with post counts) — aggregated to avoid query fan-out
+// Get All Categories (with equipment counts) — aggregated to avoid query fan-out
 router.get('/', async (req, res) => {
   try {
-    const Post = require('../models/Post');
+    const Equipment = require('../models/Equipment');
 
     const [postCounts, childCounts] = await Promise.all([
-      Post.aggregate([
+      Equipment.aggregate([
         { $unwind: '$categories' },
         { $group: { _id: '$categories', count: { $sum: 1 } } }
       ]),
@@ -129,12 +129,12 @@ router.put('/:id', auth, async (req, res) => {
 // Delete Category (Protected)
 router.delete('/:id', auth, async (req, res) => {
   try {
-    const Post = require('../models/Post');
+    const Equipment = require('../models/Equipment');
     if (await Category.exists({ parent: req.params.id })) {
       return res.status(400).json({ error: 'Move or delete this category’s subcategories before deleting it.' });
     }
-    if (await Post.exists({ categories: req.params.id })) {
-      return res.status(400).json({ error: 'Remove this category from posts before deleting it.' });
+    if (await Equipment.exists({ categories: req.params.id })) {
+      return res.status(400).json({ error: 'Remove this category from equipments before deleting it.' });
     }
     const category = await Category.findByIdAndDelete(req.params.id);
     if (!category) {

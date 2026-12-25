@@ -19,7 +19,7 @@ export default async function SparePartsPage() {
       .then(async (response) => {
         if (!response.ok) return [];
         const data = await response.json();
-        return Array.isArray(data) ? data : data.posts || [];
+        return Array.isArray(data) ? data : data.equipments || [];
       })
       .catch(() => []),
   ]);

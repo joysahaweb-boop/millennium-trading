@@ -413,7 +413,7 @@ export default function AdminMediaPage() {
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
           >
             <option value="all">All media items</option>
-            <option value="attached">Attached to posts</option>
+            <option value="attached">Attached to equipments</option>
             <option value="unattached">Unattached</option>
           </select>
 
@@ -660,7 +660,7 @@ export default function AdminMediaPage() {
               <div><dt className="inline font-semibold text-slate-800">File type: </dt><dd className="inline uppercase">{activeItem.format || 'image'}</dd></div>
               <div><dt className="inline font-semibold text-slate-800">File size: </dt><dd className="inline">{formatBytes(activeItem.bytes)}</dd></div>
               <div><dt className="inline font-semibold text-slate-800">Dimensions: </dt><dd className="inline">{activeItem.width && activeItem.height ? `${activeItem.width} by ${activeItem.height} pixels` : '—'}</dd></div>
-              <div><dt className="inline font-semibold text-slate-800">Status: </dt><dd className="inline">{activeItem.attached ? 'Attached to post' : 'Unattached'}</dd></div>
+              <div><dt className="inline font-semibold text-slate-800">Status: </dt><dd className="inline">{activeItem.attached ? 'Attached to equipment' : 'Unattached'}</dd></div>
             </dl>
 
             <div className="mb-4">

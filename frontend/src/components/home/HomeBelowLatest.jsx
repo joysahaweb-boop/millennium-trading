@@ -30,7 +30,7 @@ function imageUrl(url) {
 }
 
 export default function HomeBelowLatest({
-  posts = [],
+  equipments = [],
   settings = {},
   initialCategories = [],
   logoSlides = [],
@@ -109,7 +109,7 @@ export default function HomeBelowLatest({
   }, [categories, manufacturersCategory]);
 
   const about = { ...ABOUT_DEFAULTS, ...settings };
-  const imagePost = posts.find((post) => post.featuredImage);
+  const imagePost = equipments.find((equipment) => equipment.featuredImage);
   const aboutImage =
     imageUrl(about.homeAboutImageUrl) || imageUrl(imagePost?.featuredImage);
   const aboutImageAlt = about.homeAboutImageUrl

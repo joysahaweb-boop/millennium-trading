@@ -13,7 +13,7 @@ jest.mock('../models/MediaAsset', () => ({
   countDocuments: jest.fn().mockResolvedValue(0),
 }));
 
-jest.mock('../models/Post', () => ({
+jest.mock('../models/Equipment', () => ({
   find: jest.fn(() => ({ select: jest.fn(() => ({ lean: jest.fn().mockResolvedValue([]) })) })),
 }));
 

@@ -1,5 +1,5 @@
 const express = require('express');
-const Post = require('../models/Post');
+const Equipment = require('../models/Equipment');
 const auth = require('../middleware/auth');
 const { upload, processImage } = require('../middleware/upload');
 const { analyzeSEO, generateSEOFields } = require('../utils/seoAnalyzer');
@@ -131,7 +131,7 @@ function normalizeMetaDescription(rawDescription) {
   return null;
 }
 
-function normalizeProductDescription(rawDescription) {
+function normalizeEquipmentDescription(rawDescription) {
   let text = correctSeoTypos(rawDescription).replace(/\s+/g, ' ').trim();
   let words = text.split(/\s+/).filter(Boolean);
   if (words.length < 15) return null;
@@ -168,7 +168,7 @@ function normalizeSeoDraft(value) {
   const focusKeyword = typeof value.focusKeyword === 'string' ? correctSeoTypos(value.focusKeyword).slice(0, 120) : '';
   const title = normalizeMetaTitle(value.title, focusKeyword);
   const metaDescription = normalizeMetaDescription(value.metaDescription);
-  const description = normalizeProductDescription(value.description);
+  const description = normalizeEquipmentDescription(value.description);
   if (!title || title.length < 50 || title.length > 60) return null;
   if (!metaDescription || metaDescription.length < 145 || metaDescription.length > 158) return null;
   if (!description || wordCount(description) < 45 || wordCount(description) > 80) return null;
@@ -245,21 +245,21 @@ function extractInteractionText(interaction) {
   return '';
 }
 
-function buildPostSeoFacts(post) {
+function buildPostSeoFacts(equipment) {
   return {
-    title: post.title,
-    slug: post.slug,
-    defaultCanonicalUrl: `${SITE_ORIGIN}/product/${post.slug}`,
-    featuredImage: post.featuredImage || '',
-    excerpt: post.excerpt,
-    content: String(post.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 9000),
-    categories: (post.categories || []).map((category) => category.name),
-    imageAlt: post.imageAlt,
-    focusKeyword: post.focusKeyword,
-    metaTitle: post.metaTitle,
-    metaDescription: post.metaDescription,
-    canonicalUrl: post.canonicalUrl || '',
-    robotsIndex: post.robotsIndex || 'index',
+    title: equipment.title,
+    slug: equipment.slug,
+    defaultCanonicalUrl: `${SITE_ORIGIN}/equipment/${equipment.slug}`,
+    featuredImage: equipment.featuredImage || '',
+    excerpt: equipment.excerpt,
+    content: String(equipment.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 9000),
+    categories: (equipment.categories || []).map((category) => category.name),
+    imageAlt: equipment.imageAlt,
+    focusKeyword: equipment.focusKeyword,
+    metaTitle: equipment.metaTitle,
+    metaDescription: equipment.metaDescription,
+    canonicalUrl: equipment.canonicalUrl || '',
+    robotsIndex: equipment.robotsIndex || 'index',
   };
 }
 
@@ -303,21 +303,21 @@ async function fetchGeminiWithRetry(url, options) {
 
 router.get('/seo/needs-review', auth, async (req, res) => {
   try {
-    const posts = await Post.find({ $or: [{ metaTitle: '' }, { metaDescription: '' }, { imageAlt: '' }] })
+    const equipments = await Equipment.find({ $or: [{ metaTitle: '' }, { metaDescription: '' }, { imageAlt: '' }] })
       .select('title slug excerpt imageAlt metaTitle metaDescription status')
       .sort({ updatedAt: -1 }).limit(100).lean();
-    res.json(posts);
+    res.json(equipments);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch posts needing SEO.' });
+    res.status(500).json({ error: 'Failed to fetch equipments needing SEO.' });
   }
 });
 
 router.post('/:id/seo/generate', auth, async (req, res) => {
   if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'AI SEO is not configured. Add GEMINI_API_KEY on the backend.' });
   try {
-    const post = await Post.findById(req.params.id).populate('categories', 'name');
-    if (!post) return res.status(404).json({ error: 'Post not found.' });
-    const facts = buildPostSeoFacts(post);
+    const equipment = await Equipment.findById(req.params.id).populate('categories', 'name');
+    if (!equipment) return res.status(404).json({ error: 'Equipment not found.' });
+    const facts = buildPostSeoFacts(equipment);
     const chatHistory = normalizeChatHistory(req.body?.chatHistory);
     const conversationSection = chatHistory.length
       ? `\n\nAdditional context and instructions from conversation with the admin (use these preferences and facts faithfully without inventing anything else):\n${formatChatTranscript(chatHistory)}`
@@ -387,9 +387,9 @@ router.post('/:id/seo/chat', auth, async (req, res) => {
   const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 2000) : '';
   if (!message) return res.status(400).json({ error: 'Please enter a message for the AI.' });
   try {
-    const post = await Post.findById(req.params.id).populate('categories', 'name');
-    if (!post) return res.status(404).json({ error: 'Post not found.' });
-    const facts = buildPostSeoFacts(post);
+    const equipment = await Equipment.findById(req.params.id).populate('categories', 'name');
+    if (!equipment) return res.status(404).json({ error: 'Equipment not found.' });
+    const facts = buildPostSeoFacts(equipment);
     const history = normalizeChatHistory(req.body?.history);
     const transcript = formatChatTranscript([...history, { role: 'user', text: message }]);
     const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -438,35 +438,35 @@ router.put('/:id/seo/approve', auth, async (req, res) => {
     return res.status(400).json({ error: 'A complete SEO draft is required. Titles must be 50-60 characters, meta descriptions 145-158 characters, and descriptions 45-80 words.' });
   }
   try {
-    const post = await Post.findById(req.params.id);
-    if (!post) return res.status(404).json({ error: 'Post not found.' });
-    post.focusKeyword = draft.focusKeyword;
-    post.metaTitle = draft.title;
-    post.metaDescription = draft.metaDescription;
-    post.excerpt = draft.description;
-    post.canonicalUrl = canonicalUrl;
-    post.robotsIndex = draft.robotsIndex;
-    post.schemaMarkup = schemaMarkup;
-    if (draft.imageAlt) post.imageAlt = draft.imageAlt;
-    const seoResult = analyzeSEO({ title: post.title, content: post.content, focusKeyword: post.focusKeyword, metaTitle: post.metaTitle, metaDescription: post.metaDescription, featuredImage: post.featuredImage, imageAlt: post.imageAlt });
-    post.seoScore = seoResult.seoScore;
-    post.seoSuggestions = seoResult.seoSuggestions;
-    await post.save();
+    const equipment = await Equipment.findById(req.params.id);
+    if (!equipment) return res.status(404).json({ error: 'Equipment not found.' });
+    equipment.focusKeyword = draft.focusKeyword;
+    equipment.metaTitle = draft.title;
+    equipment.metaDescription = draft.metaDescription;
+    equipment.excerpt = draft.description;
+    equipment.canonicalUrl = canonicalUrl;
+    equipment.robotsIndex = draft.robotsIndex;
+    equipment.schemaMarkup = schemaMarkup;
+    if (draft.imageAlt) equipment.imageAlt = draft.imageAlt;
+    const seoResult = analyzeSEO({ title: equipment.title, content: equipment.content, focusKeyword: equipment.focusKeyword, metaTitle: equipment.metaTitle, metaDescription: equipment.metaDescription, featuredImage: equipment.featuredImage, imageAlt: equipment.imageAlt });
+    equipment.seoScore = seoResult.seoScore;
+    equipment.seoSuggestions = seoResult.seoSuggestions;
+    await equipment.save();
     res.json({
       saved: true,
-      post: {
-        _id: post._id,
-        title: post.title,
-        focusKeyword: post.focusKeyword,
-        metaTitle: post.metaTitle,
-        metaDescription: post.metaDescription,
-        excerpt: post.excerpt,
-        imageAlt: post.imageAlt,
-        canonicalUrl: post.canonicalUrl,
-        robotsIndex: post.robotsIndex,
-        schemaMarkup: post.schemaMarkup,
-        seoScore: post.seoScore,
-        seoSuggestions: post.seoSuggestions,
+      equipment: {
+        _id: equipment._id,
+        title: equipment.title,
+        focusKeyword: equipment.focusKeyword,
+        metaTitle: equipment.metaTitle,
+        metaDescription: equipment.metaDescription,
+        excerpt: equipment.excerpt,
+        imageAlt: equipment.imageAlt,
+        canonicalUrl: equipment.canonicalUrl,
+        robotsIndex: equipment.robotsIndex,
+        schemaMarkup: equipment.schemaMarkup,
+        seoScore: equipment.seoScore,
+        seoSuggestions: equipment.seoSuggestions,
       },
     });
   } catch (error) {
@@ -479,14 +479,14 @@ router.post('/upload', auth, upload.single('featuredImage'), processImage, (req,
   res.status(201).json({ url: req.file.path, filename: req.file.filename });
 });
 
-router.get('/product-options', auth, async (req, res) => {
+router.get('/equipment-options', auth, async (req, res) => {
   try {
-    const products = await Post.find({ _id: { $ne: req.query.exclude } })
+    const equipments = await Equipment.find({ _id: { $ne: req.query.exclude } })
       .select('title slug featuredImage imageAlt status')
       .sort({ title: 1 });
-    res.json(products);
+    res.json(equipments);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch product options.' });
+    res.status(500).json({ error: 'Failed to fetch equipment options.' });
   }
 });
 
@@ -510,14 +510,14 @@ router.post('/gallery-upload', auth, upload.array('galleryImages', 30), async (r
 
 async function generateUniqueSlug(title, excludeId = null) {
   let baseSlug = title.toLowerCase().replace(/[^\w ]+/g, '').replace(/ +/g, '-');
-  if (!baseSlug) baseSlug = 'post';
+  if (!baseSlug) baseSlug = 'equipment';
   let slug = baseSlug;
   let counter = 1;
   // eslint-disable-next-line no-constant-condition
   while (true) {
     const query = { slug };
     if (excludeId) query._id = { $ne: excludeId };
-    const existing = await Post.findOne(query);
+    const existing = await Equipment.findOne(query);
     if (!existing) break;
     slug = `${baseSlug}-${counter}`;
     counter++;
@@ -525,7 +525,7 @@ async function generateUniqueSlug(title, excludeId = null) {
   return slug;
 }
 
-// 1. Get All Posts (Admin view)
+// 1. Get All Equipments (Admin view)
 router.get('/', auth, async (req, res) => {
   try {
     const { search, category, status, sort: sortField, direction } = req.query;
@@ -537,43 +537,43 @@ router.get('/', auth, async (req, res) => {
     const sort = sortField === 'name'
       ? { title: direction === 'asc' ? 1 : -1 }
       : { createdAt: direction === 'asc' ? 1 : -1 };
-    const posts = await Post.find(query)
+    const equipments = await Equipment.find(query)
       .select('title slug excerpt featuredImage imageAlt categories status publishedAt createdAt views averageTimeSpentSeconds focusKeyword metaTitle metaDescription canonicalUrl robotsIndex schemaMarkup seoScore seoSuggestions')
       .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
       .sort(sort)
       .lean();
-    res.json(posts);
+    res.json(equipments);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch posts.' });
+    res.status(500).json({ error: 'Failed to fetch equipments.' });
   }
 });
 
-// 2. Get Single Post by ID (Admin view)
+// 2. Get Single Equipment by ID (Admin view)
 router.get('/:id', auth, async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).populate('relatedProducts', 'title slug featuredImage imageAlt');
-    if (!post) return res.status(404).json({ error: 'Post not found.' });
-    res.json(post);
+    const equipment = await Equipment.findById(req.params.id).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).populate('relatedEquipments', 'title slug featuredImage imageAlt');
+    if (!equipment) return res.status(404).json({ error: 'Equipment not found.' });
+    res.json(equipment);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch post.' });
+    res.status(500).json({ error: 'Failed to fetch equipment.' });
   }
 });
 
 router.get('/:id/preview', auth, async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id).populate({ path: 'categories', select: 'name slug parent' }).lean();
-    if (!post) return res.status(404).json({ error: 'Post not found.' });
+    const equipment = await Equipment.findById(req.params.id).populate({ path: 'categories', select: 'name slug parent' }).lean();
+    if (!equipment) return res.status(404).json({ error: 'Equipment not found.' });
     res.set('Cache-Control', 'private, no-store');
-    res.json(post);
+    res.json(equipment);
   } catch (error) {
-    res.status(400).json({ error: 'Could not load this post preview.' });
+    res.status(400).json({ error: 'Could not load this equipment preview.' });
   }
 });
 
-// 3. Create Post
+// 3. Create Equipment
 router.post('/', auth, upload.single('featuredImage'), processImage, async (req, res) => {
   try {
-    const { title, slug: requestedSlug, content, excerpt, imageAlt, categories, status, focusKeyword, metaTitle, metaDescription, gallery, youtubeUrl, relatedProducts } = req.body;
+    const { title, slug: requestedSlug, content, excerpt, imageAlt, categories, status, focusKeyword, metaTitle, metaDescription, gallery, youtubeUrl, relatedEquipments } = req.body;
     if (!title || !content) return res.status(400).json({ error: 'Title and content are required.' });
 
     const slug = requestedSlug ? await generateUniqueSlug(requestedSlug) : await generateUniqueSlug(title);
@@ -588,14 +588,14 @@ router.post('/', auth, upload.single('featuredImage'), processImage, async (req,
     const seoFields = generateSEOFields({ title, content, excerpt: excerptValue, focusKeyword, metaTitle, metaDescription });
     const seoResult = analyzeSEO({ title, content, ...seoFields, featuredImage: featuredImageUrl, imageAlt });
 
-    const newPost = await Post.create({
+    const newPost = await Equipment.create({
       title, slug, content,
       excerpt: excerptValue,
       featuredImage: featuredImageUrl,
       imageAlt: imageAlt || '',
       gallery: Array.isArray(gallery) ? gallery : [],
       youtubeUrl: youtubeUrl || '',
-      relatedProducts: Array.isArray(relatedProducts) ? relatedProducts.slice(0, 4) : [],
+      relatedEquipments: Array.isArray(relatedEquipments) ? relatedEquipments.slice(0, 4) : [],
       categories: parsedCategories,
       status: status || 'Draft',
       ...seoFields,
@@ -604,80 +604,80 @@ router.post('/', auth, upload.single('featuredImage'), processImage, async (req,
       publishedAt: status === 'Published' ? new Date() : null
     });
 
-    const populated = await Post.findById(newPost._id).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).populate('relatedProducts', 'title slug featuredImage imageAlt');
+    const populated = await Equipment.findById(newPost._id).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).populate('relatedEquipments', 'title slug featuredImage imageAlt');
     res.status(201).json(populated);
   } catch (err) {
-    console.error('Create post error:', err);
-    res.status(500).json({ error: 'Failed to create post.' });
+    console.error('Create equipment error:', err);
+    res.status(500).json({ error: 'Failed to create equipment.' });
   }
 });
 
-// 4. Update Post
+// 4. Update Equipment
 router.put('/:id', auth, upload.single('featuredImage'), processImage, async (req, res) => {
   try {
-    const { title, content, excerpt, imageAlt, categories, status, focusKeyword, metaTitle, metaDescription, gallery, youtubeUrl, relatedProducts } = req.body;
-    const post = await Post.findById(req.params.id);
-    if (!post) return res.status(404).json({ error: 'Post not found.' });
+    const { title, content, excerpt, imageAlt, categories, status, focusKeyword, metaTitle, metaDescription, gallery, youtubeUrl, relatedEquipments } = req.body;
+    const equipment = await Equipment.findById(req.params.id);
+    if (!equipment) return res.status(404).json({ error: 'Equipment not found.' });
 
-    const titleChanged = Boolean(title && title !== post.title);
-    if (titleChanged) post.title = title;
-    if (req.body.slug && req.body.slug !== post.slug) post.slug = await generateUniqueSlug(req.body.slug, post._id);
-    else if (titleChanged) post.slug = await generateUniqueSlug(title, post._id);
-    if (content !== undefined) post.content = content;
-    if (excerpt !== undefined) post.excerpt = excerpt;
-    if (imageAlt !== undefined) post.imageAlt = imageAlt;
-    if (gallery !== undefined) post.gallery = Array.isArray(gallery) ? gallery : [];
-    if (youtubeUrl !== undefined) post.youtubeUrl = youtubeUrl;
-    if (relatedProducts !== undefined) post.relatedProducts = Array.isArray(relatedProducts) ? relatedProducts.slice(0, 4) : [];
-    if (req.file) post.featuredImage = req.file.path;
-    else if (typeof req.body.featuredImage === 'string') post.featuredImage = req.body.featuredImage.trim();
+    const titleChanged = Boolean(title && title !== equipment.title);
+    if (titleChanged) equipment.title = title;
+    if (req.body.slug && req.body.slug !== equipment.slug) equipment.slug = await generateUniqueSlug(req.body.slug, equipment._id);
+    else if (titleChanged) equipment.slug = await generateUniqueSlug(title, equipment._id);
+    if (content !== undefined) equipment.content = content;
+    if (excerpt !== undefined) equipment.excerpt = excerpt;
+    if (imageAlt !== undefined) equipment.imageAlt = imageAlt;
+    if (gallery !== undefined) equipment.gallery = Array.isArray(gallery) ? gallery : [];
+    if (youtubeUrl !== undefined) equipment.youtubeUrl = youtubeUrl;
+    if (relatedEquipments !== undefined) equipment.relatedEquipments = Array.isArray(relatedEquipments) ? relatedEquipments.slice(0, 4) : [];
+    if (req.file) equipment.featuredImage = req.file.path;
+    else if (typeof req.body.featuredImage === 'string') equipment.featuredImage = req.body.featuredImage.trim();
 
     if (categories !== undefined) {
-      try { post.categories = typeof categories === 'string' ? JSON.parse(categories) : categories; }
-      catch (e) { post.categories = Array.isArray(categories) ? categories : [categories]; }
+      try { equipment.categories = typeof categories === 'string' ? JSON.parse(categories) : categories; }
+      catch (e) { equipment.categories = Array.isArray(categories) ? categories : [categories]; }
     }
 
-    if (status && status !== post.status) {
-      post.status = status;
-      if (status === 'Published' && !post.publishedAt) post.publishedAt = new Date();
+    if (status && status !== equipment.status) {
+      equipment.status = status;
+      if (status === 'Published' && !equipment.publishedAt) equipment.publishedAt = new Date();
     }
 
     const seoFields = generateSEOFields({
-      title: post.title,
-      content: post.content,
-      excerpt: post.excerpt,
-      focusKeyword: focusKeyword !== undefined ? focusKeyword : post.focusKeyword,
-      metaTitle: metaTitle !== undefined ? metaTitle : post.metaTitle,
-      metaDescription: metaDescription !== undefined ? metaDescription : post.metaDescription
+      title: equipment.title,
+      content: equipment.content,
+      excerpt: equipment.excerpt,
+      focusKeyword: focusKeyword !== undefined ? focusKeyword : equipment.focusKeyword,
+      metaTitle: metaTitle !== undefined ? metaTitle : equipment.metaTitle,
+      metaDescription: metaDescription !== undefined ? metaDescription : equipment.metaDescription
     });
-    post.focusKeyword = seoFields.focusKeyword;
-    post.metaTitle = seoFields.metaTitle;
-    post.metaDescription = seoFields.metaDescription;
+    equipment.focusKeyword = seoFields.focusKeyword;
+    equipment.metaTitle = seoFields.metaTitle;
+    equipment.metaDescription = seoFields.metaDescription;
 
     const seoResult = analyzeSEO({
-      title: post.title, content: post.content, ...seoFields,
-      featuredImage: post.featuredImage, imageAlt: post.imageAlt
+      title: equipment.title, content: equipment.content, ...seoFields,
+      featuredImage: equipment.featuredImage, imageAlt: equipment.imageAlt
     });
-    post.seoScore = seoResult.seoScore;
-    post.seoSuggestions = seoResult.seoSuggestions;
+    equipment.seoScore = seoResult.seoScore;
+    equipment.seoSuggestions = seoResult.seoSuggestions;
 
-    await post.save();
-    const updated = await Post.findById(post._id).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).populate('relatedProducts', 'title slug featuredImage imageAlt');
+    await equipment.save();
+    const updated = await Equipment.findById(equipment._id).populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } }).populate('relatedEquipments', 'title slug featuredImage imageAlt');
     res.json(updated);
   } catch (err) {
-    console.error('Update post error:', err);
-    res.status(500).json({ error: 'Failed to update post.' });
+    console.error('Update equipment error:', err);
+    res.status(500).json({ error: 'Failed to update equipment.' });
   }
 });
 
-// 5. Delete Post
+// 5. Delete Equipment
 router.delete('/:id', auth, async (req, res) => {
   try {
-    const post = await Post.findByIdAndDelete(req.params.id);
-    if (!post) return res.status(404).json({ error: 'Post not found.' });
-    res.json({ message: 'Post deleted successfully.' });
+    const equipment = await Equipment.findByIdAndDelete(req.params.id);
+    if (!equipment) return res.status(404).json({ error: 'Equipment not found.' });
+    res.json({ message: 'Equipment deleted successfully.' });
   } catch (err) {
-    res.status(500).json({ error: 'Failed to delete post.' });
+    res.status(500).json({ error: 'Failed to delete equipment.' });
   }
 });
 

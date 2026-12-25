@@ -55,7 +55,7 @@ export default function PostAiSeoPage() {
   const params = useParams();
   const postId = Array.isArray(params?.id) ? params.id[0] : params?.id;
 
-  const [post, setPost] = useState(null);
+  const [equipment, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState(null);
   const [generating, setGenerating] = useState(false);
@@ -75,14 +75,14 @@ export default function PostAiSeoPage() {
     if (!postId) return;
     setError('');
     try {
-      const response = await fetch(`${API}/posts/${postId}`, {
+      const response = await fetch(`${API}/equipments/${postId}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('millennium_admin_token')}` },
       });
       const data = await readApiResponse(response);
-      if (!response.ok) throw new Error(data.error || 'Could not load post.');
+      if (!response.ok) throw new Error(data.error || 'Could not load equipment.');
       setPost(data);
     } catch (loadError) {
-      setError(loadError.message || 'Could not load post.');
+      setError(loadError.message || 'Could not load equipment.');
     } finally {
       setLoading(false);
     }
@@ -111,10 +111,10 @@ export default function PostAiSeoPage() {
     setGenerating(true);
     setError('');
     setMessage(chatMessages.length
-      ? 'Generating an SEO draft using your post facts and chat context…'
+      ? 'Generating an SEO draft using your equipment facts and chat context…'
       : 'Generating a factual SEO draft with AI…');
     try {
-      const response = await fetch(`${API}/posts/${postId}/seo/generate`, {
+      const response = await fetch(`${API}/equipments/${postId}/seo/generate`, {
         method: 'POST',
         headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ chatHistory: chatMessages }),
@@ -143,7 +143,7 @@ export default function PostAiSeoPage() {
     setChatSending(true);
     setChatError('');
     try {
-      const response = await fetch(`${API}/posts/${postId}/seo/chat`, {
+      const response = await fetch(`${API}/equipments/${postId}/seo/chat`, {
         method: 'POST',
         headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: trimmed, history: historyBeforeSend }),
@@ -170,15 +170,15 @@ export default function PostAiSeoPage() {
     setSaving(true);
     setError('');
     try {
-      const response = await fetch(`${API}/posts/${postId}/seo/approve`, {
+      const response = await fetch(`${API}/equipments/${postId}/seo/approve`, {
         method: 'PUT',
         headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify(draft),
       });
       const data = await readApiResponse(response);
       if (!response.ok) throw new Error(data.error || 'Could not save approved SEO.');
-      if (data.post) {
-        setPost((current) => (current ? { ...current, ...data.post } : current));
+      if (data.equipment) {
+        setPost((current) => (current ? { ...current, ...data.equipment } : current));
       } else {
         await loadPost();
       }
@@ -198,23 +198,23 @@ export default function PostAiSeoPage() {
     <div className="max-w-6xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/admin-millennium-trading/seo"
+          href="/admin-millennium-trading/equipment-seo"
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-900"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to AI SEO list
         </Link>
-        {post && (
+        {equipment && (
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href={`/admin-millennium-trading/posts/${post._id}`}
+              href={`/admin-millennium-trading/equipments/${equipment._id}`}
               className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Edit full post
+              Edit full equipment
             </Link>
-            {post.status === 'Published' && (
+            {equipment.status === 'Published' && (
               <a
-                href={`/product/${post.slug}`}
+                href={`/equipment/${equipment.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
@@ -229,26 +229,26 @@ export default function PostAiSeoPage() {
 
       {loading ? (
         <div className="wp-card">
-          <p role="status" className="text-slate-600">Loading post…</p>
+          <p role="status" className="text-slate-600">Loading equipment…</p>
         </div>
-      ) : !post ? (
+      ) : !equipment ? (
         <div className="wp-card">
-          <p role="alert" className="text-red-800">{error || 'Post not found.'}</p>
+          <p role="alert" className="text-red-800">{error || 'Equipment not found.'}</p>
         </div>
       ) : (
         <>
           <div className="mb-6 flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-start">
             <div className="min-w-0">
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className={`rounded px-2.5 py-1 text-xs font-semibold ${post.status === 'Published' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
-                  {post.status}
+                <span className={`rounded px-2.5 py-1 text-xs font-semibold ${equipment.status === 'Published' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+                  {equipment.status}
                 </span>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${seoBadgeClass(post.seoScore)}`}>
-                  SEO: {post.seoScore || 'Poor'}
+                <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${seoBadgeClass(equipment.seoScore)}`}>
+                  SEO: {equipment.seoScore || 'Poor'}
                 </span>
               </div>
-              <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{post.title}</h1>
-              <p className="mt-1 text-sm text-slate-500">/{post.slug}</p>
+              <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{equipment.title}</h1>
+              <p className="mt-1 text-sm text-slate-500">/{equipment.slug}</p>
             </div>
             <button
               type="button"
@@ -281,49 +281,49 @@ export default function PostAiSeoPage() {
               <div className="space-y-4">
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Focus keyword</p>
-                  <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{post.focusKeyword || <span className="text-slate-400">Not set</span>}</p>
+                  <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{equipment.focusKeyword || <span className="text-slate-400">Not set</span>}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-700">Meta title <span className="font-normal text-slate-500">({(post.metaTitle || '').length}/60)</span></p>
-                  <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{post.metaTitle || <span className="text-slate-400">Not set</span>}</p>
+                  <p className="text-sm font-semibold text-slate-700">Meta title <span className="font-normal text-slate-500">({(equipment.metaTitle || '').length}/60)</span></p>
+                  <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{equipment.metaTitle || <span className="text-slate-400">Not set</span>}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-700">Meta description <span className="font-normal text-slate-500">({(post.metaDescription || '').length}/160)</span></p>
-                  <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{post.metaDescription || <span className="text-slate-400">Not set</span>}</p>
+                  <p className="text-sm font-semibold text-slate-700">Meta description <span className="font-normal text-slate-500">({(equipment.metaDescription || '').length}/160)</span></p>
+                  <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{equipment.metaDescription || <span className="text-slate-400">Not set</span>}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-700">Product description / excerpt <span className="font-normal text-slate-500">({countWords(post.excerpt)} words)</span></p>
-                  <p className="mt-1 whitespace-pre-line rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{post.excerpt || <span className="text-slate-400">Not set</span>}</p>
+                  <p className="text-sm font-semibold text-slate-700">Equipment description / excerpt <span className="font-normal text-slate-500">({countWords(equipment.excerpt)} words)</span></p>
+                  <p className="mt-1 whitespace-pre-line rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{equipment.excerpt || <span className="text-slate-400">Not set</span>}</p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Image alt text</p>
-                  <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{post.imageAlt || <span className="text-slate-400">Not set</span>}</p>
+                  <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800">{equipment.imageAlt || <span className="text-slate-400">Not set</span>}</p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Canonical URL</p>
-                  <p className="mt-1 break-all rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">{post.canonicalUrl || <span className="text-slate-400">Default (/product/{post.slug})</span>}</p>
+                  <p className="mt-1 break-all rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">{equipment.canonicalUrl || <span className="text-slate-400">Default (/equipment/{equipment.slug})</span>}</p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Search engine indexing</p>
                   <p className="mt-1">
-                    <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${post.robotsIndex === 'noindex' ? 'bg-slate-200 text-slate-800' : 'bg-emerald-100 text-emerald-800'}`}>
-                      {post.robotsIndex === 'noindex' ? 'noindex, follow (Hidden from Google)' : 'index, follow (Indexed by Google)'}
+                    <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${equipment.robotsIndex === 'noindex' ? 'bg-slate-200 text-slate-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                      {equipment.robotsIndex === 'noindex' ? 'noindex, follow (Hidden from Google)' : 'index, follow (Indexed by Google)'}
                     </span>
                   </p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Schema (JSON-LD)</p>
-                  {post.schemaMarkup ? (
-                    <pre className="mt-1 max-h-56 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800">{post.schemaMarkup}</pre>
+                  {equipment.schemaMarkup ? (
+                    <pre className="mt-1 max-h-56 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800">{equipment.schemaMarkup}</pre>
                   ) : (
                     <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-400">Not set</p>
                   )}
                 </div>
-                {Array.isArray(post.seoSuggestions) && post.seoSuggestions.length > 0 && (
+                {Array.isArray(equipment.seoSuggestions) && equipment.seoSuggestions.length > 0 && (
                   <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
                     <p className="mb-2 text-sm font-bold text-amber-900">Current SEO suggestions</p>
                     <ul className="list-disc space-y-1 pl-5 text-sm text-amber-900">
-                      {post.seoSuggestions.map((suggestion) => (
+                      {equipment.seoSuggestions.map((suggestion) => (
                         <li key={suggestion}>{suggestion}</li>
                       ))}
                     </ul>
@@ -380,7 +380,7 @@ export default function PostAiSeoPage() {
                     />
                   </label>
                   <label className="mb-4 block font-semibold text-slate-800">
-                    Product description / excerpt <span className="text-sm font-normal text-slate-500">({countWords(draft.description)} words)</span>
+                    Equipment description / excerpt <span className="text-sm font-normal text-slate-500">({countWords(draft.description)} words)</span>
                     <textarea
                       rows={7}
                       value={draft.description}
@@ -402,7 +402,7 @@ export default function PostAiSeoPage() {
                       type="text"
                       value={draft.canonicalUrl}
                       onChange={(event) => updateDraft('canonicalUrl', event.target.value)}
-                      placeholder={`https://www.millennium-trading.com/product/${post.slug}`}
+                      placeholder={`https://www.millennium-trading.com/equipment/${equipment.slug}`}
                       className="mt-2 block w-full rounded-lg border border-slate-300 p-3 text-sm font-normal text-slate-900"
                     />
                   </label>
@@ -475,7 +475,7 @@ export default function PostAiSeoPage() {
                 <div className="flex items-start justify-between gap-3 bg-slate-900 px-4 py-3.5 text-white">
                   <div className="min-w-0">
                     <h2 id="ai-seo-chat-title" className="text-sm font-bold leading-tight">AI SEO Assistant</h2>
-                    <p className="mt-0.5 truncate text-xs text-slate-300">{post.title}</p>
+                    <p className="mt-0.5 truncate text-xs text-slate-300">{equipment.title}</p>
                   </div>
                   <div className="flex items-center gap-1">
                     {chatMessages.length > 0 && (

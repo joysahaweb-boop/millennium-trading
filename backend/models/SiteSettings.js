@@ -10,7 +10,7 @@ const siteSettingsSchema = new mongoose.Schema(
     stockListCategories: [
       { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
     ],
-    stockListPosts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Post" }],
+    stockListPosts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Equipment" }],
     stockListTitle: { type: String, default: "Current Stock List" },
     sparePartsAllPosts: { type: Boolean, default: true },
     sparePartsTitle: { type: String, default: "Spare Parts" },
@@ -18,7 +18,7 @@ const siteSettingsSchema = new mongoose.Schema(
     sparePartsCategories: [
       { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
     ],
-    sparePartsPosts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Post" }],
+    sparePartsPosts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Equipment" }],
     logoUrl: { type: String, default: "" },
     faviconUrl: { type: String, default: "" },
     whatsappUrl: { type: String, default: "" },

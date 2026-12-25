@@ -1,7 +1,7 @@
 import { getApiUrl } from '../../../lib/apiUrl';
 import { notFound } from 'next/navigation';
 import PublicPageShell, { getSiteSettings } from '../../../components/PublicPageShell';
-import PostLoop from '../../../components/common/PostLoop';
+import PostLoop from '../../../components/common/EquipmentLoop';
 import Link from 'next/link';
 
 const API = getApiUrl();
@@ -21,8 +21,8 @@ async function getCategoryArchive(slugs) {
     if (slugs.length > 1 && (!parent || parent.slug !== slugs[slugs.length - 2])) return null;
     if (slugs.length === 1 && parent) return null;
     const postData = await postsResponse.json();
-    const posts = Array.isArray(postData) ? postData : Array.isArray(postData.posts) ? postData.posts : [];
-    return { category, parent, posts };
+    const equipments = Array.isArray(postData) ? postData : Array.isArray(postData.equipments) ? postData.equipments : [];
+    return { category, parent, equipments };
   } catch {
     return null;
   }
@@ -31,14 +31,14 @@ async function getCategoryArchive(slugs) {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const data = await getCategoryArchive(slug);
-  return data ? { title: `${data.category.name} | Millennium Trading`, description: data.category.description || `Browse posts in ${data.category.name}.` } : { title: 'Category not found | Millennium Trading' };
+  return data ? { title: `${data.category.name} | Millennium Trading`, description: data.category.description || `Browse equipments in ${data.category.name}.` } : { title: 'Category not found | Millennium Trading' };
 }
 
 export default async function CategoryPage({ params }) {
   const { slug } = await params;
   const [data, settings] = await Promise.all([getCategoryArchive(slug), getSiteSettings()]);
   if (!data) notFound();
-  const { category, parent, posts } = data;
+  const { category, parent, equipments } = data;
   return (
     <PublicPageShell settings={settings}>
       <div className="site-container py-14 md:py-20">
@@ -49,7 +49,7 @@ export default async function CategoryPage({ params }) {
         </nav>
         <h1 className="mb-3 text-4xl font-bold uppercase tracking-tight text-white md:text-5xl">{category.name}</h1>
         {category.description && <p className="mb-8 max-w-3xl text-lg text-white/75">{category.description}</p>}
-        <PostLoop posts={posts} />
+        <PostLoop equipments={equipments} />
       </div>
     </PublicPageShell>
   );

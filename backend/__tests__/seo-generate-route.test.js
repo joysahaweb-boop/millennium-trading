@@ -6,7 +6,7 @@ jest.mock('../middleware/upload', () => ({
   upload: { single: () => (req, res, next) => next(), array: () => (req, res, next) => next() },
   processImage: (req, res, next) => next(),
 }));
-jest.mock('../models/Post', () => ({
+jest.mock('../models/Equipment', () => ({
   findById: jest.fn(() => ({
     populate: jest.fn().mockResolvedValue({
       title: 'Heidelberg printing press',
@@ -18,12 +18,12 @@ jest.mock('../models/Post', () => ({
   })),
 }));
 
-const postsRouter = require('../routes/posts');
+const postsRouter = require('../routes/equipments');
 
 describe('POST /seo/generate', () => {
   const app = express();
   app.use(express.json());
-  app.use('/api/posts', postsRouter);
+  app.use('/api/equipments', postsRouter);
   const originalKey = process.env.GEMINI_API_KEY;
   const originalModel = process.env.GEMINI_MODEL;
   const originalFetch = global.fetch;
@@ -64,7 +64,7 @@ describe('POST /seo/generate', () => {
       }),
     });
 
-    const response = await request(app).post('/api/posts/123/seo/generate');
+    const response = await request(app).post('/api/equipments/123/seo/generate');
 
     expect(response.status).toBe(200);
     expect(response.body.title).toContain('Heidelberg printing press');
@@ -92,7 +92,7 @@ describe('POST /seo/generate', () => {
       json: async () => ({ status: 'incomplete', steps: [] }),
     });
 
-    const response = await request(app).post('/api/posts/123/seo/generate');
+    const response = await request(app).post('/api/equipments/123/seo/generate');
 
     expect(response.status).toBe(502);
     expect(response.body.error).toContain('incomplete');
@@ -119,7 +119,7 @@ describe('POST /seo/generate', () => {
     });
 
     const response = await request(app)
-      .post('/api/posts/123/seo/generate')
+      .post('/api/equipments/123/seo/generate')
       .send({
         chatHistory: [
           { role: 'user', text: 'Year is 2012, emphasize export readiness.' },
@@ -137,7 +137,7 @@ describe('POST /seo/generate', () => {
   });
 
   it('supports chatting with AI and rejects empty messages', async () => {
-    const emptyRes = await request(app).post('/api/posts/123/seo/chat').send({ message: '   ' });
+    const emptyRes = await request(app).post('/api/equipments/123/seo/chat').send({ message: '   ' });
     expect(emptyRes.status).toBe(400);
 
     global.fetch = jest.fn().mockResolvedValue({
@@ -152,7 +152,7 @@ describe('POST /seo/generate', () => {
     });
 
     const response = await request(app)
-      .post('/api/posts/123/seo/chat')
+      .post('/api/equipments/123/seo/chat')
       .send({
         message: 'Focus on international print buyers',
         history: [{ role: 'user', text: 'Year is 2012' }],
@@ -177,7 +177,7 @@ describe('POST /seo/generate', () => {
       json: async () => ({ error: { message: 'Model is not available.' } }),
     });
 
-    const response = await request(app).post('/api/posts/123/seo/generate');
+    const response = await request(app).post('/api/equipments/123/seo/generate');
 
     expect(response.status).toBe(502);
     expect(response.body.error).toBe('Model is not available.');
@@ -185,7 +185,7 @@ describe('POST /seo/generate', () => {
 
   it('validates canonicalUrl and schemaMarkup on approve', async () => {
     const badCanonical = await request(app)
-      .put('/api/posts/123/seo/approve')
+      .put('/api/equipments/123/seo/approve')
       .send({
         title: 'Heidelberg press',
         metaDescription: 'Find used Heidelberg printing press equipment with verified details and support from Millennium Trading. Email info@millennium-trading.com or request a quote.',
@@ -196,7 +196,7 @@ describe('POST /seo/generate', () => {
     expect(badCanonical.body.error).toContain('Canonical URL');
 
     const badSchema = await request(app)
-      .put('/api/posts/123/seo/approve')
+      .put('/api/equipments/123/seo/approve')
       .send({
         title: 'Heidelberg press',
         metaDescription: 'Find used Heidelberg printing press equipment with verified details and support from Millennium Trading. Email info@millennium-trading.com or request a quote.',
@@ -208,7 +208,7 @@ describe('POST /seo/generate', () => {
   });
 
   it('saves focusKeyword, canonicalUrl, robotsIndex, and formatted schemaMarkup on approve', async () => {
-    const Post = require('../models/Post');
+    const Equipment = require('../models/Equipment');
     const savedPost = {
       _id: '123',
       title: 'Heidelberg printing press',
@@ -217,24 +217,24 @@ describe('POST /seo/generate', () => {
       imageAlt: 'Old alt',
       save: jest.fn().mockResolvedValue(true),
     };
-    Post.findById.mockResolvedValueOnce(savedPost);
+    Equipment.findById.mockResolvedValueOnce(savedPost);
 
     const response = await request(app)
-      .put('/api/posts/123/seo/approve')
+      .put('/api/equipments/123/seo/approve')
       .send({
         focusKeyword: 'used Heidelberg press',
         title: 'Heidelberg Printing Press | Millennium Trading',
         metaDescription: 'Find used Heidelberg printing press equipment with verified details and support from Millennium Trading. Email info@millennium-trading.com or request a quote.',
         description: 'Millennium Trading supplies used Heidelberg printing equipment for print businesses. Review the available listing information to learn about the machine and its stated features. Buyers can contact the team to discuss requirements and ask for additional details. Get in touch with Millennium Trading to inquire about this printing press and receive assistance with your equipment search.',
         imageAlt: 'Heidelberg printing press',
-        canonicalUrl: 'https://www.millennium-trading.com/product/heidelberg-press',
+        canonicalUrl: 'https://www.millennium-trading.com/equipment/heidelberg-press',
         robotsIndex: 'noindex',
         schemaMarkup: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: 'Heidelberg Printing Press' }),
       });
 
     expect(response.status).toBe(200);
     expect(savedPost.focusKeyword).toBe('used Heidelberg press');
-    expect(savedPost.canonicalUrl).toBe('https://www.millennium-trading.com/product/heidelberg-press');
+    expect(savedPost.canonicalUrl).toBe('https://www.millennium-trading.com/equipment/heidelberg-press');
     expect(savedPost.robotsIndex).toBe('noindex');
     expect(JSON.parse(savedPost.schemaMarkup)['@type']).toBe('Product');
     expect(savedPost.save).toHaveBeenCalledTimes(1);
@@ -247,7 +247,7 @@ describe('POST /seo/generate', () => {
       json: async () => ({ error: { message: 'Model is experiencing high demand.' } }),
     });
 
-    const response = await request(app).post('/api/posts/123/seo/generate');
+    const response = await request(app).post('/api/equipments/123/seo/generate');
 
     expect(global.fetch).toHaveBeenCalledTimes(3);
     expect(response.status).toBe(502);

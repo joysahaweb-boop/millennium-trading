@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
   useEffect(() => {
     if (resetToken) return;
     if (localStorage.getItem('millennium_admin_token')) {
-      router.replace('/admin-millennium-trading/posts');
+      router.replace('/admin-millennium-trading/equipments');
     }
   }, [resetToken, router]);
 
@@ -48,7 +48,7 @@ export default function AdminLoginPage() {
 
       localStorage.setItem('millennium_admin_token', data.token);
       localStorage.setItem('millennium_admin_email', data.admin.email);
-      router.push('/admin-millennium-trading/posts');
+      router.push('/admin-millennium-trading/equipments');
     } catch (err) {
       setError(err.message);
     } finally {

@@ -4,7 +4,7 @@ import AnalyticsTracker from './tracker';
 import SiteHeader from '../../../components/SiteHeader';
 import SiteFooter from '../../../components/SiteFooter';
 import { getFooterSettings, getHeaderSettings } from '../../../components/PublicPageShell';
-import SinglePostContent from './SinglePostContent';
+import SingleEquipmentContent from './SingleEquipmentContent';
 
 const API = getApiUrl();
 
@@ -49,42 +49,42 @@ function getSafeSchemaJson(schemaMarkup) {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const post = await getPost(slug);
-  if (!post) return { title: 'Product not found | Millennium Trading' };
-  const image = post.featuredImage
-    ? post.featuredImage.startsWith('http')
-      ? post.featuredImage
-      : `${API.replace('/api', '')}${post.featuredImage}`
+  const equipment = await getPost(slug);
+  if (!equipment) return { title: 'Equipment not found | Millennium Trading' };
+  const image = equipment.featuredImage
+    ? equipment.featuredImage.startsWith('http')
+      ? equipment.featuredImage
+      : `${API.replace('/api', '')}${equipment.featuredImage}`
     : '';
-  const canonical = typeof post.canonicalUrl === 'string' && post.canonicalUrl.trim()
-    ? post.canonicalUrl.trim()
-    : `/product/${post.slug}`;
-  const shouldIndex = post.robotsIndex !== 'noindex';
+  const canonical = typeof equipment.canonicalUrl === 'string' && equipment.canonicalUrl.trim()
+    ? equipment.canonicalUrl.trim()
+    : `/equipment/${equipment.slug}`;
+  const shouldIndex = equipment.robotsIndex !== 'noindex';
   return {
-    title: post.metaTitle || post.title,
-    description: post.metaDescription || post.excerpt,
+    title: equipment.metaTitle || equipment.title,
+    description: equipment.metaDescription || equipment.excerpt,
     alternates: { canonical },
     robots: { index: shouldIndex, follow: true },
     openGraph: {
-      title: post.metaTitle || post.title,
-      description: post.metaDescription || post.excerpt,
+      title: equipment.metaTitle || equipment.title,
+      description: equipment.metaDescription || equipment.excerpt,
       images: image ? [image] : [],
     },
   };
 }
 
-export default async function SinglePostPage({ params }) {
+export default async function SingleEquipmentPage({ params }) {
   const { slug } = await params;
-  const [post, settings, posts] = await Promise.all([
+  const [equipment, settings, equipments] = await Promise.all([
     getPost(slug),
     getSiteSettings(),
     getPublishedPosts(),
   ]);
-  if (!post) notFound();
+  if (!equipment) notFound();
 
   // Handle both array and object response from /api/public
-  const postsArray = Array.isArray(posts) ? posts : (posts.posts || []);
-  const safeSchemaJson = getSafeSchemaJson(post.schemaMarkup);
+  const equipmentsArray = Array.isArray(equipments) ? equipments : (equipments.equipments || []);
+  const safeSchemaJson = getSafeSchemaJson(equipment.schemaMarkup);
 
   return (
     <div id="top" className="site-shell">
@@ -94,10 +94,10 @@ export default async function SinglePostPage({ params }) {
           dangerouslySetInnerHTML={{ __html: safeSchemaJson }}
         />
       )}
-      <AnalyticsTracker slug={post.slug} />
+      <AnalyticsTracker slug={equipment.slug} />
       <SiteHeader initialSettings={getHeaderSettings(settings)} />
-      <main className="single-post-main">
-        <SinglePostContent post={post} posts={postsArray.filter((item) => item._id !== post._id)} />
+      <main className="single-equipment-main">
+        <SingleEquipmentContent equipment={equipment} equipments={equipmentsArray.filter((item) => item._id !== equipment._id)} />
       </main>
       <SiteFooter settings={getFooterSettings(settings)} />
     </div>

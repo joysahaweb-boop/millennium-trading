@@ -51,15 +51,15 @@ export default async function sitemap() {
   }));
   const urls = new Set(routes.map((route) => route.url));
 
-  let posts = [];
-  let stockPosts = [];
+  let equipments = [];
+  let stockEquipments = [];
   let settings = null;
   let categories = [];
   const connection = await getDatabase();
 
   if (connection) {
     try {
-      [posts, settings, categories] = await Promise.all([
+      [equipments, settings, categories] = await Promise.all([
         connection.collection('posts')
           .find({ status: 'Published', robotsIndex: { $ne: 'noindex' } }, { projection: { slug: 1, updatedAt: 1, createdAt: 1 } })
           .limit(MAX_DYNAMIC_ENTRIES)
@@ -82,7 +82,7 @@ export default async function sitemap() {
         const stockIds = settings.stockListPosts
           .filter((id) => mongoose.isValidObjectId(id))
           .map((id) => new mongoose.Types.ObjectId(id));
-        stockPosts = stockIds.length
+        stockEquipments = stockIds.length
           ? await connection.collection('posts')
             .find(
               { _id: { $in: stockIds }, status: 'Published', robotsIndex: { $ne: 'noindex' } },
@@ -90,32 +90,32 @@ export default async function sitemap() {
             )
             .toArray()
           : [];
-        posts = [...posts, ...stockPosts];
+        equipments = [...equipments, ...stockEquipments];
       } catch {
         // Ignore stock list lookup errors while keeping other sitemap entries.
       }
     }
   }
 
-  const addPostRoute = (post, priority) => {
-    const slug = typeof post?.slug === 'string' ? post.slug.trim() : '';
+  const addEquipmentRoute = (equipment, priority) => {
+    const slug = typeof equipment?.slug === 'string' ? equipment.slug.trim() : '';
     if (!slug || slug.includes('/') || slug === '.' || slug === '..') return;
 
-    const url = `${SITE_URL}/product/${encodeURIComponent(slug)}`;
+    const url = `${SITE_URL}/equipment/${encodeURIComponent(slug)}`;
     if (urls.has(url)) return;
     urls.add(url);
     routes.push({
       url,
-      lastModified: asDate(post.updatedAt, asDate(post.createdAt, now)),
+      lastModified: asDate(equipment.updatedAt, asDate(equipment.createdAt, now)),
       changeFrequency: 'monthly',
       priority,
     });
   };
 
-  posts.forEach((post) => addPostRoute(post, 0.6));
+  equipments.forEach((equipment) => addEquipmentRoute(equipment, 0.6));
 
-  // Stock-list items use the shared /product/[slug] detail route.
-  stockPosts.forEach((post) => addPostRoute(post, 0.6));
+  // Stock-list items use the shared /equipment/[slug] detail route.
+  stockEquipments.forEach((equipment) => addEquipmentRoute(equipment, 0.6));
 
   if (Array.isArray(categories)) {
     const categoriesById = new Map(categories.map((category) => [String(category._id), category]));

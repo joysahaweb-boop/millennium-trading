@@ -1,4 +1,4 @@
-const { extractInteractionText, parseSeoDraftJson, normalizeSeoDraft } = require('../routes/posts');
+const { extractInteractionText, parseSeoDraftJson, normalizeSeoDraft } = require('../routes/equipments');
 
 describe('Gemini Interactions text output extraction', () => {
   it('reads the final model_output step and ignores thought steps', () => {

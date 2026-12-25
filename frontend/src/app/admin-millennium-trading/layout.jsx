@@ -58,16 +58,16 @@ export default function AdminSidebar({ children }) {
 
   const navGroups = [
     {
-      name: "Post",
+      name: "Equipment",
       items: [
         {
-          name: "All Posts",
-          href: "/admin-millennium-trading/posts",
+          name: "All Equipments",
+          href: "/admin-millennium-trading/equipments",
           icon: FileText,
         },
         {
           name: "AI SEO",
-          href: "/admin-millennium-trading/seo",
+          href: "/admin-millennium-trading/equipment-seo",
           icon: SearchCheck,
         },
         {

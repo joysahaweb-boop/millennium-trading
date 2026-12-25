@@ -1,6 +1,6 @@
 import { getApiUrl } from '../../lib/apiUrl';
 import PublicPageShell, { getSiteSettings } from '../../components/PublicPageShell';
-import PostLoop from '../../components/common/PostLoop';
+import PostLoop from '../../components/common/EquipmentLoop';
 
 const API = getApiUrl();
 
@@ -19,7 +19,7 @@ async function getPublishedPosts() {
 }
 
 export default async function BlogPage() {
-  const [settings, posts] = await Promise.all([getSiteSettings(), getPublishedPosts()]);
+  const [settings, equipments] = await Promise.all([getSiteSettings(), getPublishedPosts()]);
 
   return (
     <PublicPageShell settings={settings}>
@@ -32,7 +32,7 @@ export default async function BlogPage() {
             Explore expert insights, company updates, and technical guides.
           </p>
         </div>
-        <PostLoop posts={posts} />
+        <PostLoop equipments={equipments} />
       </div>
     </PublicPageShell>
   );

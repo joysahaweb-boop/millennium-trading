@@ -1,4 +1,4 @@
-import { cleanPostContent } from '../src/app/blog/[slug]/SinglePostContent';
+import { cleanPostContent } from '../src/app/equipment/[slug]/SingleEquipmentContent';
 
 jest.mock('sanitize-html', () => jest.fn((html, options) => {
   expect(options.allowedTags).not.toContain('script');
@@ -10,7 +10,7 @@ jest.mock('sanitize-html', () => jest.fn((html, options) => {
   });
 }));
 
-describe('WordPress post HTML sanitizer', () => {
+describe('WordPress equipment HTML sanitizer', () => {
   it('keeps normal formatting and removes scripts and unsafe link schemes', () => {
     const safe = cleanPostContent('<h2>Machine</h2><p><strong>Good</strong> <a href="javascript:alert(1)">details</a></p><script>alert(1)</script>');
     expect(safe).toContain('<h2>Machine</h2>');

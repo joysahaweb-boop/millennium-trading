@@ -1,6 +1,6 @@
 "use client";
 
-import { getApiUrl } from '../../lib/apiUrl';
+import { getApiUrl } from "../../lib/apiUrl";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -17,8 +17,8 @@ function resolveImage(path) {
   return optimizeCloudinaryUrl(resolved, 800);
 }
 
-function excerptFor(post) {
-  const text = String(post.excerpt || post.content || "")
+function excerptFor(equipment) {
+  const text = String(equipment.excerpt || equipment.content || "")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/\s+/g, " ")
@@ -42,7 +42,7 @@ export default function SparePartsListing({
     Math.max(1, Number(settings.sparePartsPageSize) || pageSizeLimit),
   );
   const selectedPostIds = useMemo(
-    () => (settings.sparePartsPosts || []).map((post) => post._id || post),
+    () => (settings.sparePartsPosts || []).map((equipment) => equipment._id || equipment),
     [settings.sparePartsPosts],
   );
   const selectedCategoryIds = useMemo(
@@ -55,18 +55,18 @@ export default function SparePartsListing({
   const filteredPosts = useMemo(() => {
     if (settings.sparePartsAllPosts) return allPosts;
     if (selectedPostIds.length && !selectedCategoryIds.length)
-      return allPosts.filter((post) => selectedPostIds.includes(post._id));
+      return allPosts.filter((equipment) => selectedPostIds.includes(equipment._id));
     if (selectedCategoryIds.length && !selectedPostIds.length)
-      return allPosts.filter((post) =>
-        post.categories?.some((category) =>
+      return allPosts.filter((equipment) =>
+        equipment.categories?.some((category) =>
           selectedCategoryIds.includes(category._id),
         ),
       );
     if (selectedPostIds.length && selectedCategoryIds.length)
       return allPosts.filter(
-        (post) =>
-          selectedPostIds.includes(post._id) ||
-          post.categories?.some((category) =>
+        (equipment) =>
+          selectedPostIds.includes(equipment._id) ||
+          equipment.categories?.some((category) =>
             selectedCategoryIds.includes(category._id),
           ),
       );
@@ -95,7 +95,7 @@ export default function SparePartsListing({
               : styles.empty
           }
         >
-          No products found.
+          No equipment found.
         </p>
       ) : (
         <div
@@ -105,47 +105,47 @@ export default function SparePartsListing({
               : styles.grid
           }
         >
-          {paginatedPosts.map((post) => {
-            const date = post.publishedAt ? new Date(post.publishedAt) : null;
+          {paginatedPosts.map((equipment) => {
+            const date = equipment.publishedAt ? new Date(equipment.publishedAt) : null;
             return (
               <article
-                key={post._id}
+                key={equipment._id}
                 className={
                   tw
                     ? "relative flex min-w-0 flex-col overflow-hidden bg-[#fff] text-[#111]"
                     : styles.card
                 }
               >
-                {post.categories?.[0] && (
+                {equipment.categories?.[0] && (
                   <Link
                     className={
                       tw
                         ? "absolute left-3 top-3 z-10 bg-[#ffb716] px-2.5 py-1.5 text-xs font-semibold leading-tight text-[#111] no-underline"
                         : styles.category
                     }
-                    href={`/category/${post.categories[0].parent?.slug ? `${post.categories[0].parent.slug}/` : ""}${post.categories[0].slug}/`}
+                    href={`/category/${equipment.categories[0].parent?.slug ? `${equipment.categories[0].parent.slug}/` : ""}${equipment.categories[0].slug}/`}
                   >
-                    {post.categories[0].name}
+                    {equipment.categories[0].name}
                   </Link>
                 )}
                 <Link
-                  href={`/product/${post.slug}`}
+                  href={`/equipment/${equipment.slug}`}
                   className={
                     tw
                       ? "block aspect-[1.58/1] overflow-hidden bg-[#fff]"
                       : styles.imageLink
                   }
-                  aria-label={`Read ${post.title}`}
+                  aria-label={`Read ${equipment.title}`}
                 >
-                  {post.featuredImage ? (
+                  {equipment.featuredImage ? (
                     <img
                       className={
                         tw
                           ? "block h-full w-full object-cover transition-transform duration-300 hover:scale-[1.035]"
                           : ""
                       }
-                      src={resolveImage(post.featuredImage)}
-                      alt={post.imageAlt || post.title}
+                      src={resolveImage(equipment.featuredImage)}
+                      alt={equipment.imageAlt || equipment.title}
                       loading="lazy"
                     />
                   ) : (
@@ -173,9 +173,9 @@ export default function SparePartsListing({
                           : ""
                       }
                     >
-                      <Link href={`/product/${post.slug}`}>{post.title}</Link>
+                      <Link href={`/equipment/${equipment.slug}`}>{equipment.title}</Link>
                     </h2>
-                    {excerptFor(post) && (
+                    {excerptFor(equipment) && (
                       <p
                         className={
                           tw
@@ -183,7 +183,7 @@ export default function SparePartsListing({
                             : styles.excerpt
                         }
                       >
-                        {excerptFor(post)}
+                        {excerptFor(equipment)}
                       </p>
                     )}
                   </div>
@@ -194,9 +194,9 @@ export default function SparePartsListing({
                           ? "self-start text-sm font-semibold text-[#ffb716] no-underline"
                           : styles.readMore
                       }
-                      href={`/product/${post.slug}`}
+                      href={`/equipment/${equipment.slug}`}
                     >
-                      Read More <span aria-hidden="true">»</span>
+                      View Machine details <span aria-hidden="true">»</span>
                     </Link>
                     <div
                       className={
@@ -236,7 +236,7 @@ export default function SparePartsListing({
               ? "mx-auto mt-9 flex flex-wrap items-center justify-center gap-2 text-[#ffb716]"
               : styles.pagination
           }
-          aria-label="Posts pages"
+          aria-label="Equipments pages"
         >
           <button
             className={

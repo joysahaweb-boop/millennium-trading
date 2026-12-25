@@ -3,7 +3,7 @@ const cloudinary = require('cloudinary').v2;
 const auth = require('../middleware/auth');
 const { mediaUpload } = require('../middleware/upload');
 const MediaAsset = require('../models/MediaAsset');
-const Post = require('../models/Post');
+const Equipment = require('../models/Equipment');
 const { cloudinaryUrlReferencesPublicId } = require('../utils/cloudinaryPublicId');
 
 const router = express.Router();
@@ -60,8 +60,8 @@ router.get('/', async (req, res) => {
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 60));
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const attachmentFilter = req.query.attachment;
-    const postImages = await Post.find({ $or: [{ featuredImage: { $nin: ['', null] } }, { gallery: { $exists: true, $ne: [] } }] }).select('featuredImage gallery').lean();
-    const referencedUrls = [...new Set(postImages.flatMap((post) => [post.featuredImage, ...(post.gallery || [])]).filter((url) => typeof url === 'string' && url))];
+    const postImages = await Equipment.find({ $or: [{ featuredImage: { $nin: ['', null] } }, { gallery: { $exists: true, $ne: [] } }] }).select('featuredImage gallery').lean();
+    const referencedUrls = [...new Set(postImages.flatMap((equipment) => [equipment.featuredImage, ...(equipment.gallery || [])]).filter((url) => typeof url === 'string' && url))];
     const libraryAssets = await MediaAsset.find({}).select('_id publicId secureUrl').lean();
     const matchingIds = libraryAssets.filter((asset) => referencedUrls.some((url) => cloudinaryUrlReferencesPublicId(url, asset.publicId, asset.secureUrl))).map((asset) => asset._id);
     if (attachmentFilter === 'attached' || attachmentFilter === 'unattached') {

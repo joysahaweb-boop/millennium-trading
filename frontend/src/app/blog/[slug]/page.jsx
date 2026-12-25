@@ -1,6 +1,6 @@
 import { permanentRedirect } from 'next/navigation';
 
-export default async function LegacyBlogProductPage({ params }) {
+export default async function LegacyBlogEquipmentPage({ params }) {
   const { slug } = await params;
-  permanentRedirect(`/product/${encodeURIComponent(slug)}`);
+  permanentRedirect(`/equipment/${encodeURIComponent(slug)}`);
 }

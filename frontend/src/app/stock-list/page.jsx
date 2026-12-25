@@ -5,15 +5,6 @@ import PublicPageShell, {
 import SparePartsListing from "../../components/common/SparePartsListing";
 
 const API = getApiUrl();
-const STOCK_CATEGORY_ORDER = [
-  "Press",
-  "Packaging",
-  "Post Press / Bindery",
-  "Pre Press",
-  "Miscellaneous",
-  "Web Press",
-];
-
 export const metadata = {
   title: "Stock List | Millennium Trading",
   description:
@@ -27,32 +18,19 @@ async function getPublishedPosts() {
     });
     if (!response.ok) return [];
     const data = await response.json();
-    return Array.isArray(data) ? data : data.posts || [];
+    return Array.isArray(data) ? data : data.equipments || [];
   } catch {
     return [];
   }
 }
 
 export default async function StockListPage() {
-  const [settings, posts] = await Promise.all([
+  const [settings, equipments] = await Promise.all([
     getSiteSettings(),
     getPublishedPosts(),
   ]);
   const stockCategories = settings.stockListCategories || [];
-  const orderedStockCategories = [
-    ...STOCK_CATEGORY_ORDER.flatMap((name) => {
-      const category = stockCategories.find(
-        (item) => item.name?.trim().toLowerCase() === name.toLowerCase(),
-      );
-      return category ? [category] : [];
-    }),
-    ...stockCategories.filter(
-      (category) =>
-        !STOCK_CATEGORY_ORDER.some(
-          (name) => category.name?.trim().toLowerCase() === name.toLowerCase(),
-        ),
-    ),
-  ];
+  const orderedStockCategories = stockCategories;
 
   return (
     <PublicPageShell settings={settings}>
@@ -97,7 +75,7 @@ export default async function StockListPage() {
         </div>
 
         {/* POST LIST */}
-        <section aria-label="Stock list posts">
+        <section aria-label="Stock list equipments">
           {/* Section Title Banner */}
           <div className="mb-12 flex h-[150px] w-full items-center justify-center border border-white/10 bg-[#1a1a1a] px-6 text-center lg:h-[320px]">
             <h2 className="text-[32px] font-semibold uppercase leading-[1.12] tracking-[0.04em] text-white md:text-[48px]">
@@ -108,11 +86,11 @@ export default async function StockListPage() {
           <SparePartsListing
             settings={{
               sparePartsAllPosts: false,
-              sparePartsPosts: settings.stockListPosts || [],
+              sparePartsPosts: [],
               sparePartsCategories: settings.stockListCategories || [],
               sparePartsPageSize: 15,
             }}
-            allPosts={posts}
+            allPosts={equipments}
             pageSizeLimit={15}
             tailwindOnly
           />

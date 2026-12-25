@@ -25,9 +25,9 @@ function analyzeSEO(postData) {
   const imageAlt = (postData.imageAlt || '').trim();
 
   // 1. Focus Keyword Check
-  if (!focusKeyword) suggestions.push('Set a focus keyword for this post.');
+  if (!focusKeyword) suggestions.push('Set a focus keyword for this equipment.');
   else if (!title.toLowerCase().includes(focusKeyword)) {
-    suggestions.push(`Include your focus keyword ("${focusKeyword}") in the post title.`);
+    suggestions.push(`Include your focus keyword ("${focusKeyword}") in the equipment title.`);
   }
 
   // 2. Meta Description Length Check (120 - 160 characters)
@@ -45,7 +45,7 @@ function analyzeSEO(postData) {
 
   // 5. Featured Image & Alt Text Check
   if (!featuredImage) {
-    suggestions.push("Add a featured image to make the post visually appealing.");
+    suggestions.push("Add a featured image to make the equipment visually appealing.");
   } else {
     if (!imageAlt) suggestions.push('Add alt text to your featured image for better accessibility and SEO.');
   }

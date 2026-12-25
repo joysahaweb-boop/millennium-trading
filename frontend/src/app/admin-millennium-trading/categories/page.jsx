@@ -3,6 +3,8 @@
 import { getApiUrl } from '../../../lib/apiUrl';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { Eye } from 'lucide-react';
 
 const API = getApiUrl();
 const emptyForm = { name: '', slug: '', description: '', parent: '' };
@@ -101,7 +103,7 @@ export default function CategoriesPage() {
             <option value="">None</option>
             {roots.filter((item) => item._id !== edit).map((item) => <option key={item._id} value={item._id}>{item.name}</option>)}
           </select>
-          <p className="text-sm text-slate-600 mb-4">Choose a parent to make this a subcategory. Subcategories can be assigned to posts like regular categories.</p>
+          <p className="text-sm text-slate-600 mb-4">Choose a parent to make this a subcategory. Subcategories can be assigned to equipments like regular categories.</p>
           <label className="block font-semibold mb-2" htmlFor="category-description">Description</label>
           <textarea id="category-description" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className="w-full border p-3 rounded mb-4" rows="4" />
           <button className="bg-slate-900 text-white rounded p-3 font-bold w-full">{edit ? 'Save changes' : 'Add category'}</button>
@@ -110,7 +112,7 @@ export default function CategoriesPage() {
 
         <div className="lg:col-span-2 wp-card overflow-x-auto">
           <table className="w-full text-left">
-            <thead><tr className="border-b"><th className="p-3">Name</th><th className="p-3">Slug</th><th className="p-3">Posts</th><th className="p-3">Actions</th></tr></thead>
+            <thead><tr className="border-b"><th className="p-3">Name</th><th className="p-3">Slug</th><th className="p-3">Equipments</th><th className="p-3">Actions</th></tr></thead>
             <tbody>
               {loading && <tr><td colSpan="4" className="p-4">Loading categories…</td></tr>}
               {!loading && orderedItems.map((item) => {
@@ -120,6 +122,7 @@ export default function CategoriesPage() {
                   <td className="p-3">{item.slug}</td>
                   <td className="p-3">{item.postCount || 0}</td>
                   <td className="p-3 whitespace-nowrap">
+                    <Link href={`/admin-millennium-trading/equipments?category=${item._id}`} className="mr-4 inline-flex items-center gap-1 text-slate-700 underline" aria-label={`View equipments in ${item.name}`}><Eye className="h-4 w-4" />View</Link>
                     <button onClick={() => { setEdit(item._id); setForm({ name: item.name, slug: item.slug, description: item.description || '', parent: item.parent?._id || '' }); }} className="underline mr-4">Edit</button>
                     <button onClick={() => remove(item)} className="text-red-700 underline">Delete</button>
                   </td>

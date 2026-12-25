@@ -23,7 +23,7 @@ async function getPublishedPosts() {
     const response = await fetch(`${API}/public`, { next: { revalidate: 30 } });
     if (!response.ok) return [];
     const data = await response.json();
-    return Array.isArray(data) ? data : data.posts || [];
+    return Array.isArray(data) ? data : data.equipments || [];
   } catch {
     return [];
   }
@@ -40,21 +40,45 @@ async function getCategories() {
   }
 }
 
+async function getSliderEquipments() {
+  try {
+    const response = await fetch(`${API}/public?category=slider&limit=8`, { next: { revalidate: 30 } });
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data) ? data : data.equipments || [];
+  } catch {
+    return [];
+  }
+}
+
+async function getShowcaseEquipments() {
+  try {
+    const response = await fetch(`${API}/public?category=showcase&limit=100`, { next: { revalidate: 30 } });
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data) ? data : data.equipments || [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function HomePage({ searchParams }) {
   const resolvedSearchParams = await searchParams;
   const searchQuery = String(resolvedSearchParams?.s || resolvedSearchParams?.search || '').trim();
-  const [settings, posts, categories] = await Promise.all([
+  const [settings, equipments, categories, sliderEquipments, showcaseEquipments] = await Promise.all([
     getSiteSettings(),
     searchQuery
       ? fetch(`${API}/public?search=${encodeURIComponent(searchQuery)}`, { cache: 'no-store' }).then(async (response) => {
           if (!response.ok) return [];
           const data = await response.json();
-          return Array.isArray(data) ? data : data.posts || [];
+          return Array.isArray(data) ? data : data.equipments || [];
         }).catch(() => [])
       : getPublishedPosts(),
     searchQuery ? Promise.resolve([]) : getCategories(),
+    searchQuery ? Promise.resolve([]) : getSliderEquipments(),
+    searchQuery ? Promise.resolve([]) : getShowcaseEquipments(),
   ]);
-  if (searchQuery) return <SearchResults settings={settings} query={searchQuery} posts={posts} />;
+  if (searchQuery) return <SearchResults settings={settings} query={searchQuery} equipments={equipments} />;
   const homeSectionSettings = Object.fromEntries([
     'homeAboutImageUrl', 'homeAboutImageAlt', 'homeAboutHeading', 'homeAboutSubheading',
     'homeAboutParagraph1', 'homeAboutParagraph2', 'homeAboutParagraph3', 'homeAboutParagraph4',
@@ -63,9 +87,9 @@ export default async function HomePage({ searchParams }) {
   return <div id="top" className="site-shell flex flex-col">
     <SiteHeader initialSettings={getHeaderSettings(settings)}/>
     <main className="flex-1 w-full">
-      <Hero posts={posts}/>
-      <HomeArticles initialPosts={posts}/>
-      <HomeBelowLatest posts={posts} settings={homeSectionSettings} initialCategories={categories} logoSlides={settings.aboutLogoSlides || []} />
+      <Hero equipments={sliderEquipments}/>
+      <HomeArticles initialPosts={showcaseEquipments}/>
+      <HomeBelowLatest equipments={equipments} settings={homeSectionSettings} initialCategories={categories} logoSlides={settings.aboutLogoSlides || []} />
     </main>
     <SiteFooter settings={getFooterSettings(settings)}/>
   </div>;

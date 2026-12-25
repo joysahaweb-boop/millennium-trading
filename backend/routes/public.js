@@ -1,5 +1,5 @@
 const express = require('express');
-const Post = require('../models/Post');
+const Equipment = require('../models/Equipment');
 const Category = require('../models/Category');
 
 const router = express.Router();
@@ -19,7 +19,7 @@ async function categoryAndDescendantIds(categoryId) {
   return [...ids];
 }
 
-// 1. Get All Published Posts (Home Page / Public API)
+// 1. Get All Published Equipments (Home Page / Public API)
 router.get('/', async (req, res) => {
   try {
     res.set('Cache-Control', PUBLIC_CACHE);
@@ -48,45 +48,45 @@ router.get('/', async (req, res) => {
     const pageSize = Math.min(100, Math.max(1, parseInt(String(limit || '20'), 10)));
     const skip = (pageNum - 1) * pageSize;
 
-    const [posts, total] = await Promise.all([
-      Post.find(query)
+    const [equipments, total] = await Promise.all([
+      Equipment.find(query)
         .select('title slug excerpt featuredImage imageAlt categories status publishedAt views averageTimeSpentSeconds')
         .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
         .sort({ publishedAt: -1, createdAt: -1 })
         .skip(skip)
         .limit(pageSize),
-      Post.countDocuments(query)
+      Equipment.countDocuments(query)
     ]);
 
     res.json({
-      posts,
+      equipments,
       total,
       page: pageNum,
       pages: Math.ceil(total / pageSize),
       limit: pageSize
     });
   } catch (err) {
-    console.error('Fetch public posts error:', err);
-    res.status(500).json({ error: 'Failed to fetch public posts.' });
+    console.error('Fetch public equipments error:', err);
+    res.status(500).json({ error: 'Failed to fetch public equipments.' });
   }
 });
 
-// 2. Get Single Published Post by Slug (Single Post Page & SEO Metadata)
+// 2. Get Single Published Equipment by Slug (Single Equipment Page & SEO Metadata)
 router.get('/:slug', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const post = await Post.findOne({ slug: req.params.slug, status: 'Published' })
+    const equipment = await Equipment.findOne({ slug: req.params.slug, status: 'Published' })
       .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
-      .populate('relatedProducts', 'title slug featuredImage imageAlt');
+      .populate('relatedEquipments', 'title slug featuredImage imageAlt');
 
-    if (!post) {
-      return res.status(404).json({ error: 'Post not found or not published.' });
+    if (!equipment) {
+      return res.status(404).json({ error: 'Equipment not found or not published.' });
     }
 
-    res.json(post);
+    res.json(equipment);
   } catch (err) {
-    console.error('Fetch public post error:', err);
-    res.status(500).json({ error: 'Failed to fetch post.' });
+    console.error('Fetch public equipment error:', err);
+    res.status(500).json({ error: 'Failed to fetch equipment.' });
   }
 });
 
@@ -96,7 +96,7 @@ router.post('/:slug/analytics', async (req, res) => {
     const { timeSpentSeconds } = req.body;
     const additionalTime = Math.min(86400, Math.max(0, Number(timeSpentSeconds) || 0));
 
-    const post = await Post.findOneAndUpdate(
+    const equipment = await Equipment.findOneAndUpdate(
       { slug: req.params.slug, status: 'Published' },
       {
         $inc: { views: 1, totalTimeSpentSeconds: additionalTime },
@@ -105,14 +105,14 @@ router.post('/:slug/analytics', async (req, res) => {
       { new: true, select: 'views totalTimeSpentSeconds averageTimeSpentSeconds slug' }
     );
 
-    if (!post) {
-      return res.status(404).json({ error: 'Post not found.' });
+    if (!equipment) {
+      return res.status(404).json({ error: 'Equipment not found.' });
     }
 
-    post.averageTimeSpentSeconds = post.views > 0 ? post.totalTimeSpentSeconds / post.views : 0;
-    await post.save();
+    equipment.averageTimeSpentSeconds = equipment.views > 0 ? equipment.totalTimeSpentSeconds / equipment.views : 0;
+    await equipment.save();
 
-    res.json({ success: true, views: post.views, averageTimeSpentSeconds: post.averageTimeSpentSeconds });
+    res.json({ success: true, views: equipment.views, averageTimeSpentSeconds: equipment.averageTimeSpentSeconds });
   } catch (err) {
     console.error('Analytics tracking error:', err);
     res.status(500).json({ error: 'Failed to record analytics.' });

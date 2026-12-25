@@ -25,10 +25,12 @@ router.get('/', async (req, res) => {
     const [stockCategories, spareCategories, stockPosts, sparePosts] = await Promise.all([
       require('../models/Category').find({ _id: { $in: settings.stockListCategories || [] } }).select('name slug parent').populate('parent', 'name slug').lean(),
       require('../models/Category').find({ _id: { $in: settings.sparePartsCategories || [] } }).select('name slug parent').populate('parent', 'name slug').lean(),
-      require('../models/Post').find({ _id: { $in: settings.stockListPosts || [] }, status: 'Published' }).select('title slug featuredImage imageAlt excerpt categories').sort({ publishedAt: -1 }).lean(),
-      require('../models/Post').find({ _id: { $in: settings.sparePartsPosts || [] }, status: 'Published' }).select('title slug featuredImage imageAlt excerpt categories').sort({ publishedAt: -1 }).lean(),
+      require('../models/Equipment').find({ _id: { $in: settings.stockListPosts || [] }, status: 'Published' }).select('title slug featuredImage imageAlt excerpt categories').sort({ publishedAt: -1 }).lean(),
+      require('../models/Equipment').find({ _id: { $in: settings.sparePartsPosts || [] }, status: 'Published' }).select('title slug featuredImage imageAlt excerpt categories').sort({ publishedAt: -1 }).lean(),
     ]);
-    publicSettings.stockListCategories = stockCategories;
+    const stockCategoryOrder = (settings.stockListCategories || []).map((item) => String(item?._id || item));
+    const stockCategoriesById = new Map(stockCategories.map((category) => [String(category._id), category]));
+    publicSettings.stockListCategories = stockCategoryOrder.map((id) => stockCategoriesById.get(id)).filter(Boolean);
     publicSettings.sparePartsCategories = spareCategories;
     publicSettings.stockListPosts = stockPosts;
     publicSettings.sparePartsPosts = sparePosts;
@@ -145,7 +147,7 @@ router.put('/', auth, async (req, res) => {
           .map((slide) => ({ url: slide.url.trim(), alt: String(slide.alt || '').trim().slice(0, 160) }));
       }
       if (['stockListCategories', 'stockListPosts', 'sparePartsCategories', 'sparePartsPosts', 'homeBrowseCategoryIds', 'homeBrowseManufacturerIds'].includes(field) && Array.isArray(req.body[field])) {
-        values[field] = [...new Set(req.body[field].map(String).filter((id) => /^[0-9a-fA-F]{24}$/.test(id)))];
+        values[field] = [...new Set(req.body[field].map((item) => item && typeof item === 'object' ? item._id : item).map(String).filter((id) => /^[0-9a-fA-F]{24}$/.test(id)))];
       }
       if (field === 'sparePartsAllPosts' && typeof req.body[field] === 'boolean') values[field] = req.body[field];
       if (['stockListTitle', 'sparePartsTitle'].includes(field) && typeof req.body[field] === 'string') values[field] = req.body[field].trim();

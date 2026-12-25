@@ -90,7 +90,7 @@ app.use(
 // Routes
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/categories", require("./routes/categories"));
-app.use("/api/posts", require("./routes/posts"));
+app.use("/api/equipments", require("./routes/equipments"));
 app.use("/api/public", require("./routes/public"));
 app.use("/api/settings", require("./routes/settings"));
 app.use("/api/contact", require("./routes/contact"));

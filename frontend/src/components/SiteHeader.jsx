@@ -172,7 +172,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             <Link
               href="/"
               aria-label="Millennium Trading home"
-              className="flex h-[110px] w-1/5 shrink-0 items-center justify-start"
+              className="flex h-[95px] w-1/5 shrink-0 items-center justify-start"
             >
               {logo ? (
                 <img
@@ -458,7 +458,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             ref={searchInputRef}
             name="s"
             type="search"
-            placeholder="Search articles"
+            placeholder="Search equipment"
             className="min-h-[50px] w-full flex-1 bg-white px-5 text-lg text-black outline-none focus:ring-2 focus:ring-[#ffb716]"
           />
 

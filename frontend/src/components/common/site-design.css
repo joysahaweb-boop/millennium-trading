@@ -65,7 +65,7 @@
 .site-card a:hover {
   color: var(--site-gold);
 }
-.global-post-card {
+.global-equipment-card {
   overflow: hidden;
   background: #2e2e2e;
   border: 1px solid #3a3a3a;
@@ -73,18 +73,18 @@
     border-color 0.2s ease,
     transform 0.2s ease;
 }
-.global-post-card:hover {
+.global-equipment-card:hover {
   border-color: #ffb716;
   transform: translateY(-3px);
 }
-.global-post-image-link {
+.global-equipment-image-link {
   display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   background: #202020;
 }
-.global-post-image {
+.global-equipment-image {
   display: block;
   width: 100%;
   height: 100%;
@@ -92,10 +92,10 @@
   object-fit: cover;
   transition: transform 0.35s ease;
 }
-.global-post-card:hover .global-post-image {
+.global-equipment-card:hover .global-equipment-image {
   transform: scale(1.04);
 }
-.global-post-image-placeholder {
+.global-equipment-image-placeholder {
   background: radial-gradient(
     ellipse at 70% 35%,
     #4a402d 0%,
@@ -103,10 +103,10 @@
     #171717 100%
   );
 }
-.global-post-content {
+.global-equipment-content {
   padding: 14px 16px 16px;
 }
-.global-post-title {
+.global-equipment-title {
   display: -webkit-box;
   overflow: hidden;
   min-height: 2.8em;
@@ -120,11 +120,11 @@
   -webkit-line-clamp: 2;
   line-clamp: 3;
 }
-.global-post-title a {
+.global-equipment-title a {
   color: inherit;
   text-decoration: none;
 }
-.global-post-title a:hover {
+.global-equipment-title a:hover {
   color: #ffb716;
 }
 .site-category {
@@ -1351,7 +1351,7 @@ form[aria-label="Sell form"] textarea:required {
   border-left: 4px solid #c3c4c7;
   color: #50575e;
 }
-.post-title-input {
+.equipment-title-input {
   min-height: 76px;
   border-color: #dcdcde;
   color: #1d2327;
@@ -1361,12 +1361,12 @@ form[aria-label="Sell form"] textarea:required {
     sans-serif;
   box-shadow: 0 0 0 transparent;
 }
-.post-title-input:focus,
-.post-slug-editor input:focus {
+.equipment-title-input:focus,
+.equipment-slug-editor input:focus {
   border-color: #2271b1;
   outline: 1px solid #2271b1;
 }
-.post-permalink {
+.equipment-permalink {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1375,19 +1375,19 @@ form[aria-label="Sell form"] textarea:required {
   color: #646970;
   font-size: 14px;
 }
-.post-permalink-label {
+.equipment-permalink-label {
   font-weight: 600;
 }
-.post-permalink-url {
+.equipment-permalink-url {
   overflow: hidden;
   color: #2271b1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.post-permalink-url strong {
+.equipment-permalink-url strong {
   font-weight: 600;
 }
-.post-permalink-edit {
+.equipment-permalink-edit {
   padding: 4px 10px;
   border: 1px solid #2271b1;
   border-radius: 3px;
@@ -1395,10 +1395,10 @@ form[aria-label="Sell form"] textarea:required {
   color: #2271b1;
   cursor: pointer;
 }
-.post-permalink-edit:hover {
+.equipment-permalink-edit:hover {
   background: #f0f6fc;
 }
-.post-slug-editor {
+.equipment-slug-editor {
   display: grid;
   gap: 7px;
   max-width: 560px;
@@ -1490,11 +1490,11 @@ form[aria-label="Sell form"] textarea:required {
   background: #fff;
   color: #111;
 }
-.post-slug-editor input {
+.equipment-slug-editor input {
   border: 1px solid #8c8f94;
   background: #fff;
 }
-.post-slug-editor > span {
+.equipment-slug-editor > span {
   color: #646970;
   font-size: 12px;
 }
@@ -1865,21 +1865,18 @@ form[aria-label="Sell form"] textarea:required {
   background: var(--site-gold);
 }
 @media (max-width: 767px) {
-  .home-hero-title {
-    font-size: 32px;
-  }
   .home-hero {
     height: 430px;
     min-height: 430px;
   }
   .home-hero-title {
-    font-size: 28px;
+    font-size: 32px;
     line-height: 1.15;
   }
   .home-hero-cta {
     margin-top: 18px;
-    padding: 15px 30px;
-    font-size: 16px;
+    padding: 12px 22px;
+    font-size: 15px;
   }
   .home-hero-content {
     padding-bottom: 64px;
@@ -1894,7 +1891,7 @@ form[aria-label="Sell form"] textarea:required {
   }
 }
 
-/* ---------- Latest products / global post loop ---------- */
+/* ---------- Latest equipments / global equipment loop ---------- */
 
 .home-articles-title {
   text-align: center;
@@ -1904,32 +1901,32 @@ form[aria-label="Sell form"] textarea:required {
   text-transform: uppercase;
   margin-bottom: 32px;
 }
-.global-post-card {
+.global-equipment-card {
   background: #2e2e2e;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   transition: transform 250ms ease;
 }
-.global-post-card:hover {
+.global-equipment-card:hover {
   transform: translateY(-4px);
 }
-.global-post-image-link {
+.global-equipment-image-link {
   display: block;
 }
-.global-post-image {
+.global-equipment-image {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
 }
-.global-post-image-placeholder {
+.global-equipment-image-placeholder {
   background: linear-gradient(135deg, #3a3a3a, #232323);
 }
-.global-post-content {
+.global-equipment-content {
   padding: 14px 12px 18px;
 }
-.global-post-title {
+.global-equipment-title {
   font-family: "PT Sans", sans-serif;
   font-size: 16px;
   text-transform: capitalize;
@@ -1941,7 +1938,7 @@ form[aria-label="Sell form"] textarea:required {
   overflow: hidden;
   line-height: 1.35;
 }
-.global-post-title a:hover {
+.global-equipment-title a:hover {
   color: var(--site-gold);
 }
 
@@ -2009,18 +2006,18 @@ form[aria-label="Sell form"] textarea:required {
   padding: 0;
 }
 
-/* ---------- Single post / product details ---------- */
-.single-post-main {
+/* ---------- Single equipment / equipment details ---------- */
+.single-equipment-main {
   width: 100%;
   padding: 28px 0 64px;
   background: #000;
   color: #fff;
 }
-.single-post-wrap {
+.single-equipment-wrap {
   width: min(calc(100% - 40px), 1180px);
   margin: 0 auto;
 }
-.single-post-featured {
+.single-equipment-featured {
   display: block;
   width: 100%;
   max-height: 690px;
@@ -2029,7 +2026,7 @@ form[aria-label="Sell form"] textarea:required {
   object-position: center;
   background: #141414;
 }
-.single-post-title {
+.single-equipment-title {
   margin: 20px 0 18px;
   color: #fff;
   font:
@@ -2038,32 +2035,32 @@ form[aria-label="Sell form"] textarea:required {
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
-.single-post-summary {
+.single-equipment-summary {
   margin: 0 0 30px;
   color: #fff;
   font-size: 15px;
   line-height: 1.5;
 }
-.single-post-contact {
+.single-equipment-contact {
   margin: 28px 0 48px;
   color: #e7e7e7;
   font-size: 20px;
   font-weight: 500;
 }
-.single-post-contact a {
+.single-equipment-contact a {
   color: #1685e8;
   text-decoration: none;
 }
-.single-post-contact a:hover {
+.single-equipment-contact a:hover {
   text-decoration: underline;
 }
-.single-post-gallery {
+.single-equipment-gallery {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin: 50px 0;
 }
-.single-post-gallery-thumb {
+.single-equipment-gallery-thumb {
   display: block;
   overflow: hidden;
   aspect-ratio: 1.55 / 1;
@@ -2072,21 +2069,21 @@ form[aria-label="Sell form"] textarea:required {
   background: #202020;
   cursor: zoom-in;
 }
-.single-post-gallery-thumb img {
+.single-equipment-gallery-thumb img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 220ms ease;
 }
-.single-post-gallery-thumb:hover img {
+.single-equipment-gallery-thumb:hover img {
   transform: scale(1.045);
 }
-.single-post-video-section {
+.single-equipment-video-section {
   margin: 0 0 52px;
 }
-.single-post-video-section h2,
-.single-post-related h2 {
+.single-equipment-video-section h2,
+.single-equipment-related h2 {
   margin: 0 0 18px;
   color: #fff;
   font:
@@ -2094,21 +2091,21 @@ form[aria-label="Sell form"] textarea:required {
     Arial,
     sans-serif;
 }
-.single-post-video {
+.single-equipment-video {
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #101010;
 }
-.single-post-video iframe {
+.single-equipment-video iframe {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
 }
-.single-post-related {
+.single-equipment-related {
   margin: 32px 0 0;
 }
-.related-posts-grid {
+.related-equipments-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
@@ -2246,10 +2243,10 @@ form[aria-label="Sell form"] textarea:required {
   font-weight: 300;
   line-height: 1;
 }
-.related-posts-grid.is-sliding {
-  animation: related-posts-slide-in 360ms ease both;
+.related-equipments-grid.is-sliding {
+  animation: related-equipments-slide-in 360ms ease both;
 }
-@keyframes related-posts-slide-in {
+@keyframes related-equipments-slide-in {
   from {
     opacity: 0.45;
     transform: translateX(14px);
@@ -2260,11 +2257,11 @@ form[aria-label="Sell form"] textarea:required {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .related-posts-grid.is-sliding {
+  .related-equipments-grid.is-sliding {
     animation: none;
   }
 }
-.related-post-card {
+.related-equipment-card {
   min-width: 0;
   overflow: hidden;
   background: #292929;
@@ -2275,19 +2272,19 @@ form[aria-label="Sell form"] textarea:required {
     transform 180ms ease,
     background-color 180ms ease;
 }
-.related-post-card:hover {
+.related-equipment-card:hover {
   transform: translateY(-3px);
   background: #363636;
 }
-.related-post-card > img,
-.related-post-placeholder {
+.related-equipment-card > img,
+.related-equipment-placeholder {
   display: block;
   width: 100%;
   aspect-ratio: 1.12 / 1;
   object-fit: cover;
   background: linear-gradient(135deg, #353535, #171717);
 }
-.related-post-card-title {
+.related-equipment-card-title {
   display: -webkit-box;
   min-height: 62px;
   overflow: hidden;
@@ -2301,14 +2298,14 @@ form[aria-label="Sell form"] textarea:required {
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
-.related-posts-controls {
+.related-equipments-controls {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 14px;
   margin-top: 16px;
 }
-.related-posts-controls > button {
+.related-equipments-controls > button {
   display: grid;
   width: 30px;
   height: 30px;
@@ -2319,20 +2316,20 @@ form[aria-label="Sell form"] textarea:required {
   color: #fff;
   cursor: pointer;
 }
-.related-posts-controls > button:hover {
+.related-equipments-controls > button:hover {
   border-color: var(--site-gold);
   color: var(--site-gold);
 }
-.related-posts-controls > button svg {
+.related-equipments-controls > button svg {
   width: 15px;
   height: 15px;
 }
-.related-posts-dots {
+.related-equipments-dots {
   display: flex;
   align-items: center;
   gap: 7px;
 }
-.related-posts-dots button {
+.related-equipments-dots button {
   width: 7px;
   height: 7px;
   padding: 0;
@@ -2341,7 +2338,7 @@ form[aria-label="Sell form"] textarea:required {
   background: #5a5a5a;
   cursor: pointer;
 }
-.related-posts-dots button.is-active {
+.related-equipments-dots button.is-active {
   background: var(--site-gold);
 }
 .gallery-lightbox-open {
@@ -2402,21 +2399,21 @@ form[aria-label="Sell form"] textarea:required {
   font-size: 14px;
 }
 @media (max-width: 700px) {
-  .single-post-wrap {
+  .single-equipment-wrap {
     width: min(calc(100% - 28px), 1180px);
   }
-  .single-post-main {
+  .single-equipment-main {
     padding-top: 16px;
   }
-  .single-post-featured {
+  .single-equipment-featured {
     aspect-ratio: 1.15 / 1;
   }
-  .single-post-gallery {
+  .single-equipment-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
     margin-bottom: 36px;
   }
-  .related-posts-grid {
+  .related-equipments-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const postSchema = new mongoose.Schema({
+const equipmentSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true },
   slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
   content: { type: String, required: true },
@@ -9,9 +9,9 @@ const postSchema = new mongoose.Schema({
   imageAlt: { type: String, default: '' },
   gallery: [{ type: String }],
   youtubeUrl: { type: String, default: '' },
-  // relatedProducts from ACF are external product IDs, not references to other Posts
-  // Store as array of objects with id/title/slug for external product references
-  relatedProducts: [{ type: mongoose.Schema.Types.Mixed }],
+  // relatedEquipments from ACF are external equipment IDs, not references to other Equipments
+  // Store as array of objects with id/title/slug for external equipment references
+  relatedEquipments: [{ type: mongoose.Schema.Types.Mixed }],
   categories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Category' }],
   status: { type: String, enum: ['Draft', 'Published', 'publish', 'draft'], default: 'Draft' },
   
@@ -36,11 +36,11 @@ const postSchema = new mongoose.Schema({
 });
 
 // Support the common public feed/category queries and admin status filters.
-postSchema.index({ status: 1, publishedAt: -1, createdAt: -1 });
-postSchema.index({ categories: 1, status: 1, publishedAt: -1, createdAt: -1 });
+equipmentSchema.index({ status: 1, publishedAt: -1, createdAt: -1 });
+equipmentSchema.index({ categories: 1, status: 1, publishedAt: -1, createdAt: -1 });
 
 // Update the updatedAt timestamp on save
-postSchema.pre('save', function(next) {
+equipmentSchema.pre('save', function(next) {
   this.updatedAt = Date.now();
   if (this.status === 'Published' && !this.publishedAt) {
     this.publishedAt = Date.now();
@@ -48,4 +48,4 @@ postSchema.pre('save', function(next) {
   next();
 });
 
-module.exports = mongoose.model('Post', postSchema);
+module.exports = mongoose.model('Equipment', equipmentSchema, 'posts');

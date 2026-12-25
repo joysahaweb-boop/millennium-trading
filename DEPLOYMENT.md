@@ -51,7 +51,7 @@ credentials or tokens.
 
 - Public: `/`, `/stock-list`, `/spare-parts`, `/category/categories/one-color`, and
   a `/blog/<slug>` page.
-- Admin: login, edit/save a post, and open the Media Library. Test an upload and
+- Admin: login, edit/save a equipment, and open the Media Library. Test an upload and
   deletion only with a disposable image.
 - Forms: submit test Contact/Sell entries and verify Admin → All Forms.
 - Confirm browser CORS errors are absent, the admin login is not prefilled with a

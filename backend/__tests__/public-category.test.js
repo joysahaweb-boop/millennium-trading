@@ -7,27 +7,27 @@ jest.mock('../models/Category', () => ({
   find: jest.fn(() => ({ select: jest.fn().mockResolvedValue([]) })),
 }));
 
-jest.mock('../models/Post', () => ({
+jest.mock('../models/Equipment', () => ({
   find: jest.fn(() => ({
     select: jest.fn().mockReturnThis(),
     populate: jest.fn().mockReturnThis(),
     sort: jest.fn().mockReturnThis(),
     skip: jest.fn().mockReturnThis(),
-    limit: jest.fn().mockResolvedValue([{ _id: 'p1', title: 'Imported post' }]),
+    limit: jest.fn().mockResolvedValue([{ _id: 'p1', title: 'Imported equipment' }]),
   })),
   countDocuments: jest.fn().mockResolvedValue(1),
 }));
 
 const Category = require('../models/Category');
-const Post = require('../models/Post');
+const Equipment = require('../models/Equipment');
 
-describe('Public category post filtering', () => {
+describe('Public category equipment filtering', () => {
   const app = express();
   app.use('/api/public', publicRouter);
 
   beforeEach(() => jest.clearAllMocks());
 
-  it('returns posts for the selected category and nested descendants', async () => {
+  it('returns equipments for the selected category and nested descendants', async () => {
     Category.findOne.mockResolvedValue({ _id: 'root-category', slug: 'one-color' });
     Category.find.mockReturnValue({
       select: jest.fn(() => ({
@@ -43,7 +43,7 @@ describe('Public category post filtering', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.total).toBe(1);
-    expect(response.body.posts).toHaveLength(1);
-    expect(Post.find).toHaveBeenCalledWith(expect.objectContaining({ categories: { $in: ['root-category', 'child', 'grandchild'] } }));
+    expect(response.body.equipments).toHaveLength(1);
+    expect(Equipment.find).toHaveBeenCalledWith(expect.objectContaining({ categories: { $in: ['root-category', 'child', 'grandchild'] } }));
   });
 });

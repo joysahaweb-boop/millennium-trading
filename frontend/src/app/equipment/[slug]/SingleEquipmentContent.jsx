@@ -100,17 +100,17 @@ function getYouTubeId(value = "") {
   return "";
 }
 
-export default function SinglePostContent({ post, posts = [] }) {
+export default function SingleEquipmentContent({ equipment, equipments = [] }) {
   const [lightboxIndex, setLightboxIndex] = useState(-1);
   const gallery = useMemo(
-    () => (post.gallery || []).map(imageUrl),
-    [post.gallery],
+    () => (equipment.gallery || []).map(imageUrl),
+    [equipment.gallery],
   );
-  const featuredImage = imageUrl(post.featuredImage);
-  const videoId = getYouTubeId(post.youtubeUrl);
+  const featuredImage = imageUrl(equipment.featuredImage);
+  const videoId = getYouTubeId(equipment.youtubeUrl);
   const safeContent = useMemo(
-    () => cleanPostContent(post.content),
-    [post.content],
+    () => cleanPostContent(equipment.content),
+    [equipment.content],
   );
 
   const closeLightbox = useCallback(() => setLightboxIndex(-1), []);
@@ -139,41 +139,41 @@ export default function SinglePostContent({ post, posts = [] }) {
   }, [lightboxIndex, closeLightbox, moveLightbox]);
 
   return (
-    <div className="single-post-wrap">
+    <div className="single-equipment-wrap">
       {featuredImage && (
         <img
-          className="single-post-featured"
+          className="single-equipment-featured"
           src={featuredImage}
-          alt={post.imageAlt || post.title}
+          alt={equipment.imageAlt || equipment.title}
         />
       )}
-      <h1 className="single-post-title">{post.title}</h1>
-      {post.excerpt && <p className="single-post-summary">{post.excerpt}</p>}
+      <h1 className="single-equipment-title">{equipment.title}</h1>
+      {equipment.excerpt && <p className="single-equipment-summary">{equipment.excerpt}</p>}
 
       {safeContent && (
         <article
-          className="single-post-content"
+          className="single-equipment-content"
           dangerouslySetInnerHTML={{ __html: safeContent }}
         />
       )}
 
-      <p className="single-post-contact">
+      <p className="single-equipment-contact">
         For more info, please <Link href="/contact">contact us.</Link>
       </p>
 
       {gallery.length > 0 && (
-        <section className="single-post-gallery" aria-label="Post gallery">
+        <section className="single-equipment-gallery" aria-label="Equipment gallery">
           {gallery.map((src, index) => (
             <button
               key={`${src}-${index}`}
               type="button"
-              className="single-post-gallery-thumb"
+              className="single-equipment-gallery-thumb"
               onClick={() => setLightboxIndex(index)}
               aria-label={`Open gallery image ${index + 1} of ${gallery.length}`}
             >
               <img
                 src={src}
-                alt={`${post.title} gallery image ${index + 1}`}
+                alt={`${equipment.title} gallery image ${index + 1}`}
                 loading="lazy"
               />
             </button>
@@ -182,12 +182,12 @@ export default function SinglePostContent({ post, posts = [] }) {
       )}
 
       {videoId && (
-        <section className="single-post-video-section">
+        <section className="single-equipment-video-section">
           <h2>Video</h2>
-          <div className="single-post-video">
+          <div className="single-equipment-video">
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`}
-              title={`${post.title} video`}
+              title={`${equipment.title} video`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
             />
@@ -195,7 +195,7 @@ export default function SinglePostContent({ post, posts = [] }) {
         </section>
       )}
 
-      {posts.length > 0 && <RelatedPostsCarousel posts={posts} />}
+      {equipments.length > 0 && <RelatedPostsCarousel equipments={equipments} />}
 
       {lightboxIndex >= 0 && gallery[lightboxIndex] && (
         <div
@@ -228,7 +228,7 @@ export default function SinglePostContent({ post, posts = [] }) {
           )}
           <img
             src={gallery[lightboxIndex]}
-            alt={`${post.title} gallery image ${lightboxIndex + 1} of ${gallery.length}`}
+            alt={`${equipment.title} gallery image ${lightboxIndex + 1} of ${gallery.length}`}
             className="gallery-lightbox-image"
             onClick={(event) => event.stopPropagation()}
           />
@@ -254,11 +254,11 @@ export default function SinglePostContent({ post, posts = [] }) {
   );
 }
 
-function RelatedPostsCarousel({ posts }) {
+function RelatedPostsCarousel({ equipments }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const postCount = posts.length;
+  const postCount = equipments.length;
   const goTo = (nextIndex) => setIndex((nextIndex + postCount) % postCount);
 
   useEffect(() => {
@@ -279,12 +279,12 @@ function RelatedPostsCarousel({ posts }) {
   }, [postCount, paused, reduceMotion]);
 
   if (!postCount) return null;
-  const visiblePosts = Array.from({ length: Math.min(5, postCount) }, (_, offset) => posts[(index + offset) % postCount]);
+  const visiblePosts = Array.from({ length: Math.min(5, postCount) }, (_, offset) => equipments[(index + offset) % postCount]);
 
   return (
     <section
-      className="single-post-related"
-      aria-label="Related posts"
+      className="single-equipment-related"
+      aria-label="Related equipments"
       aria-live={paused || reduceMotion ? "polite" : "off"}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -295,12 +295,12 @@ function RelatedPostsCarousel({ posts }) {
       }}
     >
       <h2>Related</h2>
-      <div key={index} className={`related-posts-grid${reduceMotion ? " is-reduced-motion" : " is-sliding"}`} aria-live={paused || reduceMotion ? "polite" : "off"}>
+      <div key={index} className={`related-equipments-grid${reduceMotion ? " is-reduced-motion" : " is-sliding"}`} aria-live={paused || reduceMotion ? "polite" : "off"}>
         {visiblePosts.map((item) => (
           <Link
             key={item._id}
-            href={`/product/${item.slug}`}
-            className="related-post-card"
+            href={`/equipment/${item.slug}`}
+            className="related-equipment-card"
           >
             {item.featuredImage ? (
               <img
@@ -309,29 +309,29 @@ function RelatedPostsCarousel({ posts }) {
                 loading="lazy"
               />
             ) : (
-              <span className="related-post-placeholder" aria-hidden="true" />
+              <span className="related-equipment-placeholder" aria-hidden="true" />
             )}
-            <span className="related-post-card-title">{item.title}</span>
+            <span className="related-equipment-card-title">{item.title}</span>
           </Link>
         ))}
       </div>
       {postCount > 1 && (
-        <div className="related-posts-controls" aria-label="Related posts navigation">
+        <div className="related-equipments-controls" aria-label="Related equipments navigation">
           <button
             type="button"
             onClick={() => goTo(index - 1)}
-            aria-label="Previous related posts"
+            aria-label="Previous related equipments"
           >
             <ArrowLeft aria-hidden="true" />
           </button>
-          <div className="related-posts-dots" aria-label={`Post ${index + 1} of ${postCount}`}>
+          <div className="related-equipments-dots" aria-label={`Equipment ${index + 1} of ${postCount}`}>
             {Array.from({ length: postCount }, (_, dotIndex) => (
               <button
-                key={posts[dotIndex]._id || dotIndex}
+                key={equipments[dotIndex]._id || dotIndex}
                 type="button"
                 onClick={() => setIndex(dotIndex)}
                 className={index === dotIndex ? "is-active" : ""}
-                aria-label={`Show related post ${dotIndex + 1}: ${posts[dotIndex].title}`}
+                aria-label={`Show related equipment ${dotIndex + 1}: ${equipments[dotIndex].title}`}
                 aria-current={index === dotIndex ? "true" : undefined}
               />
             ))}
@@ -339,7 +339,7 @@ function RelatedPostsCarousel({ posts }) {
           <button
             type="button"
             onClick={() => goTo(index + 1)}
-            aria-label="Next related posts"
+            aria-label="Next related equipments"
           >
             <ArrowRight aria-hidden="true" />
           </button>
