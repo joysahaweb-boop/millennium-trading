@@ -19,6 +19,7 @@ import {
   Home,
   Menu,
   X,
+  Image as ImageIcon,
 } from "lucide-react";
 import MediaLibraryProvider from "../../components/admin/MediaLibraryProvider";
 
@@ -73,6 +74,11 @@ export default function AdminSidebar({ children }) {
           name: "Categories",
           href: "/admin-millennium-trading/categories",
           icon: FolderKanban,
+        },
+        {
+          name: "Media",
+          href: "/admin-millennium-trading/media",
+          icon: ImageIcon,
         },
       ],
     },

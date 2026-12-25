@@ -44,8 +44,14 @@ export default function EditPostPage() {
   const [editorMode, setEditorMode] = useState("visual");
   const [draggingGalleryIndex, setDraggingGalleryIndex] = useState(null);
   const [selectedGalleryItems, setSelectedGalleryItems] = useState([]);
+  const [origin, setOrigin] = useState("");
   const editorRef = useRef(null);
   const draggedGalleryIndex = useRef(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setOrigin(window.location.origin), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const moveGalleryImage = (fromIndex, toIndex) => {
     if (fromIndex === null || fromIndex === toIndex) return;
@@ -250,7 +256,7 @@ export default function EditPostPage() {
             <div className="post-permalink">
               <span className="post-permalink-label">Permalink:</span>
               <a className="post-permalink-url" href={`/product/${encodeURIComponent(post.slug || "post-slug")}`} target="_blank" rel="noopener noreferrer" title={`/product/${post.slug || "post-slug"}`}>
-                <span className="post-permalink-origin">{typeof window !== "undefined" ? window.location.origin : ""}</span>/product/<strong>{post.slug || "post-slug"}</strong>/
+                <span className="post-permalink-origin">{origin}</span>/product/<strong>{post.slug || "post-slug"}</strong>/
               </a>
               <button type="button" onClick={() => setEditingSlug((current) => !current)} className="post-permalink-edit">
                 {editingSlug ? "Done" : "Edit"}
