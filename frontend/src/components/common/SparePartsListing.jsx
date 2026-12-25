@@ -7,6 +7,7 @@ import Link from "next/link";
 import { CalendarDays, MessageCircle, UserRound } from "lucide-react";
 import styles from "./SparePartsListing.module.css";
 import { optimizeCloudinaryUrl } from "../../lib/cloudinaryUrl";
+import EquipmentSortControl from "../EquipmentSortControl";
 
 const API = getApiUrl();
 const BACKEND_ORIGIN = API.replace(/\/api\/?$/, "");
@@ -37,12 +38,16 @@ export default function SparePartsListing({
   tailwindOnly = false,
 }) {
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState("date-desc");
   const perPage = Math.min(
     pageSizeLimit,
     Math.max(1, Number(settings.sparePartsPageSize) || pageSizeLimit),
   );
   const selectedPostIds = useMemo(
-    () => (settings.sparePartsPosts || []).map((equipment) => equipment._id || equipment),
+    () =>
+      (settings.sparePartsPosts || []).map(
+        (equipment) => equipment._id || equipment,
+      ),
     [settings.sparePartsPosts],
   );
   const selectedCategoryIds = useMemo(
@@ -55,7 +60,9 @@ export default function SparePartsListing({
   const filteredPosts = useMemo(() => {
     if (settings.sparePartsAllPosts) return allPosts;
     if (selectedPostIds.length && !selectedCategoryIds.length)
-      return allPosts.filter((equipment) => selectedPostIds.includes(equipment._id));
+      return allPosts.filter((equipment) =>
+        selectedPostIds.includes(equipment._id),
+      );
     if (selectedCategoryIds.length && !selectedPostIds.length)
       return allPosts.filter((equipment) =>
         equipment.categories?.some((category) =>
@@ -77,9 +84,29 @@ export default function SparePartsListing({
     selectedCategoryIds,
     selectedPostIds,
   ]);
-  const pageCount = Math.ceil(filteredPosts.length / perPage);
+  const sortedPosts = useMemo(
+    () =>
+      [...filteredPosts].sort((a, b) => {
+        if (sortBy === "title-asc")
+          return String(a.title || "").localeCompare(String(b.title || ""));
+        if (sortBy === "title-desc")
+          return String(b.title || "").localeCompare(String(a.title || ""));
+        if (sortBy === "categories-asc" || sortBy === "categories-desc") {
+          const left = a.categories?.map((item) => item.name).join(", ") || "";
+          const right = b.categories?.map((item) => item.name).join(", ") || "";
+          return sortBy === "categories-asc"
+            ? left.localeCompare(right)
+            : right.localeCompare(left);
+        }
+        const left = new Date(a.publishedAt || a.createdAt || 0).getTime();
+        const right = new Date(b.publishedAt || b.createdAt || 0).getTime();
+        return sortBy === "date-asc" ? left - right : right - left;
+      }),
+    [filteredPosts, sortBy],
+  );
+  const pageCount = Math.ceil(sortedPosts.length / perPage);
   const currentPage = Math.min(page, Math.max(pageCount, 1));
-  const paginatedPosts = filteredPosts.slice(
+  const paginatedPosts = sortedPosts.slice(
     (currentPage - 1) * perPage,
     currentPage * perPage,
   );
@@ -87,6 +114,16 @@ export default function SparePartsListing({
   const tw = tailwindOnly;
   return (
     <>
+      <div className={`mb-6 flex justify-end !text-white/75`}>
+        <EquipmentSortControl
+          value={sortBy}
+          onChange={(value) => {
+            setSortBy(value);
+            setPage(1);
+          }}
+          dark={!tw}
+        />
+      </div>
       {!paginatedPosts.length ? (
         <p
           className={
@@ -106,7 +143,9 @@ export default function SparePartsListing({
           }
         >
           {paginatedPosts.map((equipment) => {
-            const date = equipment.publishedAt ? new Date(equipment.publishedAt) : null;
+            const date = equipment.publishedAt
+              ? new Date(equipment.publishedAt)
+              : null;
             return (
               <article
                 key={equipment._id}
@@ -173,7 +212,9 @@ export default function SparePartsListing({
                           : ""
                       }
                     >
-                      <Link href={`/equipment/${equipment.slug}`}>{equipment.title}</Link>
+                      <Link href={`/equipment/${equipment.slug}`}>
+                        {equipment.title}
+                      </Link>
                     </h2>
                     {excerptFor(equipment) && (
                       <p

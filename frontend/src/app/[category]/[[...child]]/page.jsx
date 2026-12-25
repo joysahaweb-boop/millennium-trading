@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import PublicPageShell, {
   getSiteSettings,
 } from "../../../components/PublicPageShell";
-import PostLoop from "../../../components/common/EquipmentLoop";
-import Link from "next/link";
+import CategoryArchiveContent from "../../../components/CategoryArchiveContent";
 
 const API = getApiUrl();
 
@@ -79,33 +78,7 @@ export default async function CategoryPage({ params }) {
   return (
     <PublicPageShell settings={settings}>
       <div className="site-container md:px-8 md:mt-20 md:mb-20">
-        <nav className="mb-5 text-sm text-white/60" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-white">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          {parent && (
-            <>
-              <Link
-                href={`/${parent.slug}/`}
-                className="hover:text-white"
-              >
-                {parent.name}
-              </Link>
-              <span className="mx-2">/</span>
-            </>
-          )}
-          <span className="text-white">{category.name}</span>
-        </nav>
-        <h1 className="mb-6 text-4xl font-bold uppercase tracking-tight text-white md:text-5xl">
-          {category.name}
-        </h1>
-        {category.description && (
-          <p className="mb-8 max-w-3xl text-lg text-white/75">
-            {category.description}
-          </p>
-        )}
-        <PostLoop equipments={equipments} />
+        <CategoryArchiveContent category={category} parent={parent} equipments={equipments} />
       </div>
     </PublicPageShell>
   );
