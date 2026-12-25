@@ -22,8 +22,8 @@ async function categoryAndDescendantIds(categoryId) {
 // 1. Get All Published Equipments (Home Page / Public API)
 router.get('/', async (req, res) => {
   try {
-    res.set('Cache-Control', PUBLIC_CACHE);
     const { category, search, ids, page, limit } = req.query;
+    res.set('Cache-Control', category ? 'no-store' : PUBLIC_CACHE);
     const query = { status: 'Published' };
 
     if (category) {

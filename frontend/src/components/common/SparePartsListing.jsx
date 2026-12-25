@@ -123,7 +123,7 @@ export default function SparePartsListing({
                         ? "absolute left-3 top-3 z-10 bg-[#ffb716] px-2.5 py-1.5 text-xs font-semibold leading-tight text-[#111] no-underline"
                         : styles.category
                     }
-                    href={`/category/${equipment.categories[0].parent?.slug ? `${equipment.categories[0].parent.slug}/` : ""}${equipment.categories[0].slug}/`}
+                    href={`/${equipment.categories[0].parent?.slug ? `${equipment.categories[0].parent.slug}/` : ""}${equipment.categories[0].slug}/`}
                   >
                     {equipment.categories[0].name}
                   </Link>

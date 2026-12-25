@@ -205,7 +205,19 @@ export default function AdminPostsPage() {
                     <td className="p-4 font-medium">
                       <Link href={`/admin-millennium-trading/equipments/${equipment._id}`} className="hover:text-emerald-700">{equipment.title}</Link>
                     </td>
-                    <td className="p-4">{equipment.categories?.map((c) => c.name).join(', ') || '—'}</td>
+                    <td className="p-4">
+                      {equipment.categories?.length ? equipment.categories.map((category) => (
+                        <a
+                          key={category._id}
+                          href={`/${category.parent?.slug ? `${category.parent.slug}/` : ''}${category.slug}/`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mr-2 text-emerald-700 underline hover:text-emerald-900"
+                        >
+                          {category.name}
+                        </a>
+                      )) : '—'}
+                    </td>
                     <td className="p-4">
                       <span className={`px-2.5 py-1 rounded text-xs font-semibold ${equipment.status === 'Published' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{equipment.status}</span>
                     </td>

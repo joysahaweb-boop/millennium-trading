@@ -221,7 +221,7 @@ export default function HomeBelowLatest({
                 renderColumnList(
                   categoryLinks,
                   (category) =>
-                    `/category/${category.parent?.slug ? `${category.parent.slug}/` : ""}${category.slug}/`,
+                    `/${category.parent?.slug ? `${category.parent.slug}/` : ""}${category.slug}/`,
                   "md:gap-x-8",
                 )
               ) : (
@@ -236,7 +236,7 @@ export default function HomeBelowLatest({
                 renderColumnList(
                   visibleManufacturerCategories,
                   (category) =>
-                    `/category/${manufacturersCategory.slug}/${category.slug}/`,
+                    `/${manufacturersCategory.slug}/${category.slug}/`,
                   "md:gap-x-4",
                 )
               ) : (

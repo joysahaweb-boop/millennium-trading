@@ -56,8 +56,8 @@ export default async function StockListPage() {
                   const parentSlug =
                     typeof parent === "object" ? parent?.slug : null;
                   const href = parentSlug
-                    ? `/category/${parentSlug}/${category.slug}/`
-                    : `/category/${category.slug}/`;
+                    ? `/${parentSlug}/${category.slug}/`
+                    : `/${category.slug}/`;
 
                   return (
                     <a
