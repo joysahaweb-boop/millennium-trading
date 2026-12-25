@@ -432,11 +432,6 @@ export default function EditPostPage() {
             >
               {id && post.status === "Published" ? "Update" : "Publish"}
             </button>
-            <button type="button" onClick={() => {
-              const url = post._id ? (post.status === "Published" ? `/product/${encodeURIComponent(post.slug)}` : `/admin-millennium-trading/posts/preview/${post._id}`) : "";
-              if (!url) { setError("Save this post as a draft first, then preview it."); return; }
-              window.open(url, "_blank", "noopener,noreferrer");
-            }} className="mt-3 w-full rounded-lg border border-slate-300 p-3 font-semibold text-slate-800">Preview the changes (opens a new tab)</button>
           </div>
           <div className="wp-card">
             <h2 className="text-xl font-bold mb-3">Categories</h2>

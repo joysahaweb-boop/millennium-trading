@@ -239,8 +239,8 @@
   visibility: hidden;
   opacity: 0;
   transition:
-    opacity 700ms ease,
-    visibility 700ms ease;
+    opacity 1100ms ease,
+    visibility 1100ms ease;
 }
 .home-hero-slide.is-active {
   visibility: visible;
@@ -379,6 +379,33 @@
   width: 23px;
   height: 23px;
 }
+.home-hero-play-toggle {
+  position: absolute;
+  z-index: 2;
+  right: 26px;
+  bottom: 26px;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 48%);
+  backdrop-filter: blur(10px);
+  color: white;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.home-hero-play-toggle:hover {
+  background: #ffb716;
+  color: #000;
+}
+.home-hero-play-toggle svg {
+  width: 20px;
+  height: 20px;
+}
 .home-hero-dots {
   display: flex;
   align-items: center;
@@ -451,6 +478,17 @@
   .home-hero-arrow {
     width: 40px;
     height: 40px;
+  }
+  .home-hero-play-toggle {
+    right: 16px;
+    top: 25px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .home-hero-play-toggle svg {
+    width: 14px;
+    height: 14px;
   }
   .home-hero-pagination {
     min-height: 40px;

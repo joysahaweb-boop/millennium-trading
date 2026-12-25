@@ -4,7 +4,7 @@ import { getApiUrl } from '../../lib/apiUrl';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
 import { optimizeCloudinaryUrl } from '../../lib/cloudinaryUrl';
 
 const API = getApiUrl();
@@ -21,6 +21,7 @@ export default function Hero({ posts = [] }) {
   const slides = posts.filter((post) => post.featuredImage).slice(0, MAX_SLIDES);
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState({});
+  const [paused, setPaused] = useState(false);
 
   const move = useCallback(
     (step) => setIndex((current) => (slides.length ? (current + step + slides.length) % slides.length : 0)),
@@ -28,10 +29,10 @@ export default function Hero({ posts = [] }) {
   );
 
   useEffect(() => {
-    if (slides.length < 2) return;
-    const timer = setInterval(() => move(1), 6000);
+    if (slides.length < 2 || paused) return;
+    const timer = setInterval(() => move(1), 10000);
     return () => clearInterval(timer);
-  }, [slides.length, move]);
+  }, [slides.length, move, paused]);
 
   if (!slides.length) return null;
   const current = slides[index % slides.length] || slides[0];
@@ -89,6 +90,18 @@ export default function Hero({ posts = [] }) {
             <ArrowRight aria-hidden="true" />
           </button>
         </div>
+      )}
+      {slides.length > 1 && (
+        <button
+          type="button"
+          className="home-hero-play-toggle"
+          aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
+          aria-pressed={paused}
+          title={paused ? 'Play slideshow' : 'Pause slideshow'}
+          onClick={() => setPaused((currentPaused) => !currentPaused)}
+        >
+          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+        </button>
       )}
     </section>
   );

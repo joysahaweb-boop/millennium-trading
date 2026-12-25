@@ -123,7 +123,7 @@ export default function HomeBelowLatest({
     );
 
     return (
-      <div className={`grid grid-cols-1 gap-y-1 md:grid-cols-2 ${gapXClass}`}>
+      <div className={`grid grid-cols-2 gap-y-1 ${gapXClass}`}>
         {columns.map((column, colIndex) => (
           <ul key={colIndex} className="space-y-1">
             {column.map((item) => (
@@ -209,7 +209,7 @@ export default function HomeBelowLatest({
             </button>
           </div>
           <div
-            className="min-h-auto md:min-h-[360px] border border-t-0 border-white px-6 py-6 md:px-6 md:py-6"
+            className="min-h-auto md:min-h-[360px] border border-t-0 border-white px-2 py-4 md:px-6 md:py-6"
             role="tabpanel"
           >
             {categoriesLoading ? (
