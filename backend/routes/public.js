@@ -50,7 +50,7 @@ router.get('/', async (req, res) => {
 
     const [equipments, total] = await Promise.all([
       Equipment.find(query)
-        .select('title slug excerpt featuredImage imageAlt categories status publishedAt views averageTimeSpentSeconds')
+        .select('title slug excerpt featuredImage imageAlt gallery categories status publishedAt views averageTimeSpentSeconds')
         .populate({ path: 'categories', select: 'name slug parent', populate: { path: 'parent', select: 'name slug' } })
         .sort({ publishedAt: -1, createdAt: -1 })
         .skip(skip)

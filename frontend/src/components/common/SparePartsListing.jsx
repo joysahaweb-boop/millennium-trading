@@ -114,14 +114,14 @@ export default function SparePartsListing({
   const tw = tailwindOnly;
   return (
     <>
-      <div className={`mb-6 flex justify-end !text-white/75`}>
+      <div className="mb-6 flex justify-end">
         <EquipmentSortControl
           value={sortBy}
           onChange={(value) => {
             setSortBy(value);
             setPage(1);
           }}
-          dark={!tw}
+          dark
         />
       </div>
       {!paginatedPosts.length ? (
@@ -142,10 +142,12 @@ export default function SparePartsListing({
               : styles.grid
           }
         >
-          {paginatedPosts.map((equipment) => {
+          {paginatedPosts.map((equipment, equipmentIndex) => {
             const date = equipment.publishedAt
               ? new Date(equipment.publishedAt)
               : null;
+            const cardImage = equipment.featuredImage || equipment.gallery?.[0] || "";
+            const eagerImage = equipmentIndex < 6;
             return (
               <article
                 key={equipment._id}
@@ -176,16 +178,18 @@ export default function SparePartsListing({
                   }
                   aria-label={`Read ${equipment.title}`}
                 >
-                  {equipment.featuredImage ? (
+                  {cardImage ? (
                     <img
                       className={
                         tw
                           ? "block h-full w-full object-cover transition-transform duration-300 hover:scale-[1.035]"
                           : ""
                       }
-                      src={resolveImage(equipment.featuredImage)}
+                      src={resolveImage(cardImage)}
                       alt={equipment.imageAlt || equipment.title}
-                      loading="lazy"
+                      loading={eagerImage ? "eager" : "lazy"}
+                      fetchPriority={eagerImage ? "high" : "auto"}
+                      decoding="async"
                     />
                   ) : (
                     <span
