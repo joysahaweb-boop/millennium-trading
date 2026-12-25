@@ -19,6 +19,9 @@ const postSchema = new mongoose.Schema({
   focusKeyword: { type: String, default: '' },
   metaTitle: { type: String, default: '' },
   metaDescription: { type: String, default: '' },
+  canonicalUrl: { type: String, default: '' },
+  robotsIndex: { type: String, enum: ['index', 'noindex'], default: 'index' },
+  schemaMarkup: { type: String, default: '' },
   seoScore: { type: String, enum: ['Good', 'Needs Improvement', 'Poor'], default: 'Poor' },
   seoSuggestions: [{ type: String }],
 

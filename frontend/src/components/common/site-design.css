@@ -1374,23 +1374,32 @@ form[aria-label="Sell form"] textarea:required {
   min-height: 62vh;
   place-items: center;
   padding: 72px 20px;
-  background: radial-gradient(ellipse at 50% 45%, #292929 0%, #111 60%, #080808 100%);
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #292929 0%,
+    #111 60%,
+    #080808 100%
+  );
   color: #fff;
   text-align: center;
 }
-.site-404-content { width: min(100%, 680px); }
+.site-404-content {
+  width: min(100%, 680px);
+}
 .site-404-code {
   display: block;
   color: var(--site-gold, #c7a55b);
-  font: 800 clamp(100px, 22vw, 190px)/.8 Arial, sans-serif;
-  letter-spacing: -.08em;
+  font:
+    800 clamp(100px, 22vw, 190px)/0.8 Arial,
+    sans-serif;
+  letter-spacing: -0.08em;
 }
 .site-404-eyebrow {
   margin: 28px 0 10px;
   color: var(--site-gold, #c7a55b);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: .18em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 .site-404-content h1 {
@@ -1424,12 +1433,25 @@ form[aria-label="Sell form"] textarea:required {
   border-radius: 4px;
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
 }
-.site-404-primary { background: var(--site-gold, #c7a55b); color: #111; }
-.site-404-primary:hover { background: #e0c47b; }
-.site-404-secondary { background: transparent; color: #fff; }
-.site-404-secondary:hover { background: #fff; color: #111; }
+.site-404-primary {
+  background: var(--site-gold, #c7a55b);
+  color: #111;
+}
+.site-404-primary:hover {
+  background: #e0c47b;
+}
+.site-404-secondary {
+  background: transparent;
+  color: #fff;
+}
+.site-404-secondary:hover {
+  background: #fff;
+  color: #111;
+}
 .post-slug-editor input {
   border: 1px solid #8c8f94;
   background: #fff;
@@ -1686,6 +1708,7 @@ form[aria-label="Sell form"] textarea:required {
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  opacity: 0.4;
   background: linear-gradient(
     180deg,
     rgba(0, 0, 0, 0.25) 0%,

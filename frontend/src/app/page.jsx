@@ -29,10 +29,21 @@ async function getPublishedPosts() {
   }
 }
 
+async function getCategories() {
+  try {
+    const response = await fetch(`${API}/categories`, { cache: 'no-store' });
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function HomePage({ searchParams }) {
   const resolvedSearchParams = await searchParams;
   const searchQuery = String(resolvedSearchParams?.s || resolvedSearchParams?.search || '').trim();
-  const [settings, posts] = await Promise.all([
+  const [settings, posts, categories] = await Promise.all([
     getSiteSettings(),
     searchQuery
       ? fetch(`${API}/public?search=${encodeURIComponent(searchQuery)}`, { cache: 'no-store' }).then(async (response) => {
@@ -41,6 +52,7 @@ export default async function HomePage({ searchParams }) {
           return Array.isArray(data) ? data : data.posts || [];
         }).catch(() => [])
       : getPublishedPosts(),
+    searchQuery ? Promise.resolve([]) : getCategories(),
   ]);
   if (searchQuery) return <SearchResults settings={settings} query={searchQuery} posts={posts} />;
   const homeSectionSettings = Object.fromEntries([
@@ -53,7 +65,7 @@ export default async function HomePage({ searchParams }) {
     <main className="flex-1 w-full">
       <Hero posts={posts}/>
       <HomeArticles initialPosts={posts}/>
-      <HomeBelowLatest posts={posts} settings={homeSectionSettings} logoSlides={settings.aboutLogoSlides || []} />
+      <HomeBelowLatest posts={posts} settings={homeSectionSettings} initialCategories={categories} logoSlides={settings.aboutLogoSlides || []} />
     </main>
     <SiteFooter settings={getFooterSettings(settings)}/>
   </div>;

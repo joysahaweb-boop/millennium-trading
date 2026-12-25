@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
   FileText,
+  SearchCheck,
   FolderKanban,
   Users,
   LogOut,
@@ -62,6 +63,11 @@ export default function AdminSidebar({ children }) {
           name: "All Posts",
           href: "/admin-millennium-trading/posts",
           icon: FileText,
+        },
+        {
+          name: "AI SEO",
+          href: "/admin-millennium-trading/seo",
+          icon: SearchCheck,
         },
         {
           name: "Categories",

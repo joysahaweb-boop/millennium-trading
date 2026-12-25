@@ -61,7 +61,7 @@ export default async function sitemap() {
     try {
       [posts, settings, categories] = await Promise.all([
         connection.collection('posts')
-          .find({ status: 'Published' }, { projection: { slug: 1, updatedAt: 1, createdAt: 1 } })
+          .find({ status: 'Published', robotsIndex: { $ne: 'noindex' } }, { projection: { slug: 1, updatedAt: 1, createdAt: 1 } })
           .limit(MAX_DYNAMIC_ENTRIES)
           .toArray(),
         connection.collection('sitesettings').findOne(
@@ -85,7 +85,7 @@ export default async function sitemap() {
         stockPosts = stockIds.length
           ? await connection.collection('posts')
             .find(
-              { _id: { $in: stockIds }, status: 'Published' },
+              { _id: { $in: stockIds }, status: 'Published', robotsIndex: { $ne: 'noindex' } },
               { projection: { slug: 1, updatedAt: 1, createdAt: 1 } },
             )
             .toArray()

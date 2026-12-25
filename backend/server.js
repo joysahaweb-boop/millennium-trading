@@ -5,7 +5,10 @@ const dotenv = require("dotenv");
 const path = require("path");
 const rateLimit = require("express-rate-limit");
 
-dotenv.config();
+// Resolve the backend environment file relative to this server, not the shell's
+// current working directory. This also makes GEMINI_API_KEY available when the
+// process is started from the repository root or a process manager.
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 app.set("trust proxy", 1);

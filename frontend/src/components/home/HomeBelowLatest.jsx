@@ -32,11 +32,16 @@ function imageUrl(url) {
 export default function HomeBelowLatest({
   posts = [],
   settings = {},
+  initialCategories = [],
   logoSlides = [],
 }) {
+  const initialList = Array.isArray(initialCategories) ? initialCategories : [];
   const [activeTab, setActiveTab] = useState("categories");
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(initialList);
   const [categoryError, setCategoryError] = useState(false);
+  const [categoriesLoading, setCategoriesLoading] = useState(
+    initialList.length === 0,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -45,10 +50,16 @@ export default function HomeBelowLatest({
         if (!response.ok) throw new Error("Could not load categories");
         return response.json();
       })
-      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .then((data) => {
+        if (Array.isArray(data) && data.length) {
+          setCategories(data);
+          setCategoryError(false);
+        }
+      })
       .catch((error) => {
         if (error.name !== "AbortError") setCategoryError(true);
-      });
+      })
+      .finally(() => setCategoriesLoading(false));
     return () => controller.abort();
   }, []);
 
@@ -58,28 +69,44 @@ export default function HomeBelowLatest({
         !category.parent &&
         category.name?.trim().toLowerCase() === "categories",
     );
-    return categories.filter(
+    const manufacturersRoot = categories.find(
       (category) =>
-        category.name &&
-        category.slug &&
-        category.parent &&
-        String(category.parent?._id || category.parent) ===
-          String(rootCategory?._id || ""),
+        !category.parent &&
+        category.name?.trim().toLowerCase() === "manufacturers",
     );
+    const children = categories.filter((category) => {
+      if (!category.name || !category.slug) return false;
+      const parentId = String(category.parent?._id || category.parent || "");
+      if (rootCategory) {
+        return parentId === String(rootCategory._id);
+      }
+      return (
+        !category.parent &&
+        String(category._id) !== String(manufacturersRoot?._id || "")
+      );
+    });
+    return [...children].sort((a, b) => a.name.localeCompare(b.name));
   }, [categories]);
 
-  const manufacturersCategory = categories.find(
-    (category) =>
-      !category.parent &&
-      category.name?.trim().toLowerCase() === "manufacturers",
+  const manufacturersCategory = useMemo(
+    () =>
+      categories.find(
+        (category) =>
+          !category.parent &&
+          category.name?.trim().toLowerCase() === "manufacturers",
+      ),
+    [categories],
   );
 
-  const manufacturerCategories = manufacturersCategory
-    ? categories.filter((category) => {
-        const parentId = category.parent?._id || category.parent;
-        return String(parentId || "") === String(manufacturersCategory._id);
-      })
-    : [];
+  const visibleManufacturerCategories = useMemo(() => {
+    if (!manufacturersCategory) return [];
+    const children = categories.filter((category) => {
+      if (!category.name || !category.slug) return false;
+      const parentId = category.parent?._id || category.parent;
+      return String(parentId || "") === String(manufacturersCategory._id);
+    });
+    return [...children].sort((a, b) => a.name.localeCompare(b.name));
+  }, [categories, manufacturersCategory]);
 
   const about = { ...ABOUT_DEFAULTS, ...settings };
   const imagePost = posts.find((post) => post.featuredImage);
@@ -90,30 +117,33 @@ export default function HomeBelowLatest({
     : imagePost?.imageAlt || imagePost?.title || about.homeAboutImageAlt;
 
   const renderColumnList = (items, getHref, gapXClass = "md:gap-x-8") => {
-    const desktopColumns = 2; // প্রয়োজনে 3 বা 4 করতে পারেন
-    const rowCount = Math.max(1, Math.ceil(items.length / desktopColumns));
+    const midpoint = Math.ceil(items.length / 2);
+    const columns = [items.slice(0, midpoint), items.slice(midpoint)].filter(
+      (column) => column.length > 0,
+    );
 
     return (
-      <ul
-        style={{ "--rows": rowCount }}
-        className={`grid grid-cols-1 gap-x-4 gap-y-0 md:grid-flow-col md:auto-cols-fr md:grid-rows-[repeat(var(--rows),minmax(0,1fr))] ${gapXClass}`}
-      >
-        {items.map((item) => (
-          <li key={item._id || item.slug} className="min-w-0">
-            <Link
-              href={getHref(item)}
-              className="flex items-start gap-2 text-base leading-[1.5] font-['Roboto',sans-serif] text-[#0783ed] no-underline transition-colors hover:text-white"
-            >
-              <ChevronRight
-                className="mt-1 h-5 w-5 shrink-0 text-white"
-                strokeWidth={4}
-                aria-hidden="true"
-              />
-              <span>{item.name}</span>
-            </Link>
-          </li>
+      <div className={`grid grid-cols-1 gap-y-1 md:grid-cols-2 ${gapXClass}`}>
+        {columns.map((column, colIndex) => (
+          <ul key={colIndex} className="space-y-1">
+            {column.map((item) => (
+              <li key={item._id || item.slug} className="min-w-0">
+                <Link
+                  href={getHref(item)}
+                  className="group flex items-start gap-2 rounded text-base leading-[1.45] font-['Roboto',sans-serif] text-[#0783ed] no-underline font-medium"
+                >
+                  <ChevronRight
+                    className="mt-1 h-4 w-4 shrink-0 text-white transition-transform group-hover:translate-x-0.5"
+                    strokeWidth={3.5}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 break-words">{item.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         ))}
-      </ul>
+      </div>
     );
   };
 
@@ -182,7 +212,11 @@ export default function HomeBelowLatest({
             className="min-h-auto md:min-h-[360px] border border-t-0 border-white px-6 py-6 md:px-6 md:py-6"
             role="tabpanel"
           >
-            {activeTab === "categories" ? (
+            {categoriesLoading ? (
+              <p className="text-[#ccc]" role="status">
+                Loading categories…
+              </p>
+            ) : activeTab === "categories" ? (
               categoryLinks.length ? (
                 renderColumnList(
                   categoryLinks,
@@ -198,9 +232,9 @@ export default function HomeBelowLatest({
                 </p>
               )
             ) : manufacturersCategory ? (
-              manufacturerCategories.length ? (
+              visibleManufacturerCategories.length ? (
                 renderColumnList(
-                  manufacturerCategories,
+                  visibleManufacturerCategories,
                   (category) =>
                     `/category/${manufacturersCategory.slug}/${category.slug}/`,
                   "md:gap-x-4",
