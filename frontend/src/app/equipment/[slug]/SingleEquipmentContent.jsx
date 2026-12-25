@@ -299,7 +299,7 @@ function RelatedPostsCarousel({ equipments }) {
         {visiblePosts.map((item) => (
           <Link
             key={item._id}
-            href={`/equipment/${item.slug}`}
+            href={`/${item.slug}`}
             className="related-equipment-card"
           >
             {item.featuredImage ? (

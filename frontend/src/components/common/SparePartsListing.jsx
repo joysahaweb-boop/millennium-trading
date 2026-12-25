@@ -170,7 +170,7 @@ export default function SparePartsListing({
                   </Link>
                 )}
                 <Link
-                  href={`/equipment/${equipment.slug}`}
+                  href={`/${equipment.slug}`}
                   className={
                     tw
                       ? "block aspect-[1.58/1] overflow-hidden bg-[#fff]"
@@ -216,7 +216,7 @@ export default function SparePartsListing({
                           : ""
                       }
                     >
-                      <Link href={`/equipment/${equipment.slug}`}>
+                      <Link href={`/${equipment.slug}`}>
                         {equipment.title}
                       </Link>
                     </h2>
@@ -239,7 +239,7 @@ export default function SparePartsListing({
                           ? "self-start text-sm font-semibold text-[#ffb716] no-underline"
                           : styles.readMore
                       }
-                      href={`/equipment/${equipment.slug}`}
+                      href={`/${equipment.slug}`}
                     >
                       View Machine details <span aria-hidden="true">»</span>
                     </Link>

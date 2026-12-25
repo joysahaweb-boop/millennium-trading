@@ -249,7 +249,7 @@ function buildPostSeoFacts(equipment) {
   return {
     title: equipment.title,
     slug: equipment.slug,
-    defaultCanonicalUrl: `${SITE_ORIGIN}/equipment/${equipment.slug}`,
+    defaultCanonicalUrl: `${SITE_ORIGIN}/${equipment.slug}`,
     featuredImage: equipment.featuredImage || '',
     excerpt: equipment.excerpt,
     content: String(equipment.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 9000),
@@ -509,7 +509,11 @@ router.post('/gallery-upload', auth, upload.array('galleryImages', 30), async (r
 });
 
 async function generateUniqueSlug(title, excludeId = null) {
-  let baseSlug = title.toLowerCase().replace(/[^\w ]+/g, '').replace(/ +/g, '-');
+  let baseSlug = String(title || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
   if (!baseSlug) baseSlug = 'equipment';
   let slug = baseSlug;
   let counter = 1;

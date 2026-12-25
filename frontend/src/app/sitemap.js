@@ -85,7 +85,7 @@ export default async function sitemap() {
 
   equipments.forEach((equipment) => {
     if (!validSlug(equipment?.slug)) return;
-    addRoute(`/equipment/${encodeURIComponent(equipment.slug)}`, {
+    addRoute(`/${encodeURIComponent(equipment.slug)}`, {
       lastModified: asDate(equipment.updatedAt, asDate(equipment.createdAt, now)),
       changeFrequency: 'monthly',
       priority: 0.6,

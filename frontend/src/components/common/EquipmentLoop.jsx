@@ -22,7 +22,7 @@ export default function EquipmentLoop({ equipments = [] }) {
       {equipments.map((equipment) => (
         <article key={equipment._id} className={styles.card}>
           <Link
-            href={`/equipment/${equipment.slug}`}
+            href={`/${equipment.slug}`}
             className={styles.imageLink}
             aria-label={`View ${equipment.title}`}
           >
@@ -39,7 +39,7 @@ export default function EquipmentLoop({ equipments = [] }) {
           </Link>
           <div className={styles.content}>
             <h3 className={styles.title}>
-              <Link href={`/equipment/${equipment.slug}`}>{equipment.title}</Link>
+              <Link href={`/${equipment.slug}`}>{equipment.title}</Link>
             </h3>
           </div>
         </article>

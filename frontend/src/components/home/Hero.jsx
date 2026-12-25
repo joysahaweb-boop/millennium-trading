@@ -99,7 +99,7 @@ export default function Hero({ equipments = [] }) {
               <p className="home-hero-eyebrow">{current.categories[0].name}</p>
             )}
             <h2 className="home-hero-title">{current.title}</h2>
-            <Link href={`/equipment/${current.slug}`} className="home-hero-cta">
+            <Link href={`/${current.slug}`} className="home-hero-cta">
               View Machine details
             </Link>
           </div>

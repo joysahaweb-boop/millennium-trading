@@ -214,7 +214,7 @@ export default function PostAiSeoPage() {
             </Link>
             {equipment.status === 'Published' && (
               <a
-                href={`/equipment/${equipment.slug}`}
+                href={`/${equipment.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
@@ -301,7 +301,7 @@ export default function PostAiSeoPage() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Canonical URL</p>
-                  <p className="mt-1 break-all rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">{equipment.canonicalUrl || <span className="text-slate-400">Default (/equipment/{equipment.slug})</span>}</p>
+                  <p className="mt-1 break-all rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">{equipment.canonicalUrl || <span className="text-slate-400">Default (/{equipment.slug})</span>}</p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Search engine indexing</p>
@@ -402,7 +402,7 @@ export default function PostAiSeoPage() {
                       type="text"
                       value={draft.canonicalUrl}
                       onChange={(event) => updateDraft('canonicalUrl', event.target.value)}
-                      placeholder={`https://www.millennium-trading.com/equipment/${equipment.slug}`}
+                      placeholder={`https://www.millennium-trading.com/${equipment.slug}`}
                       className="mt-2 block w-full rounded-lg border border-slate-300 p-3 text-sm font-normal text-slate-900"
                     />
                   </label>

@@ -58,7 +58,7 @@ export async function generateMetadata({ params }) {
     : '';
   const canonical = typeof equipment.canonicalUrl === 'string' && equipment.canonicalUrl.trim()
     ? equipment.canonicalUrl.trim()
-    : `/equipment/${equipment.slug}`;
+    : `/${equipment.slug}`;
   const shouldIndex = equipment.robotsIndex !== 'noindex';
   return {
     title: equipment.metaTitle || equipment.title,

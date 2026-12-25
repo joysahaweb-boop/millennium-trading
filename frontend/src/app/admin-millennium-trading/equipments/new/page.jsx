@@ -255,8 +255,8 @@ export default function EditPostPage() {
             />
             <div className="equipment-permalink">
               <span className="equipment-permalink-label">Permalink:</span>
-              <a className="equipment-permalink-url" href={`/equipment/${encodeURIComponent(equipment.slug || "equipment-slug")}`} target="_blank" rel="noopener noreferrer" title={`/equipment/${equipment.slug || "equipment-slug"}`}>
-                <span className="equipment-permalink-origin">{origin}</span>/equipment/<strong>{equipment.slug || "equipment-slug"}</strong>/
+              <a className="equipment-permalink-url" href={`/${encodeURIComponent(equipment.slug || "equipment-slug")}`} target="_blank" rel="noopener noreferrer" title={`/${equipment.slug || "equipment-slug"}`}>
+                <span className="equipment-permalink-origin">{origin}</span>/<strong>{equipment.slug || "equipment-slug"}</strong>/
               </a>
               <button type="button" onClick={() => setEditingSlug((current) => !current)} className="equipment-permalink-edit">
                 {editingSlug ? "Done" : "Edit"}
@@ -268,7 +268,7 @@ export default function EditPostPage() {
                 <input
                   id="equipment-slug"
                   value={equipment.slug}
-                  onChange={(e) => update("slug", e.target.value.toLowerCase().trim().replace(/[^\w-]+/g, "-").replace(/-+/g, "-"))}
+                  onChange={(e) => update("slug", e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""))}
                   className="w-full border rounded-lg p-3"
                   autoFocus
                 />

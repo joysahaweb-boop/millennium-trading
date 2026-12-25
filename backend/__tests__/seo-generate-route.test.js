@@ -227,14 +227,14 @@ describe('POST /seo/generate', () => {
         metaDescription: 'Find used Heidelberg printing press equipment with verified details and support from Millennium Trading. Email info@millennium-trading.com or request a quote.',
         description: 'Millennium Trading supplies used Heidelberg printing equipment for print businesses. Review the available listing information to learn about the machine and its stated features. Buyers can contact the team to discuss requirements and ask for additional details. Get in touch with Millennium Trading to inquire about this printing press and receive assistance with your equipment search.',
         imageAlt: 'Heidelberg printing press',
-        canonicalUrl: 'https://www.millennium-trading.com/equipment/heidelberg-press',
+        canonicalUrl: 'https://www.millennium-trading.com/heidelberg-press',
         robotsIndex: 'noindex',
         schemaMarkup: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: 'Heidelberg Printing Press' }),
       });
 
     expect(response.status).toBe(200);
     expect(savedPost.focusKeyword).toBe('used Heidelberg press');
-    expect(savedPost.canonicalUrl).toBe('https://www.millennium-trading.com/equipment/heidelberg-press');
+    expect(savedPost.canonicalUrl).toBe('https://www.millennium-trading.com/heidelberg-press');
     expect(savedPost.robotsIndex).toBe('noindex');
     expect(JSON.parse(savedPost.schemaMarkup)['@type']).toBe('Product');
     expect(savedPost.save).toHaveBeenCalledTimes(1);

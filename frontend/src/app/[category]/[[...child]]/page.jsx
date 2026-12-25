@@ -4,6 +4,7 @@ import PublicPageShell, {
   getSiteSettings,
 } from "../../../components/PublicPageShell";
 import CategoryArchiveContent from "../../../components/CategoryArchiveContent";
+import EquipmentPage from "../../../components/EquipmentPage";
 
 const API = getApiUrl();
 
@@ -54,8 +55,21 @@ async function getCategoryArchive(categorySlug, childSlugs = []) {
   }
 }
 
+async function getEquipment(slug) {
+  try {
+    const response = await fetch(`${API}/public/${encodeURIComponent(slug)}`, { cache: "no-store" });
+    return response.ok ? response.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata({ params }) {
   const { category, child } = await params;
+  if (!child?.length) {
+    const equipment = await getEquipment(category);
+    if (equipment) return { title: equipment.metaTitle || equipment.title, description: equipment.metaDescription || equipment.excerpt };
+  }
   const data = await getCategoryArchive(category, child || []);
   return data
     ? {
@@ -69,6 +83,10 @@ export async function generateMetadata({ params }) {
 
 export default async function CategoryPage({ params }) {
   const { category: categorySlug, child } = await params;
+  if (!child?.length) {
+    const equipment = await getEquipment(categorySlug);
+    if (equipment) return <EquipmentPage equipment={equipment} />;
+  }
   const [data, settings] = await Promise.all([
     getCategoryArchive(categorySlug, child || []),
     getSiteSettings(),

@@ -51,7 +51,7 @@ credentials or tokens.
 
 - Public: `/`, `/about`, `/stock-list`, `/spare-parts`, `/contact`, `/sell`,
   category archive pages such as `/categories/one-color`, and equipment pages
-  such as `/equipment/<slug>`.
+  such as `/<slug>`.
 - Admin: login, edit/save a equipment, and open the Media Library. Test an upload and
   deletion only with a disposable image.
 - Forms: submit test Contact/Sell entries and verify Admin → All Forms.
