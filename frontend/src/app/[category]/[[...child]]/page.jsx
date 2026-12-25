@@ -71,12 +71,16 @@ export async function generateMetadata({ params }) {
     if (equipment) return { title: equipment.metaTitle || equipment.title, description: equipment.metaDescription || equipment.excerpt };
   }
   const data = await getCategoryArchive(category, child || []);
+  const categoryPath = child?.length
+    ? `/${encodeURIComponent(category)}/${encodeURIComponent(child[0])}`
+    : `/${encodeURIComponent(category)}`;
   return data
     ? {
         title: `${data.category.name} | Millennium Trading`,
         description:
           data.category.description ||
           `Browse equipments in ${data.category.name}.`,
+        alternates: { canonical: `https://www.millennium-trading.com${categoryPath}` },
       }
     : { title: "Category not found | Millennium Trading" };
 }

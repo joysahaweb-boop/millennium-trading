@@ -56,9 +56,7 @@ export async function generateMetadata({ params }) {
       ? equipment.featuredImage
       : `${API.replace('/api', '')}${equipment.featuredImage}`
     : '';
-  const canonical = typeof equipment.canonicalUrl === 'string' && equipment.canonicalUrl.trim()
-    ? equipment.canonicalUrl.trim()
-    : `/${equipment.slug}`;
+  const canonical = `https://www.millennium-trading.com/${encodeURIComponent(equipment.slug)}`;
   const shouldIndex = equipment.robotsIndex !== 'noindex';
   return {
     title: equipment.metaTitle || equipment.title,

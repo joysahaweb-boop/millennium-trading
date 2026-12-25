@@ -22,7 +22,13 @@ export default function LogoSlider({ slides = [] }) {
     <div className={styles.group} key={`logo-group-${groupIndex}`} aria-hidden={groupIndex > 0}>
       {items.map((slide, index) => (
         <div className={styles.item} key={`${groupIndex}-${slide.url}-${index}`}>
-          <img src={resolve(slide.url)} alt={groupIndex === 0 ? (slide.alt || 'Partner logo') : ''} loading="lazy" />
+          <img
+            src={resolve(slide.url)}
+            alt={groupIndex === 0 ? (slide.alt || 'Partner logo') : ''}
+            loading={groupIndex === 0 ? 'eager' : 'lazy'}
+            fetchPriority={groupIndex === 0 ? 'high' : 'auto'}
+            decoding="async"
+          />
         </div>
       ))}
     </div>

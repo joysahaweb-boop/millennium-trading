@@ -6,7 +6,7 @@ const API = getApiUrl();
 
 export async function getSiteSettings() {
   try {
-    const response = await fetch(`${API}/settings`, { next: { revalidate: 30 } });
+    const response = await fetch(`${API}/settings`, { next: { revalidate: 300 } });
     return response.ok ? response.json() : {};
   } catch {
     return {};

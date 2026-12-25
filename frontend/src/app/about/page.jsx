@@ -34,6 +34,8 @@ export default async function AboutPage() {
 
   return (
     <PublicPageShell settings={settings}>
+      <link rel="preconnect" href="https://www.youtube-nocookie.com" />
+      <link rel="preconnect" href="https://i.ytimg.com" />
       <main className="mx-auto w-full max-w-[1180px] px-4 pb-[72px] pt-[46px]">
         {videoId && (
           <section
@@ -46,7 +48,8 @@ export default async function AboutPage() {
                 src={`https://www.youtube-nocookie.com/embed/${videoId}`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                loading="lazy"
+                loading="eager"
+                fetchPriority="high"
                 className="absolute inset-0 h-full w-full border-0"
               />
             </div>
@@ -115,6 +118,9 @@ export default async function AboutPage() {
               }
               alt="Accepted payment methods"
               className="mx-auto mb-12 block h-auto max-h-[60px] w-[min(calc(100%-32px),530px)] object-contain md:mb-20 md:max-h-[86px]"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
             />
           </section>
         )}
