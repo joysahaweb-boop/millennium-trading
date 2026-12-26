@@ -36,7 +36,7 @@ export default async function AboutPage() {
     <PublicPageShell settings={settings}>
       <link rel="preconnect" href="https://www.youtube-nocookie.com" />
       <link rel="preconnect" href="https://i.ytimg.com" />
-      <main className="mx-auto w-full max-w-[1180px] px-4 pb-[72px] pt-[46px]">
+      <main className="mx-auto w-full max-w-[1180px] px-4 pb-[72px] pt-[46px] md:pt-[46px]">
         {videoId && (
           <section
             className="about-video-section"
