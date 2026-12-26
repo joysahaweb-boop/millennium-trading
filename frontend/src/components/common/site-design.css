@@ -681,11 +681,7 @@
   .mt-nav-links a {
     font-size: 17px;
   }
-  .mt-search-button {
-    right: 12px;
-    width: 48px;
-    height: 48px;
-  }
+
   .mt-search-button svg {
     width: 27px;
     height: 27px;
@@ -2107,8 +2103,10 @@ form[aria-label="Sell form"] textarea:required {
 }
 .related-equipments-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 48px) / 5);
   gap: 12px;
+  overflow: hidden;
 }
 .acf-gallery-field {
   margin-top: 12px;
@@ -2414,7 +2412,7 @@ form[aria-label="Sell form"] textarea:required {
     margin-bottom: 36px;
   }
   .related-equipments-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: calc((100% - 14px) / 2);
     gap: 14px;
   }
   .gallery-lightbox {
@@ -2433,5 +2431,15 @@ form[aria-label="Sell form"] textarea:required {
   }
   .gallery-lightbox-next {
     right: 10px;
+  }
+
+  .related-equipments-dots {
+    display: none;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1024px) {
+  .related-equipments-grid {
+    grid-auto-columns: calc((100% - 36px) / 4);
   }
 }

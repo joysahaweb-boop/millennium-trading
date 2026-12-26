@@ -122,19 +122,19 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
   return (
     <>
-      <header className="mt-header z-40 bg-[#222] md:bg-black">
+      <header className="mt-header z-40 bg-black">
         {/* PHONE SINGLE-ROW HEADER */}
         <div className="mt-topbar md:hidden">
           <div className="mx-auto flex w-full items-center justify-between gap-3 px-[14px] py-3">
             <button
               type="button"
-              className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#ffb716] text-white"
+              className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#ffb716] text-white"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-side-drawer"
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              {menuOpen ? <X size={26} /> : <Menu size={26} />}
+              {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
 
             <Link
@@ -157,11 +157,11 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
 
             <button
               type="button"
-              className="mt-search-button flex h-11 w-11 shrink-0 items-center justify-center bg-[#222] text-white"
+              className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#ffb716] text-white"
               aria-label="Open search"
               onClick={() => setSearchOpen(true)}
             >
-              <Search size={20} />
+              <Search size={22} />
             </button>
           </div>
         </div>

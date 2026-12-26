@@ -1,6 +1,6 @@
 "use client";
 
-import { getApiUrl } from '../../../lib/apiUrl';
+import { getApiUrl } from "../../../lib/apiUrl";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -148,7 +148,9 @@ export default function SingleEquipmentContent({ equipment, equipments = [] }) {
         />
       )}
       <h1 className="single-equipment-title">{equipment.title}</h1>
-      {equipment.excerpt && <p className="single-equipment-summary">{equipment.excerpt}</p>}
+      {equipment.excerpt && (
+        <p className="single-equipment-summary">{equipment.excerpt}</p>
+      )}
 
       {safeContent && (
         <article
@@ -162,7 +164,10 @@ export default function SingleEquipmentContent({ equipment, equipments = [] }) {
       </p>
 
       {gallery.length > 0 && (
-        <section className="single-equipment-gallery" aria-label="Equipment gallery">
+        <section
+          className="single-equipment-gallery"
+          aria-label="Equipment gallery"
+        >
           {gallery.map((src, index) => (
             <button
               key={`${src}-${index}`}
@@ -195,7 +200,9 @@ export default function SingleEquipmentContent({ equipment, equipments = [] }) {
         </section>
       )}
 
-      {equipments.length > 0 && <RelatedPostsCarousel equipments={equipments} />}
+      {equipments.length > 0 && (
+        <RelatedPostsCarousel equipments={equipments} />
+      )}
 
       {lightboxIndex >= 0 && gallery[lightboxIndex] && (
         <div
@@ -279,7 +286,10 @@ function RelatedPostsCarousel({ equipments }) {
   }, [postCount, paused, reduceMotion]);
 
   if (!postCount) return null;
-  const visiblePosts = Array.from({ length: Math.min(5, postCount) }, (_, offset) => equipments[(index + offset) % postCount]);
+  const visiblePosts = Array.from(
+    { length: Math.min(5, postCount) },
+    (_, offset) => equipments[(index + offset) % postCount],
+  );
 
   return (
     <section
@@ -294,8 +304,12 @@ function RelatedPostsCarousel({ equipments }) {
           setPaused(false);
       }}
     >
-      <h2>Related</h2>
-      <div key={index} className={`related-equipments-grid${reduceMotion ? " is-reduced-motion" : " is-sliding"}`} aria-live={paused || reduceMotion ? "polite" : "off"}>
+      <h2>Related Equipment</h2>
+      <div
+        key={index}
+        className={`related-equipments-grid${reduceMotion ? " is-reduced-motion" : " is-sliding"}`}
+        aria-live={paused || reduceMotion ? "polite" : "off"}
+      >
         {visiblePosts.map((item) => (
           <Link
             key={item._id}
@@ -309,14 +323,20 @@ function RelatedPostsCarousel({ equipments }) {
                 loading="lazy"
               />
             ) : (
-              <span className="related-equipment-placeholder" aria-hidden="true" />
+              <span
+                className="related-equipment-placeholder"
+                aria-hidden="true"
+              />
             )}
             <span className="related-equipment-card-title">{item.title}</span>
           </Link>
         ))}
       </div>
       {postCount > 1 && (
-        <div className="related-equipments-controls" aria-label="Related equipments navigation">
+        <div
+          className="related-equipments-controls"
+          aria-label="Related equipments navigation"
+        >
           <button
             type="button"
             onClick={() => goTo(index - 1)}
@@ -324,7 +344,10 @@ function RelatedPostsCarousel({ equipments }) {
           >
             <ArrowLeft aria-hidden="true" />
           </button>
-          <div className="related-equipments-dots" aria-label={`Equipment ${index + 1} of ${postCount}`}>
+          <div
+            className="related-equipments-dots"
+            aria-label={`Equipment ${index + 1} of ${postCount}`}
+          >
             {Array.from({ length: postCount }, (_, dotIndex) => (
               <button
                 key={equipments[dotIndex]._id || dotIndex}
