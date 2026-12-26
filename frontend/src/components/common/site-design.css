@@ -307,17 +307,7 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
-.home-hero-title {
-  margin: 0;
-  color: #fff;
-  font:
-    500 50px/1.2 "Oswald",
-    sans-serif;
-  letter-spacing: 0.015em;
-  text-transform: uppercase;
-  text-wrap: balance;
-  text-shadow: 0 2px 18px rgb(0 0 0 / 35%);
-}
+
 .home-hero-read-more {
   display: inline-flex;
   align-items: center;
@@ -467,10 +457,7 @@
     height: 100%;
     align-items: center;
   }
-  .home-hero-title {
-    font-size: clamp(36px, 10vw, 50px);
-    line-height: 1.15;
-  }
+
   .home-hero-controls {
     bottom: 22px;
     gap: 8px;
@@ -1866,7 +1853,7 @@ form[aria-label="Sell form"] textarea:required {
     min-height: 430px;
   }
   .home-hero-title {
-    font-size: 32px;
+    font-size: 30px;
     line-height: 1.15;
   }
   .home-hero-cta {
@@ -1896,6 +1883,7 @@ form[aria-label="Sell form"] textarea:required {
   font-weight: 700;
   text-transform: uppercase;
   margin-bottom: 32px;
+  line-height: 110%;
 }
 .global-equipment-card {
   background: #2e2e2e;
@@ -2397,6 +2385,16 @@ form[aria-label="Sell form"] textarea:required {
   font-size: 14px;
 }
 @media (max-width: 700px) {
+  .home-articles-title {
+    font-size: 30px;
+  }
+
+  .single-equipment-contact {
+    margin: 16px 0 36px;
+    color: #e7e7e7;
+    font-size: 16px;
+  }
+
   .single-equipment-wrap {
     width: min(calc(100% - 28px), 1180px);
   }

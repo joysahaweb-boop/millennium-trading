@@ -125,7 +125,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
       <header className="mt-header z-40 bg-black">
         {/* PHONE SINGLE-ROW HEADER */}
         <div className="mt-topbar md:hidden">
-          <div className="mx-auto flex w-full items-center justify-between gap-3 px-[14px] py-3">
+          <div className="mx-auto flex w-full items-center justify-between gap-3 px-[14px] py-3 border-b border-white/20">
             <button
               type="button"
               className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#ffb716] text-white"
