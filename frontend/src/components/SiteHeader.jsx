@@ -443,10 +443,10 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
         <button
           type="button"
           aria-label="Close search"
-          className="absolute right-3 top-3 md:right-4 md:top-4 flex h-12 w-12 items-center justify-center text-white transition-colors hover:text-[#ffb716]"
+          className="absolute top-3 right-3 z-10 grid h-12 w-12 max-[700px]:h-10 max-[700px]:w-10 cursor-pointer place-items-center rounded-full border border-[#ffffff40] bg-[#1e1e1ed9] text-white transition-colors hover:text-[#ffb716]"
           onClick={() => setSearchOpen(false)}
         >
-          <X size={32} />
+          <X size={22} />
         </button>
 
         <form

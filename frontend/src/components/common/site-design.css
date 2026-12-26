@@ -2366,8 +2366,8 @@ form[aria-label="Sell form"] textarea:required {
   color: var(--site-gold);
 }
 .gallery-lightbox-close {
-  top: 22px;
-  right: 24px;
+  top: 0.75rem;
+  right: 0.75rem;
 }
 .gallery-lightbox-previous {
   left: 22px;
@@ -2417,7 +2417,7 @@ form[aria-label="Sell form"] textarea:required {
     padding: 56px 14px;
   }
   .gallery-lightbox-image {
-    max-height: calc(100vh - 112px);
+    max-height: calc(100vh - 120px);
   }
   .gallery-lightbox-close,
   .gallery-lightbox-arrow {
@@ -2426,9 +2426,11 @@ form[aria-label="Sell form"] textarea:required {
   }
   .gallery-lightbox-previous {
     left: 10px;
+    bottom: 20px;
   }
   .gallery-lightbox-next {
     right: 10px;
+    bottom: 20px;
   }
 
   .related-equipments-dots {
