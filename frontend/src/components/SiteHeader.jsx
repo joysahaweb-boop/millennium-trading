@@ -443,7 +443,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
         <button
           type="button"
           aria-label="Close search"
-          className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center text-white transition-colors hover:text-[#ffb716]"
+          className="absolute right-3 top-3 md:right-4 md:top-4 flex h-12 w-12 items-center justify-center text-white transition-colors hover:text-[#ffb716]"
           onClick={() => setSearchOpen(false)}
         >
           <X size={32} />
@@ -459,7 +459,7 @@ export default function SiteHeader({ initialSettings = DEFAULT_SETTINGS }) {
             name="s"
             type="search"
             placeholder="Search equipment"
-            className="min-h-[50px] w-full flex-1 bg-white px-5 text-lg text-black outline-none focus:ring-2 focus:ring-[#ffb716]"
+            className="min-h-[50px] w-full flex-1 bg-white px-2.5 md:px-5 text-md md:text-lg text-black outline-none focus:ring-2 focus:ring-[#ffb716]"
           />
 
           <button

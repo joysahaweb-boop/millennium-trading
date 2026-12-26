@@ -97,9 +97,6 @@
   }
 }
 @media (max-width: 360px) {
-  .grid {
-    gap: 8px;
-  }
   .content {
     padding: 8px 6px 10px;
   }
